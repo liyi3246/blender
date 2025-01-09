@@ -23,6 +23,7 @@ struct BlendWriter;
 struct Collection;
 struct ID;
 struct CollectionChild;
+struct CollectionImport;
 struct CollectionExport;
 struct Main;
 struct Object;
@@ -76,8 +77,9 @@ void BKE_collection_exporter_name_set(const ListBase *exporters,
                                       const char *newname);
 
 /**
- * Free all data owned by the collection exporter.
+ * Free all data owned by the collection importers/exporters.
  */
+void BKE_collection_importer_free_data(CollectionImport *data);
 void BKE_collection_exporter_free_data(CollectionExport *data);
 
 /**

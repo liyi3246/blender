@@ -3449,6 +3449,11 @@ static void outliner_draw_tree_element(uiBlock *block,
 
       if (tselem->type == TSE_LAYER_COLLECTION) {
         const Collection *collection = (Collection *)tselem->id;
+        if (collection->importer) {
+          UI_icon_draw_alpha(
+              float(startx) + offsx + 2 * ufac, float(*starty) + 2 * ufac, ICON_IMPORT, alpha_fac);
+          offsx += UI_UNIT_X + 4 * ufac;
+        }
         if (!BLI_listbase_is_empty(&collection->exporters)) {
           UI_icon_draw_alpha(
               float(startx) + offsx + 2 * ufac, float(*starty) + 2 * ufac, ICON_EXPORT, alpha_fac);

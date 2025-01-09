@@ -345,6 +345,84 @@ static wmOperator *minimal_operator_create(wmOperatorType *ot, PointerRNA *prope
   return op;
 }
 
+static void draw_import_controls(bContext *C,
+                                 uiLayout *layout,
+                                 const std::string &label,
+                                 bool valid)
+{
+  uiItemL(layout, label, ICON_NONE);
+  if (valid) {
+    uiLayout *row = uiLayoutRow(layout, false);
+    uiLayoutSetEmboss(row, UI_EMBOSS_NONE);
+    uiItemPopoverPanel(row, C, "WM_PT_operator_presets", "", ICON_PRESET);
+    uiItemO(row, "", ICON_IMPORT, "COLLECTION_OT_importer_import");
+  }
+}
+
+static void draw_import_properties(bContext *C, uiLayout *layout, wmOperator *op)
+{
+  uiLayout *col = uiLayoutColumn(layout, false);
+
+  uiLayoutSetPropSep(col, true);
+  uiLayoutSetPropDecorate(col, false);
+
+  PropertyRNA *prop = RNA_struct_find_property(op->ptr, "filepath");
+  uiItemFullR(col, op->ptr, prop, RNA_NO_INDEX, 0, UI_ITEM_NONE, std::nullopt, ICON_NONE, "");
+
+  template_operator_property_buts_draw_single(
+      C, op, layout, UI_BUT_LABEL_ALIGN_NONE, UI_TEMPLATE_OP_PROPS_HIDE_PRESETS);
+}
+
+void uiTemplateCollectionImporter(uiLayout *layout, bContext *C)
+{
+  if (!U.experimental.use_collection_importer) {
+    return;
+  }
+
+  Collection *collection = CTX_data_collection(C);
+  CollectionImport *data = collection->importer;
+
+  uiLayout *row = uiLayoutRow(layout, false);
+  uiLayout *col = uiLayoutColumn(row, false);
+  if (data == nullptr) {
+    uiItemM(col, "COLLECTION_MT_importer_add", "Add Importer", ICON_ADD);
+    return;
+  }
+
+  uiItemO(col, std::nullopt, ICON_REMOVE, "COLLECTION_OT_importer_remove");
+
+  /* Draw the importer. */
+  using namespace blender;
+  PointerRNA importer_ptr = RNA_pointer_create(&collection->id, &RNA_CollectionImport, data);
+  PanelLayout panel = uiLayoutPanelProp(C, layout, &importer_ptr, "is_open");
+
+  const bke::FileHandlerType *fh = bke::file_handler_find(data->fh_idname);
+  if (!fh) {
+    std::string label = std::string(IFACE_("Undefined")) + " " + data->fh_idname;
+    draw_import_controls(C, panel.header, label, false);
+    return;
+  }
+
+  wmOperatorType *ot = WM_operatortype_find(fh->import_operator, false);
+  if (!ot) {
+    std::string label = std::string(IFACE_("Undefined")) + " " + fh->import_operator;
+    draw_import_controls(C, panel.header, label, false);
+    return;
+  }
+
+  /* Assign temporary operator to uiBlock, which takes ownership. */
+  PointerRNA properties = RNA_pointer_create(&collection->id, ot->srna, data->import_properties);
+  wmOperator *op = minimal_operator_create(ot, &properties);
+  UI_block_set_active_operator(uiLayoutGetBlock(panel.header), op, true);
+
+  /* Draw panel header and contents. */
+  std::string label(fh->label);
+  draw_import_controls(C, panel.header, label, true);
+  if (panel.body) {
+    draw_import_properties(C, panel.body, op);
+  }
+}
+
 static void draw_export_controls(
     bContext *C, uiLayout *layout, const std::string &label, int index, bool valid)
 {

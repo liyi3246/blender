@@ -2897,6 +2897,7 @@ void uiTemplateNodeTreeInterface(uiLayout *layout, bContext *C, PointerRNA *ptr)
  */
 void uiTemplateNodeInputs(uiLayout *layout, bContext *C, PointerRNA *ptr);
 
+void uiTemplateCollectionImporter(uiLayout *layout, bContext *C);
 void uiTemplateCollectionExporters(uiLayout *layout, bContext *C);
 
 /**

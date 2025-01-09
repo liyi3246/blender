@@ -109,6 +109,7 @@ static void collection_gobject_hash_ensure(Collection *collection);
 static void collection_gobject_hash_update_object(Collection *collection,
                                                   Object *ob_old,
                                                   CollectionObject *cob);
+static void collection_importer_copy(Collection *collection, const CollectionImport *data);
 static void collection_exporter_copy(Collection *collection, CollectionExport *data);
 
 /** \} */
@@ -164,6 +165,7 @@ static void collection_copy_data(Main *bmain,
   BLI_listbase_clear(&collection_dst->exporters);
   BLI_listbase_clear(&collection_dst->runtime.parents);
   collection_dst->runtime.gobject_hash = nullptr;
+  collection_dst->importer = nullptr;
 
   LISTBASE_FOREACH (CollectionChild *, child, &collection_src->children) {
     collection_child_add(
@@ -171,6 +173,10 @@ static void collection_copy_data(Main *bmain,
   }
   LISTBASE_FOREACH (CollectionObject *, cob, &collection_src->gobject) {
     collection_object_add(bmain, collection_dst, cob->ob, &cob->light_linking, flag, false);
+  }
+
+  if (collection_src->importer) {
+    collection_importer_copy(collection_dst, collection_src->importer);
   }
   LISTBASE_FOREACH (CollectionExport *, data, &collection_src->exporters) {
     collection_exporter_copy(collection_dst, data);
@@ -193,6 +199,11 @@ static void collection_free_data(ID *id)
   BLI_freelistN(&collection->children);
   BLI_freelistN(&collection->runtime.parents);
 
+  if (collection->importer) {
+    BKE_collection_importer_free_data(collection->importer);
+    MEM_freeN(collection->importer);
+    collection->importer = nullptr;
+  }
   LISTBASE_FOREACH (CollectionExport *, data, &collection->exporters) {
     BKE_collection_exporter_free_data(data);
   }
@@ -288,6 +299,11 @@ void BKE_collection_blend_write_nolib(BlendWriter *writer, Collection *collectio
     BLO_write_struct(writer, CollectionChild, child);
   }
 
+  BLO_write_struct(writer, CollectionImport, collection->importer);
+  if (collection->importer && collection->importer->import_properties) {
+    IDP_BlendWrite(writer, collection->importer->import_properties);
+  }
+
   LISTBASE_FOREACH (CollectionExport *, data, &collection->exporters) {
     BLO_write_struct(writer, CollectionExport, data);
     if (data->export_properties) {
@@ -343,6 +359,12 @@ void BKE_collection_blend_read_data(BlendDataReader *reader, Collection *collect
 
   BLO_read_struct_list(reader, CollectionObject, &collection->gobject);
   BLO_read_struct_list(reader, CollectionChild, &collection->children);
+
+  BLO_read_struct(reader, CollectionImport, &collection->importer);
+  if (collection->importer) {
+    BLO_read_struct(reader, IDProperty, &collection->importer->import_properties);
+    IDP_BlendDataRead(reader, &collection->importer->import_properties);
+  }
 
   BLO_read_struct_list(reader, CollectionExport, &collection->exporters);
   LISTBASE_FOREACH (CollectionExport *, data, &collection->exporters) {
@@ -527,6 +549,13 @@ void BKE_collection_exporter_name_set(const ListBase *exporters,
     STRNCPY(data->name, newname);
     BLI_uniquename(
         &list, data, newname, '.', offsetof(CollectionExport, name), sizeof(data->name));
+  }
+}
+
+void BKE_collection_importer_free_data(CollectionImport *data)
+{
+  if (data->import_properties) {
+    IDP_FreeProperty(data->import_properties);
   }
 }
 
@@ -1422,6 +1451,16 @@ static bool collection_object_remove(
   }
   collection_object_remove_no_gobject_hash(bmain, collection, cob, id_create_flag, free_us);
   return true;
+}
+
+static void collection_importer_copy(Collection *collection, const CollectionImport *data)
+{
+  CollectionImport *new_data = MEM_cnew<CollectionImport>("CollectionImport");
+  STRNCPY(new_data->fh_idname, data->fh_idname);
+  new_data->import_properties = IDP_CopyProperty(data->import_properties);
+  new_data->flag = data->flag;
+
+  collection->importer = new_data;
 }
 
 static void collection_exporter_copy(Collection *collection, CollectionExport *data)

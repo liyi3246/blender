@@ -63,6 +63,16 @@ typedef struct CollectionChild {
 } CollectionChild;
 
 /* Collection IO property storage and access. */
+typedef struct CollectionImport {
+  /** Identifier that matches the #FileHandlerType.idname. */
+  char fh_idname[64];
+
+  IDProperty *import_properties;
+  uint32_t flag;
+
+  uint32_t _pad0;
+} CollectionImport;
+
 typedef struct CollectionExport {
   struct CollectionExport *next, *prev;
 
@@ -138,6 +148,7 @@ typedef struct Collection {
 
   int active_exporter_index;
   ListBase exporters;
+  CollectionImport *importer;
 
   struct PreviewImage *preview;
 
