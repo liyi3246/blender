@@ -49,6 +49,14 @@
             </uap2:SupportedVerbs>
           </uap3:FileTypeAssociation>
         </uap3:Extension>
+        <uap3:Extension Category="windows.protocol">
+          <uap3:Protocol Name="blender">
+            <uap:DisplayName>Blender Protocol</uap:DisplayName>
+            <uap2:SupportedVerbs>
+              <uap3:Verb Id="open" Parameters="%1">open</uap3:Verb>
+            </uap2:SupportedVerbs>
+          </uap3:Protocol>
+        </uap3:Extension>
         <uap3:Extension Category="windows.appExecutionAlias" Executable="Blender\blender-launcher.exe" EntryPoint="Windows.FullTrustApplication">
           <uap3:AppExecutionAlias>
             <desktop:ExecutionAlias Alias="blender-launcher.exe" />
