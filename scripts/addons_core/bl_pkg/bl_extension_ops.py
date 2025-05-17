@@ -13,6 +13,7 @@ __all__ = (
 )
 
 import os
+import urllib.parse
 
 from functools import partial
 
@@ -4040,10 +4041,603 @@ class EXTENSIONS_OT_userpref_allow_online_popup(Operator):
         for line in lines:
             col.label(text=line, translate=False)
 
+# fmt: off
+
+
+class EXTENSIONS_OT_unified_drop_handler(Operator):
+    bl_idname = "extensions.unified_drop_handler"
+    bl_label = "Extension Installation from URL"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    # --- Input Properties ---
+    url: StringProperty(
+        name="URL",
+        description="The dropped URL",
+        subtype='NONE',
+    )
+
+    # --- UI Control Properties ---
+    ui_do_enable_online_access: BoolProperty(
+        name="Enable Online Access",
+        description="Allow Blender to access the internet for this operation",
+        default=False,
+    )
+
+    ui_repo_action: EnumProperty(
+        name="Repository Action",
+        items=[
+            ('NONE', "None", "No action needed or repository URL not provided in drop."),
+            ('ADD', "Add New", "Add a new repository based on URL parameters."),
+            ('ENABLE', "Enable Existing", "Enable an existing disabled repository."),
+            ('CONFIG_TOKEN', "Configure Token", "Add/Update access token for existing repository."),
+        ],
+        default='NONE',
+    )
+
+    ui_repo_add_name: StringProperty(name="Name", default="New Repository")
+    ui_repo_add_remote_url: StringProperty(name="Remote URL", subtype='FILE_PATH')
+    ui_repo_add_use_access_token: BoolProperty(name="Use Access Token", default=False)
+    ui_repo_add_access_token: StringProperty(name="Access Token", subtype='PASSWORD', default="")
+    ui_repo_add_use_sync_on_startup: BoolProperty(name="Sync on Startup", default=True)
+    ui_repo_add_use_custom_directory: BoolProperty(name="Use Custom Directory", default=False)
+    ui_repo_add_custom_directory: StringProperty(name="Custom Directory", subtype='DIR_PATH', default="")
+
+    ui_repo_config_use_access_token: BoolProperty(name="Use Access Token", default=False)
+    ui_repo_config_access_token: StringProperty(name="Access Token", subtype='PASSWORD', default="")
+
+    ui_install_enable_on_install: BoolProperty(
+        name="Enable on Install",
+        description="Enable after installing",
+        default=True,
+        options={'SKIP_SAVE'},
+    )
+
+    def invoke(self, context, event):
+        from .bl_extension_utils import url_parse_for_blender  # Add import here
+
+        # Initialize internal state attributes here
+        self._parsed_main_url = ""
+        self._parsed_repo_remote_url = ""
+        self._parsed_access_token = ""
+        self._parsed_pkg_id_from_url = ""
+        self._initial_online_access = False
+        self._can_change_online_access = False
+        self._repo_info_name = ""
+        self._repo_info_index = -1
+        self._repo_info_exists = False
+        self._repo_info_enabled = False
+        self._repo_info_is_remote = False
+        self._pkg_info_pkg_id = ""
+        self._pkg_info_name = ""
+        self._pkg_info_type = ""
+        self._pkg_info_version = ""
+        self._pkg_info_archive_size = 0
+        self._pkg_info_found = False
+        self._pkg_already_installed = False
+        self._pkg_is_installable = False
+        self._current_step = ""
+
+        self._parsed_main_url, parsed_query_params = url_parse_for_blender(self.url)
+        self._parsed_repo_remote_url = parsed_query_params.get("repository", "")
+        self._parsed_access_token = parsed_query_params.get("access_token", "")
+
+        url_filename = self._parsed_main_url.rpartition('/')[2]
+        if '.' in url_filename:
+            self._parsed_pkg_id_from_url = url_filename.rpartition('.')[0]
+        else:
+            self._parsed_pkg_id_from_url = url_filename  # Might be the ID if no extension
+
+        self._initial_online_access = bpy.app.online_access
+        self.ui_do_enable_online_access = self._initial_online_access
+        self._can_change_online_access = not bpy.app.online_access_override or bpy.app.online_access
+
+        self.ui_repo_action = 'NONE'
+
+        if not self._parsed_repo_remote_url:
+            self.report(
+                {'WARNING'},
+                "Dropped URL does not specify a repository via '?repository=' parameter. Installation may fail or require manual repository selection if this operator were extended to support it.")
+            # For now, this is a critical part of the flow.
+            # Depending on exact requirements, could allow selecting an existing local repo,
+            # but the prompt implies the URL contains repo info.
+        else:
+            repo_data, repo_idx = _preferences_repo_find_by_remote_url(context, self._parsed_repo_remote_url)
+            if repo_data:
+                self._repo_info_exists = True
+                self._repo_info_index = repo_idx
+                self._repo_info_name = repo_data.name
+                self._repo_info_enabled = repo_data.enabled
+                self._repo_info_is_remote = repo_data.use_remote_url
+
+                if not repo_data.enabled:
+                    self.ui_repo_action = 'ENABLE'
+                else:
+                    has_url_token = bool(self._parsed_access_token)
+                    repo_uses_token = repo_data.use_access_token
+                    repo_token_matches = repo_data.access_token == self._parsed_access_token
+
+                    if has_url_token and (not repo_uses_token or not repo_token_matches):
+                        self.ui_repo_action = 'CONFIG_TOKEN'
+                        self.ui_repo_config_use_access_token = True
+                        self.ui_repo_config_access_token = self._parsed_access_token
+                    elif not has_url_token and repo_uses_token:
+                        self.ui_repo_action = 'CONFIG_TOKEN'
+                        self.ui_repo_config_use_access_token = False
+                        self.ui_repo_config_access_token = ""
+                    # else: token state is fine or no token involved, action remains 'NONE' if repo enabled
+
+            else:  # Repo does not exist
+                self.ui_repo_action = 'ADD'
+                self.ui_repo_add_remote_url = self._parsed_repo_remote_url
+                if self._parsed_repo_remote_url:
+                    try:
+                        domain_part = self._parsed_repo_remote_url.split('//')[1].split('/')[0]
+                        self.ui_repo_add_name = domain_part
+                    except Exception:
+                        self.ui_repo_add_name = "New Remote Repository"
+
+                if self._parsed_access_token:
+                    self.ui_repo_add_use_access_token = True
+                    self.ui_repo_add_access_token = self._parsed_access_token
+
+        # Try to find package info if repo exists and is enabled and online access is on
+        if self._repo_info_exists and self._repo_info_enabled and self._initial_online_access:
+            self._fetch_package_info(context, self._parsed_main_url)  # Pass parsed URL
+
+        return context.window_manager.invoke_props_dialog(self, width=600)
+
+    def _fetch_package_info(self, context, url_to_check):
+        # This function assumes url_to_check is the archive URL, stripped of Blender params
+        # It attempts to find the repository and package ID from the URL
+        repo_index, repo_name, pkg_id, item_remote, item_local = extension_url_find_repo_index_and_pkg_id(url_to_check)
+
+        # If we found a repository and package, we can proceed with installation
+        if repo_index != -1 and pkg_id and item_remote:
+            self._repo_index = repo_index
+            self._pkg_id = pkg_id
+            self._pkg_already_installed = False
+            return True
+
+        # If we didn't find a repository, we need to add one
+        if repo_index == -1:
+            # Extract domain name from URL for repository name
+            parsed_url = urllib.parse.urlparse(url_to_check)
+            domain = parsed_url.netloc
+            if domain:
+                self.ui_repo_add_name = domain
+            else:
+                self.ui_repo_add_name = "New Repository"
+
+            self.ui_repo_add_remote_url = url_to_check
+            self.ui_repo_action = 'ADD'
+            return True
+
+        return False
+
+    def draw(self, context):
+        layout = self.layout
+        # layout.use_property_split = True # Default for dialogs
+        # layout.use_property_decorate = False # Default for dialogs
+
+        main_col = layout.column()
+
+        # Dropped URL for reference
+        # url_box = main_col.box()
+        # url_box.enabled = False
+        # col = url_box.column(align=True)
+        # col.label(text="Reviewing URL:")
+        # # Show raw URL, non-editable, split for readability if possible
+        # # For simplicity, let self.url be displayed by a simple label or read-only prop
+        # # Text can be very long, a simple label might be best.
+        # for i, part in enumerate(self.url[j:j + 80] for j in range(0, len(self.url), 80)): # Primitive wrap
+        #    col.label(text=part)
+
+        # --- 1. Online Access ---
+        online_box = main_col.box()
+        col = online_box.column()
+        col.label(text="Step 1: Online Access")
+        if not self._can_change_online_access and not self._initial_online_access:
+            col.label(text="Cannot be changed (Blender started in offline mode).", icon='ERROR')
+        elif self._initial_online_access:
+            col.label(text="Online access is currently enabled.", icon='CHECKMARK')
+        else:
+            col.prop(self, "ui_do_enable_online_access")
+
+        # --- 2. Repository ---
+        repo_box = main_col.box()
+        if not self._initial_online_access and not self.ui_do_enable_online_access:
+            repo_box.enabled = False
+        col = repo_box.column()
+
+        if self.ui_repo_action == 'ADD':
+
+            col.label(text="Step 2: Add New Repository:")
+            col.separator()
+            col.label(text="The dropped extension comes from an unknown repository.")
+            col.label(text="If you trust its source, the repository will be added and the extension can be installed.")
+            col.separator()
+            sub = col.column(align=True)
+            sub.prop(self, "ui_repo_add_name", text="Name")
+            sub.prop(self, "ui_repo_add_remote_url", text="URL")
+            row = sub.row(align=True)
+            row.prop(self, "ui_repo_add_use_access_token", text="Use Token")
+            sub_row = row.row()
+            sub_row.active = self.ui_repo_add_use_access_token
+            sub_row.prop(self, "ui_repo_add_access_token", text="")
+            sub.prop(self, "ui_repo_add_use_sync_on_startup", text="Sync on Startup")
+            row = sub.row(align=True)
+            row.prop(self, "ui_repo_add_use_custom_directory", text="Custom Dir")
+            sub_row = row.row()
+            sub_row.active = self.ui_repo_add_use_custom_directory
+            sub_row.prop(self, "ui_repo_add_custom_directory", text="")
+
+        elif self.ui_repo_action == 'ENABLE':
+            col.label(text=f"Step 2: Enable Repository '{self._repo_info_name}'", icon='INFO')
+            col.label(text="Action: This repository will be enabled.")
+
+        elif self.ui_repo_action == 'CONFIG_TOKEN':
+            col.label(text=f"Step 2:Configure Access Token for '{self._repo_info_name}':", icon='INFO')
+            sub = col.column(align=True)
+            row = sub.row(align=True)
+            row.prop(self, "ui_repo_config_use_access_token", text="Use Token")
+            sub_row = row.row()
+            sub_row.active = self.ui_repo_config_use_access_token
+            sub_row.prop(self, "ui_repo_config_access_token", text="")
+            col.label(text="Action: Token will be updated.")
+
+        elif self._repo_info_exists and self._repo_info_enabled:
+            col.label(text=f"Step 2: Repository '{self._repo_info_name}' is configured and enabled.", icon='CHECKMARK')
+        elif not self._parsed_repo_remote_url:
+            col.label(text="Step 2: No repository specified in the URL to configure.", icon='ERROR')
+        else:  # Should not happen if logic is correct
+            col.label(text="Step 2: Repository status unknown or no action needed.", icon='QUESTION')
+
+        # --- 3. Extension Install ---
+        install_box = main_col.box()
+        if not self._initial_online_access and not self.ui_do_enable_online_access:
+            install_box.enabled = False
+        col = install_box.column()
+        col.label(text="Step 3: Extension Installation")
+
+        can_install_now = self._pkg_is_installable
+        will_install_after_repo_setup = (self.ui_repo_action in {'ADD', 'ENABLE'} and not self._pkg_already_installed)
+
+        if self._pkg_info_found:
+            if self._pkg_already_installed:
+                col.label(
+                    text=f"'{self._pkg_info_name}' (Type: {self._pkg_info_type}, Version: {self._pkg_info_version}) is already installed.",
+                    icon='INFO')
+                # Option to reinstall could be added:
+                # col.prop(self, "ui_do_reinstall_package", text="Reinstall Package")
+            elif self._pkg_is_installable:  # Found and not installed
+                col.label(text=f"Name: {self._pkg_info_name}")
+                col.label(text=f"Type: {self._pkg_info_type}")
+                col.label(text=f"Version: {self._pkg_info_version}")
+                if self._pkg_info_archive_size > 0:
+                    from .bl_extension_ui import size_as_fmt_string
+                    col.label(text=f"Size: {size_as_fmt_string(self._pkg_info_archive_size, precision=0)}")
+
+                enable_text_key = self._pkg_info_type if self._pkg_info_type else "add-on"
+                enable_text = rna_prop_enable_on_install_type_map.get(enable_text_key, "Enable on Install")
+                col.prop(self, "ui_install_enable_on_install", text=enable_text)
+
+        elif will_install_after_repo_setup:
+            col.label(
+                text=f"Package ({self._parsed_pkg_id_from_url}) details will be fetched after repository setup.",
+                icon='INFO')
+            col.label(text="Package will be installed if found.")
+            col.prop(self, "ui_install_enable_on_install")  # Allow setting enable preference
+        elif not self._initial_online_access and not (self.ui_do_enable_online_access and self._can_change_online_access):
+            col.label(text="Enable online access to fetch package details.", icon='INFO')
+        elif not self._parsed_repo_remote_url:
+            col.label(text="Cannot determine package without repository information.", icon='ERROR')
+        else:  # Fallback / package not found
+            col.label(
+                text=f"Package ({self._parsed_pkg_id_from_url}) not found in current repository state.",
+                icon='QUESTION')
+            if self._repo_info_is_remote and self._repo_info_exists and self._repo_info_enabled and self._initial_online_access:
+                col.label(text="Repository might need syncing, or URL is incorrect for this package.")
+
+    def execute(self, context):
+        self._current_step = "Starting Execution"
+        # --- 1. Handle Online Access ---
+        online_access_was_enabled_by_this_op = False
+        if self.ui_do_enable_online_access and not self._initial_online_access and self._can_change_online_access:
+            context.preferences.system.use_online_access = True
+            # bpy.ops.wm.save_userpref() # Saving user prefs should be explicit by user or on exit
+            self.report({'INFO'}, "Online access enabled by user.")
+            self._initial_online_access = True  # Update internal state
+            online_access_was_enabled_by_this_op = True
+
+        current_online_access = bpy.app.online_access  # Re-check actual
+
+        # --- 2. Handle Repository ---
+        repo_index_for_install = self._repo_info_index  # Use existing if found
+        repo_just_setup_or_changed = False
+
+        if self.ui_repo_action == 'ADD':
+            self._current_step = "Adding Repository"
+            if not current_online_access and self._parsed_repo_remote_url and not self._parsed_repo_remote_url.startswith(
+                    "file://"):
+                self.report({'ERROR'}, "Online access required to add remote repository, but it's not enabled.")
+                return {'CANCELLED'}
+            try:
+                self.report({'INFO'}, f"Adding repository: {self.ui_repo_add_name}")
+                # Call the C++ operator for adding
+                bpy.ops.preferences.extension_repo_add(
+                    type='REMOTE',
+                    name=self.ui_repo_add_name,
+                    remote_url=self.ui_repo_add_remote_url,
+                    use_access_token=self.ui_repo_add_use_access_token,
+                    access_token=self.ui_repo_add_access_token if self.ui_repo_add_use_access_token else "",
+                    use_sync_on_startup=self.ui_repo_add_use_sync_on_startup,
+                    use_custom_directory=self.ui_repo_add_use_custom_directory,
+                    custom_directory=self.ui_repo_add_custom_directory if self.ui_repo_add_use_custom_directory else ""
+                )
+                # The 'PREFERENCES_OT_extension_repo_add' op sets the new repo as active and triggers a sync.
+                repo_index_for_install = context.preferences.extensions.active_repo
+                self._repo_info_name = context.preferences.extensions.repos[repo_index_for_install].name  # update name
+                self.report(
+                    {'INFO'}, f"Repository '{self._repo_info_name}' (index {repo_index_for_install}) added. Sync initiated by add operation.")
+                repo_just_setup_or_changed = True
+            except RuntimeError as e:
+                self.report({'ERROR'}, f"Failed to add repository: {e}")
+                return {'CANCELLED'}
+
+        elif self.ui_repo_action == 'ENABLE':
+            self._current_step = "Enabling Repository"
+            if repo_index_for_install != -1:
+                repo_to_enable = context.preferences.extensions.repos[repo_index_for_install]
+                repo_to_enable.enabled = True
+                self.report({'INFO'}, f"Repository '{repo_to_enable.name}' enabled.")
+                repo_just_setup_or_changed = True
+            else:
+                self.report({'ERROR'}, "Internal error: Cannot enable repository, index not found.")
+                return {'CANCELLED'}
+
+        elif self.ui_repo_action == 'CONFIG_TOKEN':
+            self._current_step = "Configuring Repository Token"
+            if repo_index_for_install != -1:
+                repo_to_config = context.preferences.extensions.repos[repo_index_for_install]
+                needs_update = False
+                if repo_to_config.use_access_token != self.ui_repo_config_use_access_token:
+                    repo_to_config.use_access_token = self.ui_repo_config_use_access_token
+                    needs_update = True
+                if self.ui_repo_config_use_access_token and repo_to_config.access_token != self.ui_repo_config_access_token:
+                    repo_to_config.access_token = self.ui_repo_config_access_token
+                    needs_update = True
+                elif not self.ui_repo_config_use_access_token and repo_to_config.access_token:  # Clear token
+                    repo_to_config.access_token = ""
+                    needs_update = True
+
+                if needs_update:
+                    self.report({'INFO'}, f"Access token for '{repo_to_config.name}' updated.")
+                    repo_just_setup_or_changed = True  # Sync might be needed
+                else:
+                    self.report({'INFO'}, f"Access token for '{repo_to_config.name}' was already up to date.")
+            else:
+                self.report({'ERROR'}, "Internal error: Cannot configure token, repository index not found.")
+                return {'CANCELLED'}
+
+        # Crucial step: If repo was added/enabled/changed, or online access just turned on for a remote repo,
+        # a sync is likely needed before package can be found by extension_url_find_repo_index_and_pkg_id.
+        # The PREFERENCES_OT_extension_repo_add C++ op already triggers a sync.
+        # If we only enabled an existing repo, or changed token, a manual sync trigger might be good.
+        if repo_just_setup_or_changed and repo_index_for_install != -1:
+            repo_data = context.preferences.extensions.repos[repo_index_for_install]
+            if repo_data.use_remote_url and not repo_data.remote_url.startswith("file://") and current_online_access:
+                if self.ui_repo_action != 'ADD':  # ADD action already syncs
+                    self.report({'INFO'}, f"Triggering sync for repository '{repo_data.name}' due to changes.")
+                    try:
+                        bpy.ops.extensions.repo_sync(repo_index=repo_index_for_install)
+                        # This is a blocking call if not handled by _ExtCmdMixIn properly from here.
+                        # For now, assume it completes and updates cache.
+                    except RuntimeError as e:
+                        self.report(
+                            {'WARNING'}, f"Could not explicitly sync repository \
+                                '{repo_data.name}': {e}. Installation might rely on stale cache.")
+            elif online_access_was_enabled_by_this_op and repo_data.use_remote_url and not repo_data.remote_url.startswith("file://"):
+                self.report(
+                    {'INFO'},
+                    f"Online access was just enabled. Triggering sync for repository \
+                        '{repo_data.name}'.")
+                try:
+                    bpy.ops.extensions.repo_sync(repo_index=repo_index_for_install)
+                except RuntimeError as e:
+                    self.report(
+                        {'WARNING'}, f"Could not explicitly sync repository \
+                            '{repo_data.name}' after enabling online access: {e}.")
+
+        # --- Explicit Sync and Cache Refresh if needed ---
+        needs_explicit_sync_and_cache_refresh = False
+        if self.ui_repo_action == 'ADD':
+            # Even if PREFERENCES_OT_extension_repo_add initiates a sync,
+            # we want to ensure it's complete and cache is fresh before proceeding.
+            needs_explicit_sync_and_cache_refresh = True
+        elif repo_just_setup_or_changed and repo_index_for_install != -1:
+            needs_explicit_sync_and_cache_refresh = True
+        elif online_access_was_enabled_by_this_op and repo_index_for_install != -1:
+            repo_data_check = context.preferences.extensions.repos[repo_index_for_install]
+            if repo_data_check.use_remote_url and not repo_data_check.remote_url.startswith("file://"):
+                needs_explicit_sync_and_cache_refresh = True
+
+        if needs_explicit_sync_and_cache_refresh and repo_index_for_install != -1:
+            repo_data_to_sync = context.preferences.extensions.repos[repo_index_for_install]
+            if repo_data_to_sync.use_remote_url and not repo_data_to_sync.remote_url.startswith(
+                    "file://") and current_online_access:
+                self.report(
+                    {'INFO'},
+                    f"Performing explicit synchronous sync for repository   \
+                        '{repo_data_to_sync.name}'.")
+                from . import bl_extension_utils  # Local import for clarity
+                from . import repo_cache_store_ensure
+
+                sync_kwargs = {
+                    "directory": repo_data_to_sync.directory,
+                    "remote_name": repo_data_to_sync.name,
+                    "remote_url": url_append_defaults(repo_data_to_sync.remote_url),
+                    "online_user_agent": online_user_agent_from_blender(),
+                    "access_token": repo_data_to_sync.access_token if repo_data_to_sync.use_access_token else "",
+                    "timeout": context.preferences.system.network_timeout,
+                    "use_idle": False,  # Force synchronous subprocess execution
+                    "python_args": bpy.app.python_args,
+                }
+                try:
+                    sync_process_messages = []
+                    self.report({'INFO'}, f"Starting sync subprocess for '{repo_data_to_sync.name}'.")
+                    for messages_batch in bl_extension_utils.repo_sync(**sync_kwargs):
+                        if messages_batch:  # messages_batch can be an empty list
+                            for type_code, msg_text in messages_batch:
+                                sync_process_messages.append((type_code, msg_text))
+                                self.report({'INFO'},
+                                            f"SYNC_SUBPROCESS({repo_data_to_sync.name}): [{type_code}] {msg_text}")
+                                if type_code in {'ERROR', 'FATAL_ERROR'}:
+                                    self.report(
+                                        {'ERROR'}, f"Critical error during sync subprocess \
+                                            ({repo_data_to_sync.name}): [{type_code}] {msg_text}")
+
+                    if not sync_process_messages or sync_process_messages[-1][0] != 'DONE':
+                        if not sync_process_messages:
+                            self.report(
+                                {'WARNING'}, f"Sync subprocess for '{repo_data_to_sync.name}' yielded no messages.")
+                        else:
+                            self.report(
+                                {'WARNING'}, f"Sync subprocess for '{repo_data_to_sync.name}' did not complete with DONE message. Last: {sync_process_messages[-1]}")
+
+                    self.report(
+                        {'INFO'}, f"Explicit sync for '{repo_data_to_sync.name}' finished processing messages. Refreshing cache.")
+
+                    # --- DEBUG: Check index.json existence and content ---
+                    import os  # Make sure os is available
+                    ext_subdir = os.path.join(repo_data_to_sync.directory, ".blender_ext")
+                    index_json_path = os.path.join(ext_subdir, "index.json")
+                    self.report({'INFO'}, f"DEBUG: Checking for {ext_subdir}. Exists: {os.path.isdir(ext_subdir)}")
+                    self.report(
+                        {'INFO'}, f"DEBUG: Checking for {index_json_path}. Exists: {os.path.isfile(index_json_path)}")
+                    if os.path.isfile(index_json_path):
+                        try:
+                            stat_info = os.stat(index_json_path)
+                            self.report(
+                                {'INFO'}, f"DEBUG: {index_json_path} mtime: {stat_info.st_mtime}, size: {stat_info.st_size}")
+                            # Optional: print first few lines if small, or just confirm non-empty
+                            # with open(index_json_path, 'r') as f_debug:
+                            #     self.report({'INFO'}, f"DEBUG: Content (first 100): {f_debug.read(100)}")
+                        except Exception as e_debug:
+                            self.report({'WARNING'}, f"DEBUG: Error stat/reading {index_json_path}: {e_debug}")
+                    # --- END DEBUG ---
+
+                    repo_cache_store = repo_cache_store_ensure()
+
+                    # Ensure the cache store is aware of all current repositories from preferences.
+                    repo_cache_store_refresh_from_prefs(repo_cache_store, include_disabled=True)
+
+                    # Find the specific _RepoCacheEntry and its _RepoDataSouce_JSON to call cache_clear()
+                    # This is a bit more direct to ensure the underlying data source re-evaluates its mtime and data.
+                    cache_entry_found_for_clear = False
+                    if repo_index_for_install < len(repo_cache_store._repos):  # Accessing internal _repos list
+                        repo_cache_entry = repo_cache_store._repos[repo_index_for_install]
+                        if repo_cache_entry.directory == repo_data_to_sync.directory:
+                            # Assuming remote_url means it uses _RepoDataSouce_JSON
+                            if repo_cache_entry.remote_url and hasattr(
+                                    repo_cache_entry._pkg_manifest_remote_data_source, 'cache_clear'):
+                                repo_cache_entry._pkg_manifest_remote_data_source.cache_clear()
+                                self.report(
+                                    {'INFO'}, f"Underlying data source cache cleared for '{repo_data_to_sync.name}'.")
+                                cache_entry_found_for_clear = True
+
+                    if not cache_entry_found_for_clear:
+                        self.report(
+                            {'WARNING'}, f"Could not directly clear underlying cache for '{repo_data_to_sync.name}'")
+                        # No direct fallback to modifying RepoCacheStore internals here needed,
+                        # as refresh_remote_from_directory with force=True should handle it.
+
+                    # Now, this refresh should definitely re-read from disk if the underlying source's cache was cleared
+                    # or if force=True is effective.
+                    repo_cache_store.refresh_remote_from_directory(
+                        directory=repo_data_to_sync.directory,
+                        error_fn=lambda ex: self.report(
+                            {'ERROR'},
+                            f"Cache refresh error for {repo_data_to_sync.name}: {ex!s}"),
+                        force=True)
+                    self.report({'INFO'}, f"Cache for '{repo_data_to_sync.name}' refreshed.")
+                except Exception as e:
+                    self.report(
+                        {'WARNING'},
+                        f"Error during explicit sync or cache refresh for '{repo_data_to_sync.name}': {e!s}")
+            elif not current_online_access and repo_data_to_sync.use_remote_url and not repo_data_to_sync.remote_url.startswith("file://"):
+                self.report(
+                    {'WARNING'},
+                    f"Online access not enabled, cannot perform explicit sync for '{repo_data_to_sync.name}'.")
+        # --- 3. Re-evaluate Package Info & Install ---
+        self._current_step = "Finding Package for Install"
+        final_pkg_id_to_install = None
+        final_pkg_name_for_report = None
+
+        # Directly try to find the package info now that sync & cache refresh has been attempted.
+        _idx, _name, pkg_id_found, item_remote, item_local = -1, "", None, None, None  # Initialize
+        if repo_index_for_install != -1 and \
+           (current_online_access or
+            (context.preferences.extensions.repos[repo_index_for_install].use_remote_url and
+             context.preferences.extensions.repos[repo_index_for_install].remote_url.startswith("file://"))):
+
+            _idx, _name, pkg_id_found, item_remote, item_local = \
+                extension_url_find_repo_index_and_pkg_id(self._parsed_main_url)
+
+        if _idx != -1 and (_idx == repo_index_for_install or repo_index_for_install == -
+                           1) and pkg_id_found and item_remote:
+            if item_local:
+                self.report({'INFO'}, f"Package '{item_remote.name}' is already installed. Installation skipped.")
+            else:
+                final_pkg_id_to_install = pkg_id_found
+                final_pkg_name_for_report = item_remote.name
+                self.report(
+                    {'INFO'},
+                    f"Package '{final_pkg_name_for_report}' (ID: {final_pkg_id_to_install}) found in repository.")
+        else:
+            self.report(
+                {'WARNING'},
+                f"Could not definitively identify package from URL '{self._parsed_main_url}' in repository '{self._repo_info_name if repo_index_for_install != -1 else 'N/A'}'. Please check URL or sync repository.")
+
+        if final_pkg_id_to_install and repo_index_for_install != -1:
+            self._current_step = f"Installing Package {final_pkg_name_for_report}"
+            self.report({'INFO'}, f"Attempting to install package: {final_pkg_name_for_report}")
+            try:
+                bpy.ops.extensions.package_install(
+                    repo_index=repo_index_for_install,
+                    pkg_id=final_pkg_id_to_install,
+                    enable_on_install=self.ui_install_enable_on_install
+                )
+                # package_install itself is an _ExtCmdMixIn, so it handles its own reporting/background tasks.
+                self.report({'INFO'}, f"Package '{final_pkg_name_for_report}' installation initiated.")
+            except RuntimeError as e:
+                self.report({'ERROR'}, f"Failed to start package '{final_pkg_name_for_report}' installation: {e}")
+                return {'CANCELLED'}
+        elif not self._pkg_already_installed:  # Only report if not already installed
+            self.report({'WARNING'}, "No package was installed (either not found or other issue).")
+
+        self._current_step = "Finalizing"
+        # Ensure UI updates after all operations
+        _preferences_ui_redraw()
+        _preferences_ui_refresh_addons()
+
+        # Save preferences if significant changes like repo add/enable or online access were made
+        if self.ui_repo_action == 'ADD' or self.ui_repo_action == 'ENABLE' or online_access_was_enabled_by_this_op or \
+           (self.ui_repo_action == 'CONFIG_TOKEN' and repo_just_setup_or_changed):
+            bpy.ops.wm.save_userpref()
+            self.report({'INFO'}, "User preferences saved.")
+
+        return {'FINISHED'}
+
+    def check(self, context):
+        # Could be used to re-evaluate package info if certain properties change,
+        # but draw() itself should be fairly self-contained based on current op props.
+        return False
+
 
 # -----------------------------------------------------------------------------
 # Register
 #
+
 classes = (
     EXTENSIONS_OT_repo_sync,
     EXTENSIONS_OT_repo_sync_all,
@@ -4084,6 +4678,7 @@ classes = (
     EXTENSIONS_OT_userpref_show_online,
     EXTENSIONS_OT_userpref_allow_online,
     EXTENSIONS_OT_userpref_allow_online_popup,
+    EXTENSIONS_OT_unified_drop_handler,  # Add new operator here
 )
 
 
