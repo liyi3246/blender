@@ -12,12 +12,10 @@
 
 #ifdef _WIN32
 #  include "BLI_winstuff.h"
+#  define VK_USE_PLATFORM_WIN32_KHR
 #endif
 
-#include <vulkan/vulkan.h>
-#ifdef _WIN32
-#  include <vulkan/vulkan_win32.h>
-#endif
+#include "volk.h"
 
 #if !defined(_WIN32) or defined(_M_ARM64)
 /* Silence compilation warning on non-windows x64 systems. */

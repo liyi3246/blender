@@ -125,13 +125,14 @@ void VKDevice::init(void *ghost_context)
   vk_queue_ = handles.queue;
   queue_mutex_ = static_cast<std::mutex *>(handles.queue_mutex);
 
+  volkLoadDeviceTable(&functions, vk_device_);
+
   init_physical_device_extensions();
   init_physical_device_properties();
   init_physical_device_memory_properties();
   init_physical_device_features();
   VKBackend::platform_init(*this);
   VKBackend::capabilities_init(*this);
-  init_functions();
   init_debug_callbacks();
   init_memory_allocator();
   pipelines.init();
@@ -149,41 +150,6 @@ void VKDevice::init(void *ghost_context)
 
   init_submission_pool();
   is_initialized_ = true;
-}
-
-void VKDevice::init_functions()
-{
-#define LOAD_FUNCTION(name) (PFN_##name) vkGetInstanceProcAddr(vk_instance_, STRINGIFY(name))
-  /* VK_KHR_dynamic_rendering */
-  functions.vkCmdBeginRendering = LOAD_FUNCTION(vkCmdBeginRenderingKHR);
-  functions.vkCmdEndRendering = LOAD_FUNCTION(vkCmdEndRenderingKHR);
-
-  /* VK_EXT_debug_utils */
-  functions.vkCmdBeginDebugUtilsLabel = LOAD_FUNCTION(vkCmdBeginDebugUtilsLabelEXT);
-  functions.vkCmdEndDebugUtilsLabel = LOAD_FUNCTION(vkCmdEndDebugUtilsLabelEXT);
-  functions.vkSetDebugUtilsObjectName = LOAD_FUNCTION(vkSetDebugUtilsObjectNameEXT);
-  functions.vkCreateDebugUtilsMessenger = LOAD_FUNCTION(vkCreateDebugUtilsMessengerEXT);
-  functions.vkDestroyDebugUtilsMessenger = LOAD_FUNCTION(vkDestroyDebugUtilsMessengerEXT);
-
-  if (extensions_.external_memory) {
-#ifdef _WIN32
-    /* VK_KHR_external_memory_win32 */
-    functions.vkGetMemoryWin32Handle = LOAD_FUNCTION(vkGetMemoryWin32HandleKHR);
-#elif not defined(__APPLE__)
-    /* VK_KHR_external_memory_fd */
-    functions.vkGetMemoryFd = LOAD_FUNCTION(vkGetMemoryFdKHR);
-#endif
-  }
-
-  /* VK_EXT_descriptor_buffer */
-  functions.vkGetDescriptorSetLayoutSize = LOAD_FUNCTION(vkGetDescriptorSetLayoutSizeEXT);
-  functions.vkGetDescriptorSetLayoutBindingOffset = LOAD_FUNCTION(
-      vkGetDescriptorSetLayoutBindingOffsetEXT);
-  functions.vkGetDescriptor = LOAD_FUNCTION(vkGetDescriptorEXT);
-  functions.vkCmdBindDescriptorBuffers = LOAD_FUNCTION(vkCmdBindDescriptorBuffersEXT);
-  functions.vkCmdSetDescriptorBufferOffsets = LOAD_FUNCTION(vkCmdSetDescriptorBufferOffsetsEXT);
-
-#undef LOAD_FUNCTION
 }
 
 void VKDevice::init_debug_callbacks()
@@ -280,6 +246,10 @@ void VKDevice::init_memory_allocator()
   if (extensions_.maintenance4) {
     info.flags |= VMA_ALLOCATOR_CREATE_KHR_MAINTENANCE4_BIT;
   }
+  CLOG_DEBUG(&LOG, "initializing VMA functions from volk");
+  VmaVulkanFunctions vma_vulkan_functions = {};
+  vmaImportVulkanFunctionsFromVolk(&info, &vma_vulkan_functions);
+  info.pVulkanFunctions = &vma_vulkan_functions;
   vmaCreateAllocator(&info, &mem_allocator_);
 
   if (!extensions_.external_memory) {

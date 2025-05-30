@@ -114,8 +114,8 @@ bool VKBuffer::create(size_t size_in_bytes,
   if (use_descriptor_buffer) {
     VkBufferDeviceAddressInfo vk_buffer_device_address_info = {
         VK_STRUCTURE_TYPE_BUFFER_DEVICE_ADDRESS_INFO, nullptr, vk_buffer_};
-    vk_device_address = vkGetBufferDeviceAddress(device.vk_handle(),
-                                                 &vk_buffer_device_address_info);
+    vk_device_address = device.functions.vkGetBufferDeviceAddress(device.vk_handle(),
+                                                                  &vk_buffer_device_address_info);
   }
 
   vmaGetAllocationMemoryProperties(allocator, allocation_, &vk_memory_property_flags_);

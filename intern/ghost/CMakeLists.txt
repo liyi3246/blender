@@ -97,13 +97,10 @@ if(WITH_VULKAN_BACKEND)
   )
   list(APPEND INC
     ../../extern/vulkan_memory_allocator/
+    ../../extern/volk/
   )
   list(APPEND INC_SYS
     PUBLIC ${VULKAN_INCLUDE_DIRS}
-  )
-
-  list(APPEND LIB
-    ${VULKAN_LIBRARIES}
   )
 
   add_definitions(-DWITH_VULKAN_BACKEND)

@@ -498,11 +498,11 @@ void VKDescriptorSetPoolUpdator::upload_descriptor_sets()
 
   /* Update the descriptor set on the device. */
   const VKDevice &device = VKBackend::get().device;
-  vkUpdateDescriptorSets(device.vk_handle(),
-                         vk_write_descriptor_sets_.size(),
-                         vk_write_descriptor_sets_.data(),
-                         0,
-                         nullptr);
+  device.functions.vkUpdateDescriptorSets(device.vk_handle(),
+                                          vk_write_descriptor_sets_.size(),
+                                          vk_write_descriptor_sets_.data(),
+                                          0,
+                                          nullptr);
 
   vk_descriptor_image_infos_.clear();
   vk_descriptor_buffer_infos_.clear();
@@ -595,7 +595,7 @@ void VKDescriptorBufferUpdator::bind_buffer(VkDescriptorType vk_descriptor_type,
   }
 
   uint8_t *descriptor_ptr = get_descriptor_binding_ptr(location);
-  device.functions.vkGetDescriptor(
+  device.functions.vkGetDescriptorEXT(
       device.vk_handle(), &vk_descriptor_get_info, descriptor_size, descriptor_ptr);
 }
 
@@ -620,7 +620,7 @@ void VKDescriptorBufferUpdator::bind_texel_buffer(VKVertexBuffer &vertex_buffer,
   VkDeviceSize descriptor_size = vk_descriptor_buffer_properties.uniformTexelBufferDescriptorSize;
 
   uint8_t *descriptor_ptr = get_descriptor_binding_ptr(location);
-  device.functions.vkGetDescriptor(
+  device.functions.vkGetDescriptorEXT(
       device.vk_handle(), &vk_descriptor_get_info, descriptor_size, descriptor_ptr);
 }
 
@@ -658,7 +658,7 @@ void VKDescriptorBufferUpdator::bind_image(VkDescriptorType vk_descriptor_type,
   }
 
   uint8_t *descriptor_ptr = get_descriptor_binding_ptr(location);
-  device.functions.vkGetDescriptor(
+  device.functions.vkGetDescriptorEXT(
       device.vk_handle(), &vk_descriptor_get_info, descriptor_size, descriptor_ptr);
 }
 

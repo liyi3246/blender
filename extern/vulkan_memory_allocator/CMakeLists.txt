@@ -4,6 +4,7 @@
 
 set(INC
   .
+  ../volk
 )
 
 set(INC_SYS

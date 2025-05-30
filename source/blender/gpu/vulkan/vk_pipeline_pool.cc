@@ -145,9 +145,11 @@ void VKPipelinePool::init()
   VKDevice &device = VKBackend::get().device;
   VkPipelineCacheCreateInfo create_info = {};
   create_info.sType = VK_STRUCTURE_TYPE_PIPELINE_CACHE_CREATE_INFO;
-  vkCreatePipelineCache(device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache_static_);
+  device.functions.vkCreatePipelineCache(
+      device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache_static_);
   debug::object_label(vk_pipeline_cache_static_, "VkPipelineCache.Static");
-  vkCreatePipelineCache(device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache_non_static_);
+  device.functions.vkCreatePipelineCache(
+      device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache_non_static_);
   debug::object_label(vk_pipeline_cache_non_static_, "VkPipelineCache.Dynamic");
 }
 
@@ -207,13 +209,13 @@ VkPipeline VKPipelinePool::get_or_create_compute_pipeline(VKComputeInfo &compute
   }
 
   VkPipeline pipeline = VK_NULL_HANDLE;
-  vkCreateComputePipelines(device.vk_handle(),
-                           is_static_shader ? vk_pipeline_cache_static_ :
-                                              vk_pipeline_cache_non_static_,
-                           1,
-                           &vk_compute_pipeline_create_info_,
-                           nullptr,
-                           &pipeline);
+  device.functions.vkCreateComputePipelines(device.vk_handle(),
+                                            is_static_shader ? vk_pipeline_cache_static_ :
+                                                               vk_pipeline_cache_non_static_,
+                                            1,
+                                            &vk_compute_pipeline_create_info_,
+                                            nullptr,
+                                            &pipeline);
   compute_pipelines_.add(compute_info, pipeline);
 
   /* Reset values to initial value. */
@@ -587,13 +589,13 @@ VkPipeline VKPipelinePool::get_or_create_graphics_pipeline(VKGraphicsInfo &graph
   }
 
   VkPipeline pipeline = VK_NULL_HANDLE;
-  vkCreateGraphicsPipelines(device.vk_handle(),
-                            is_static_shader ? vk_pipeline_cache_static_ :
-                                               vk_pipeline_cache_non_static_,
-                            1,
-                            &vk_graphics_pipeline_create_info_,
-                            nullptr,
-                            &pipeline);
+  device.functions.vkCreateGraphicsPipelines(device.vk_handle(),
+                                             is_static_shader ? vk_pipeline_cache_static_ :
+                                                                vk_pipeline_cache_non_static_,
+                                             1,
+                                             &vk_graphics_pipeline_create_info_,
+                                             nullptr,
+                                             &pipeline);
   graphic_pipelines_.add(graphics_info, pipeline);
 
   /* Reset values to initial value. */
@@ -669,16 +671,17 @@ void VKPipelinePool::free_data()
   std::scoped_lock lock(mutex_);
   VKDevice &device = VKBackend::get().device;
   for (VkPipeline &vk_pipeline : graphic_pipelines_.values()) {
-    vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
+    device.functions.vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
   }
   graphic_pipelines_.clear();
   for (VkPipeline &vk_pipeline : compute_pipelines_.values()) {
-    vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
+    device.functions.vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
   }
   compute_pipelines_.clear();
 
-  vkDestroyPipelineCache(device.vk_handle(), vk_pipeline_cache_static_, nullptr);
-  vkDestroyPipelineCache(device.vk_handle(), vk_pipeline_cache_non_static_, nullptr);
+  device.functions.vkDestroyPipelineCache(device.vk_handle(), vk_pipeline_cache_static_, nullptr);
+  device.functions.vkDestroyPipelineCache(
+      device.vk_handle(), vk_pipeline_cache_non_static_, nullptr);
 }
 
 /* -------------------------------------------------------------------- */
@@ -772,11 +775,13 @@ void VKPipelinePool::read_from_disk()
   create_info.initialDataSize = read_prefix.data_size;
   create_info.pInitialData = static_cast<uint8_t *>(buffer) + sizeof(VKPipelineCachePrefixHeader);
   VkPipelineCache vk_pipeline_cache = VK_NULL_HANDLE;
-  vkCreatePipelineCache(device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache);
+  device.functions.vkCreatePipelineCache(
+      device.vk_handle(), &create_info, nullptr, &vk_pipeline_cache);
   MEM_freeN(buffer);
 
-  vkMergePipelineCaches(device.vk_handle(), vk_pipeline_cache_static_, 1, &vk_pipeline_cache);
-  vkDestroyPipelineCache(device.vk_handle(), vk_pipeline_cache, nullptr);
+  device.functions.vkMergePipelineCaches(
+      device.vk_handle(), vk_pipeline_cache_static_, 1, &vk_pipeline_cache);
+  device.functions.vkDestroyPipelineCache(device.vk_handle(), vk_pipeline_cache, nullptr);
 #endif
 }
 
@@ -791,9 +796,11 @@ void VKPipelinePool::write_to_disk()
 
   VKDevice &device = VKBackend::get().device;
   size_t data_size;
-  vkGetPipelineCacheData(device.vk_handle(), vk_pipeline_cache_static_, &data_size, nullptr);
+  device.functions.vkGetPipelineCacheData(
+      device.vk_handle(), vk_pipeline_cache_static_, &data_size, nullptr);
   void *buffer = MEM_mallocN(data_size, __func__);
-  vkGetPipelineCacheData(device.vk_handle(), vk_pipeline_cache_static_, &data_size, buffer);
+  device.functions.vkGetPipelineCacheData(
+      device.vk_handle(), vk_pipeline_cache_static_, &data_size, buffer);
 
   std::string cache_file = pipeline_cache_filepath_get();
   CLOG_INFO(&LOG, "Writing static pipeline cache to disk [%s].", cache_file.c_str());

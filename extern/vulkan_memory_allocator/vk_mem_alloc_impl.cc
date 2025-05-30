@@ -4,7 +4,9 @@
 
 #include <cstdio>
 
-#include <vulkan/vulkan.h>
+#include "volk.h"
+
+using namespace volk;
 
 #define VMA_IMPLEMENTATION
 
@@ -12,7 +14,7 @@
  * Disabling internal asserts of VMA. 
  * 
  * Blender can destroy logical device before all the resources are freed. This is because static
- * resources are freed as a last step during quiting. As long as Vulkan isn't feature complete
+ * resources are freed as a last step during quitting. As long as Vulkan isn't feature complete
  * we don't want to change this behavior. So for now we just disable the asserts.
  */
 #define VMA_ASSERT(test)

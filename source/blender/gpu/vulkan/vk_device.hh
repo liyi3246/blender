@@ -215,37 +215,7 @@ class VKDevice : public NonCopyable {
   /** Buffer to bind to unbound resource locations. */
   VKBuffer dummy_buffer;
 
-  /**
-   * This struct contains the functions pointer to extension provided functions.
-   */
-  struct {
-    /* Extension: VK_KHR_dynamic_rendering */
-    PFN_vkCmdBeginRendering vkCmdBeginRendering = nullptr;
-    PFN_vkCmdEndRendering vkCmdEndRendering = nullptr;
-
-    /* Extension: VK_EXT_debug_utils */
-    PFN_vkCmdBeginDebugUtilsLabelEXT vkCmdBeginDebugUtilsLabel = nullptr;
-    PFN_vkCmdEndDebugUtilsLabelEXT vkCmdEndDebugUtilsLabel = nullptr;
-    PFN_vkSetDebugUtilsObjectNameEXT vkSetDebugUtilsObjectName = nullptr;
-    PFN_vkCreateDebugUtilsMessengerEXT vkCreateDebugUtilsMessenger = nullptr;
-    PFN_vkDestroyDebugUtilsMessengerEXT vkDestroyDebugUtilsMessenger = nullptr;
-
-    /* Extension: VK_KHR_external_memory_fd */
-    PFN_vkGetMemoryFdKHR vkGetMemoryFd = nullptr;
-
-#ifdef _WIN32
-    /* Extension: VK_KHR_external_memory_win32 */
-    PFN_vkGetMemoryWin32HandleKHR vkGetMemoryWin32Handle = nullptr;
-#endif
-
-    /* Extension: VK_EXT_descriptor_buffer */
-    PFN_vkGetDescriptorSetLayoutSizeEXT vkGetDescriptorSetLayoutSize = nullptr;
-    PFN_vkGetDescriptorSetLayoutBindingOffsetEXT vkGetDescriptorSetLayoutBindingOffset = nullptr;
-    PFN_vkGetDescriptorEXT vkGetDescriptor = nullptr;
-    PFN_vkCmdBindDescriptorBuffersEXT vkCmdBindDescriptorBuffers = nullptr;
-    PFN_vkCmdSetDescriptorBufferOffsetsEXT vkCmdSetDescriptorBufferOffsets = nullptr;
-
-  } functions;
+  VolkDeviceTable functions = {};
 
   struct {
     /* NOTE: This attribute needs to be kept alive as it will be read by VMA when allocating from
@@ -402,7 +372,7 @@ class VKDevice : public NonCopyable {
   {
     BLI_assert(vk_timeline_semaphore_ != VK_NULL_HANDLE);
     TimelineValue current_timeline;
-    VkResult result = vkGetSemaphoreCounterValue(
+    VkResult result = functions.vkGetSemaphoreCounterValue(
         vk_device_, vk_timeline_semaphore_, &current_timeline);
     UNUSED_VARS(result);
     BLI_assert_msg(
@@ -471,10 +441,6 @@ class VKDevice : public NonCopyable {
   void init_memory_allocator();
   void init_submission_pool();
   void deinit_submission_pool();
-  /**
-   * Initialize the functions struct with extension specific function pointer.
-   */
-  void init_functions();
 
   /**
    * Initialize a dummy buffer that can be bound for missing attributes.

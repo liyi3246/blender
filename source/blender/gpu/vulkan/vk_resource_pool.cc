@@ -106,7 +106,7 @@ void VKDiscardPool::destroy_discarded_resources(VKDevice &device, bool force)
   TimelineValue current_timeline = force ? UINT64_MAX : device.submission_finished_timeline_get();
 
   image_views_.remove_old(current_timeline, [&](VkImageView vk_image_view) {
-    vkDestroyImageView(device.vk_handle(), vk_image_view, nullptr);
+    device.functions.vkDestroyImageView(device.vk_handle(), vk_image_view, nullptr);
   });
 
   images_.remove_old(current_timeline, [&](std::pair<VkImage, VmaAllocation> image_allocation) {
@@ -114,7 +114,7 @@ void VKDiscardPool::destroy_discarded_resources(VKDevice &device, bool force)
     vmaDestroyImage(device.mem_allocator_get(), image_allocation.first, image_allocation.second);
   });
   buffer_views_.remove_old(current_timeline, [&](VkBufferView vk_buffer_view) {
-    vkDestroyBufferView(device.vk_handle(), vk_buffer_view, nullptr);
+    device.functions.vkDestroyBufferView(device.vk_handle(), vk_buffer_view, nullptr);
   });
 
   buffers_.remove_old(current_timeline, [&](std::pair<VkBuffer, VmaAllocation> buffer_allocation) {
@@ -124,23 +124,23 @@ void VKDiscardPool::destroy_discarded_resources(VKDevice &device, bool force)
   });
 
   pipelines_.remove_old(current_timeline, [&](VkPipeline vk_pipeline) {
-    vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
+    device.functions.vkDestroyPipeline(device.vk_handle(), vk_pipeline, nullptr);
   });
 
   pipeline_layouts_.remove_old(current_timeline, [&](VkPipelineLayout vk_pipeline_layout) {
-    vkDestroyPipelineLayout(device.vk_handle(), vk_pipeline_layout, nullptr);
+    device.functions.vkDestroyPipelineLayout(device.vk_handle(), vk_pipeline_layout, nullptr);
   });
 
   shader_modules_.remove_old(current_timeline, [&](VkShaderModule vk_shader_module) {
-    vkDestroyShaderModule(device.vk_handle(), vk_shader_module, nullptr);
+    device.functions.vkDestroyShaderModule(device.vk_handle(), vk_shader_module, nullptr);
   });
 
   framebuffers_.remove_old(current_timeline, [&](VkFramebuffer vk_framebuffer) {
-    vkDestroyFramebuffer(device.vk_handle(), vk_framebuffer, nullptr);
+    device.functions.vkDestroyFramebuffer(device.vk_handle(), vk_framebuffer, nullptr);
   });
 
   render_passes_.remove_old(current_timeline, [&](VkRenderPass vk_render_pass) {
-    vkDestroyRenderPass(device.vk_handle(), vk_render_pass, nullptr);
+    device.functions.vkDestroyRenderPass(device.vk_handle(), vk_render_pass, nullptr);
   });
 
   descriptor_pools_.remove_old(

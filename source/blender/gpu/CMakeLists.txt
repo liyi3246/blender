@@ -424,13 +424,11 @@ endif()
 
 if(WITH_VULKAN_BACKEND)
   list(APPEND INC
+    ../../../extern/volk
     ../../../extern/vulkan_memory_allocator
   )
   list(APPEND INC_SYS
     ${VULKAN_INCLUDE_DIRS}
-  )
-
-  list(APPEND INC_SYS
     ${SHADERC_INCLUDE_DIRS}
   )
   list(APPEND SRC
@@ -438,8 +436,8 @@ if(WITH_VULKAN_BACKEND)
   )
 
   list(APPEND LIB
-    ${VULKAN_LIBRARIES}
     ${SHADERC_LIBRARIES}
+    extern_volk
     extern_vulkan_memory_allocator
     PRIVATE bf::extern::xxhash
   )
