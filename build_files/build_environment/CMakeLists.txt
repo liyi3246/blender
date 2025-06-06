@@ -183,6 +183,9 @@ include(cmake/spirv-reflect.cmake)
 include(cmake/pybind11.cmake)
 include(cmake/nanobind.cmake)
 include(cmake/manifold.cmake)
+include(cmake/tracy_client.cmake)
+include(cmake/tracy_profiler.cmake)
+
 # Keep these last.
 include(cmake/deps_html.cmake)
 include(cmake/cve_check.cmake)

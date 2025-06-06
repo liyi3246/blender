@@ -351,6 +351,7 @@ set(SRC
   BLI_polyfill_2d_beautify.h
   BLI_pool.hh
   BLI_probing_strategies.hh
+  BLI_profile_tracy.hh
   BLI_quadric.h
   BLI_rand.h
   BLI_rand.hh
@@ -428,6 +429,7 @@ set(LIB
   PRIVATE extern_fmtlib
   PUBLIC bf::dependencies::optional::tbb
   PRIVATE bf::dependencies::eigen
+  PUBLIC bf::dependencies::optional::TracyClient
   ${ZLIB_LIBRARIES}
   ${ZSTD_LIBRARIES}
 )
