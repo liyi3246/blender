@@ -791,6 +791,10 @@ static wmOperatorStatus preferences_extension_url_drop_invoke(bContext *C,
   else if (RNA_struct_property_is_set(op->ptr, "filepath")) {
     url = RNA_string_get_alloc(op->ptr, "filepath", nullptr, 0, nullptr);
   }
+  else {
+    BKE_reportf(op->reports, RPT_ERROR, "Extension URL/filepath not provided.");
+    return OPERATOR_FINISHED;
+  }
   const bool url_is_file = STRPREFIX(url, "file://");
   const bool url_is_online = STRPREFIX(url, "http://") || STRPREFIX(url, "https://");
   const bool url_is_remote = url_is_file | url_is_online;
@@ -822,7 +826,7 @@ static wmOperatorStatus preferences_extension_url_drop_invoke(bContext *C,
     BKE_reportf(op->reports, RPT_ERROR, "Extension operator not found \"%s\"", idname_external);
     retval = OPERATOR_CANCELLED;
   }
-  MEM_SAFE_FREE(url);
+  MEM_freeN(url);
   return retval;
 }
 
