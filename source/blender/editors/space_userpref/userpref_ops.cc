@@ -23,6 +23,7 @@
 
 #include "BKE_callbacks.hh"
 #include "BKE_context.hh"
+#include "BKE_file_handler.hh"
 #include "BKE_global.hh"
 #include "BKE_main.hh"
 #include "BKE_preferences.h"
@@ -783,7 +784,13 @@ static wmOperatorStatus preferences_extension_url_drop_invoke(bContext *C,
                                                               wmOperator *op,
                                                               const wmEvent *event)
 {
-  char *url = RNA_string_get_alloc(op->ptr, "url", nullptr, 0, nullptr);
+  char *url = nullptr;
+  if (RNA_property_is_set(op->ptr, RNA_struct_find_property(op->ptr, "url"))) {
+    url = RNA_string_get_alloc(op->ptr, "url", nullptr, 0, nullptr);
+  }
+  else if (RNA_property_is_set(op->ptr, RNA_struct_find_property(op->ptr, "filepath"))) {
+    url = RNA_string_get_alloc(op->ptr, "filepath", nullptr, 0, nullptr);
+  }
   const bool url_is_file = STRPREFIX(url, "file://");
   const bool url_is_online = STRPREFIX(url, "http://") || STRPREFIX(url, "https://");
   const bool url_is_remote = url_is_file | url_is_online;
@@ -815,7 +822,7 @@ static wmOperatorStatus preferences_extension_url_drop_invoke(bContext *C,
     BKE_reportf(op->reports, RPT_ERROR, "Extension operator not found \"%s\"", idname_external);
     retval = OPERATOR_CANCELLED;
   }
-  MEM_freeN(url);
+  MEM_SAFE_FREE(url);
   return retval;
 }
 
@@ -830,6 +837,8 @@ static void PREFERENCES_OT_extension_url_drop(wmOperatorType *ot)
   ot->invoke = preferences_extension_url_drop_invoke;
 
   RNA_def_string(ot->srna, "url", nullptr, 0, "URL", "Location of the extension to install");
+  RNA_def_string(
+      ot->srna, "filepath", nullptr, 0, "Filepath", "Location of the extension to install");
 }
 
 /** \} */
@@ -1043,26 +1052,20 @@ static void drop_extension_url_copy(bContext * /*C*/, wmDrag *drag, wmDropBox *d
 /** \name Drag & Drop Paths
  * \{ */
 
-static bool drop_extension_path_poll(bContext * /*C*/, wmDrag *drag, const wmEvent * /*event*/)
+static bool extension_file_handler_poll(const bContext *C, blender::bke::FileHandlerType * /* fh*/)
 {
-  if (drag->type != WM_DRAG_PATH) {
-    return false;
-  }
-
-  const char *cstr = WM_drag_get_single_path(drag);
-  const char *cstr_ext = BLI_path_extension(cstr);
-  if (!(cstr_ext && STRCASEEQ(cstr_ext, ".zip"))) {
-    return false;
-  }
-
   return true;
 }
 
-static void drop_extension_path_copy(bContext * /*C*/, wmDrag *drag, wmDropBox *drop)
+void extension_file_handler_add()
 {
-  /* Copy drag URL to properties. */
-  const char *cstr = WM_drag_get_single_path(drag);
-  RNA_string_set(drop->ptr, "url", cstr);
+  auto fh = std::make_unique<blender::bke::FileHandlerType>();
+  STRNCPY(fh->idname, "PREFERENCES_FH_extension");
+  STRNCPY(fh->import_operator, "PREFERENCES_OT_extension_url_drop");
+  STRNCPY(fh->label, "Install extension");
+  STRNCPY(fh->file_extensions_str, ".zip");
+  fh->poll_drop = extension_file_handler_poll;
+  blender::bke::file_handler_add(std::move(fh));
 }
 
 /** \} */
@@ -1076,12 +1079,7 @@ static void ED_dropbox_drop_extension()
                  drop_extension_url_copy,
                  nullptr,
                  nullptr);
-  WM_dropbox_add(lb,
-                 "PREFERENCES_OT_extension_url_drop",
-                 drop_extension_path_poll,
-                 drop_extension_path_copy,
-                 nullptr,
-                 nullptr);
+  extension_file_handler_add();
 }
 
 void ED_operatortypes_userpref()
