@@ -785,10 +785,10 @@ static wmOperatorStatus preferences_extension_url_drop_invoke(bContext *C,
                                                               const wmEvent *event)
 {
   char *url = nullptr;
-  if (RNA_property_is_set(op->ptr, RNA_struct_find_property(op->ptr, "url"))) {
+  if (RNA_struct_property_is_set(op->ptr, "url")) {
     url = RNA_string_get_alloc(op->ptr, "url", nullptr, 0, nullptr);
   }
-  else if (RNA_property_is_set(op->ptr, RNA_struct_find_property(op->ptr, "filepath"))) {
+  else if (RNA_struct_property_is_set(op->ptr, "filepath")) {
     url = RNA_string_get_alloc(op->ptr, "filepath", nullptr, 0, nullptr);
   }
   const bool url_is_file = STRPREFIX(url, "file://");
@@ -1052,7 +1052,8 @@ static void drop_extension_url_copy(bContext * /*C*/, wmDrag *drag, wmDropBox *d
 /** \name Drag & Drop Paths
  * \{ */
 
-static bool extension_file_handler_poll(const bContext *C, blender::bke::FileHandlerType * /* fh*/)
+static bool extension_file_handler_poll(const bContext * /*C*/,
+                                        blender::bke::FileHandlerType * /*fh*/)
 {
   return true;
 }
@@ -1062,7 +1063,7 @@ void extension_file_handler_add()
   auto fh = std::make_unique<blender::bke::FileHandlerType>();
   STRNCPY(fh->idname, "PREFERENCES_FH_extension");
   STRNCPY(fh->import_operator, "PREFERENCES_OT_extension_url_drop");
-  STRNCPY(fh->label, "Install extension");
+  STRNCPY(fh->label, "Install Extension");
   STRNCPY(fh->file_extensions_str, ".zip");
   fh->poll_drop = extension_file_handler_poll;
   blender::bke::file_handler_add(std::move(fh));
