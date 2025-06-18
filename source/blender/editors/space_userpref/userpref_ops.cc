@@ -838,7 +838,7 @@ static void PREFERENCES_OT_extension_url_drop(wmOperatorType *ot)
 
   RNA_def_string(ot->srna, "url", nullptr, 0, "URL", "Location of the extension to install");
   RNA_def_string(
-      ot->srna, "filepath", nullptr, 0, "Filepath", "Location of the extension to install");
+      ot->srna, "filepath", nullptr, 0, "Filepath", "Filepath of the extension to install");
 }
 
 /** \} */
