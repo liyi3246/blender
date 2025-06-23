@@ -6391,7 +6391,7 @@ struct RegionAlphaInfo {
   int hidden;
 };
 
-#define TIMEOUT 1.22f
+#define TIMEOUT 0.22f
 #define TIMESTEP (1.0f / 60.0f)
 
 float ED_region_blend_alpha(ARegion *region)
