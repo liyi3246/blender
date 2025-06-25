@@ -2988,7 +2988,7 @@ static void region_scale_toggle_hidden(bContext *C, RegionMoveData *rmd, bool do
         if ((region_tool_header->flag & RGN_FLAG_HIDDEN_BY_USER) == 0 &&
             (region_tool_header->flag & RGN_FLAG_HIDDEN) != 0)
         {
-          region_toggle_hidden(C, region_tool_header, do_fade);
+          region_toggle_hidden(C, region_tool_header, true);
         }
       }
     }
