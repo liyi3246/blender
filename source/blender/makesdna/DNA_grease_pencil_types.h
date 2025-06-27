@@ -546,6 +546,7 @@ typedef struct GreasePencil {
   bool has_active_group() const;
   const blender::bke::greasepencil::LayerGroup *get_active_group() const;
   blender::bke::greasepencil::LayerGroup *get_active_group();
+  void set_active_group(blender::bke::greasepencil::LayerGroup *layer);
 
   /* Active node functions. */
   const blender::bke::greasepencil::TreeNode *get_active_node() const;
@@ -575,6 +576,12 @@ typedef struct GreasePencil {
       blender::bke::greasepencil::LayerGroup &parent_group,
       blender::StringRef name,
       bool check_name_is_unique = true);
+  /**
+   * Duplicates a layer group from the same object and adds it to the top of the root group.
+   * All layers inside the group are duplicated with unique names and custom data preserved.
+   */
+  blender::bke::greasepencil::LayerGroup &duplicate_layer_group(
+      const blender::bke::greasepencil::LayerGroup &duplicate_group);
 
   /**
    *  Adds multiple layers with an empty name.
