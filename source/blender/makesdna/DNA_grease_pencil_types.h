@@ -546,7 +546,6 @@ typedef struct GreasePencil {
   bool has_active_group() const;
   const blender::bke::greasepencil::LayerGroup *get_active_group() const;
   blender::bke::greasepencil::LayerGroup *get_active_group();
-  void set_active_group(blender::bke::greasepencil::LayerGroup *layer);
 
   /* Active node functions. */
   const blender::bke::greasepencil::TreeNode *get_active_node() const;
