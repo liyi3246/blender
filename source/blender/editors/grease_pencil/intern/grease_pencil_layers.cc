@@ -640,7 +640,6 @@ static wmOperatorStatus grease_pencil_layer_duplicate_exec(bContext *C, wmOperat
 {
   using namespace blender::bke::greasepencil;
   GreasePencil &grease_pencil = *blender::ed::greasepencil::from_context(*C);
-  const bool empty_keyframes = RNA_boolean_get(op->ptr, "empty_keyframes");
 
   TreeNode *active_node = grease_pencil.get_active_node();
   if (!active_node) {
@@ -648,10 +647,15 @@ static wmOperatorStatus grease_pencil_layer_duplicate_exec(bContext *C, wmOperat
     return OPERATOR_CANCELLED;
   }
 
+  const bool empty_keyframes = RNA_boolean_get(op->ptr, "empty_keyframes");
+  const bool duplicate_frames = true;
+  const bool duplicate_drawings = !empty_keyframes;
+
   /* Duplicate the active layer or layer group. */
   if (active_node->is_group()) {
     LayerGroup &active_group = active_node->as_group();
-    LayerGroup &new_group = grease_pencil.duplicate_layer_group(active_group);
+    LayerGroup &new_group = grease_pencil.duplicate_layer_group(
+        active_group, duplicate_frames, duplicate_drawings);
 
     WM_msg_publish_rna_prop(
         CTX_wm_message_bus(C), &grease_pencil.id, &grease_pencil, GreasePencilv3, layer_groups);
@@ -659,40 +663,11 @@ static wmOperatorStatus grease_pencil_layer_duplicate_exec(bContext *C, wmOperat
     grease_pencil.move_node_after(new_group.as_node(), active_group.as_node());
     grease_pencil.set_active_node(&new_group.as_node());
 
-    Vector<const Layer *> src_layers;
-    Vector<Layer *> dst_layers;
-    src_layers = active_group.layers();
-    dst_layers = new_group.layers_for_write();
-
     WM_msg_publish_rna_prop(
         CTX_wm_message_bus(C), &grease_pencil.id, &grease_pencil, GreasePencilv3LayerGroup, active);
-
-    /* Clear source keyframes and recreate them with duplicated drawings. */
-    for (const int i : src_layers.index_range()) {
-      const Layer &src_layer = *src_layers[i];
-      Layer &dst_layer = *dst_layers[i];
-
-      dst_layer.frames_for_write().clear();
-      for (auto [frame_number, frame] : src_layer.frames().items()) {
-        const int duration = src_layer.get_frame_duration_at(frame_number);
-
-        Drawing *dst_drawing = grease_pencil.insert_frame(
-            dst_layer, frame_number, duration, eBezTriple_KeyframeType(frame.type));
-
-        if (!empty_keyframes) {
-          BLI_assert(dst_drawing != nullptr);
-          /* TODO: This can fail (return `nullptr`) if the drawing is a drawing reference! */
-          const Drawing &src_drawing = *grease_pencil.get_drawing_at(src_layer, frame_number);
-          /* Duplicate the drawing. */
-          *dst_drawing = src_drawing;
-        }
-      }
-    }
   }
   else {
     Layer &active_layer = active_node->as_layer();
-    const bool duplicate_frames = true;
-    const bool duplicate_drawings = !empty_keyframes;
     Layer &new_layer = grease_pencil.duplicate_layer(
         active_layer, duplicate_frames, duplicate_drawings);
 
