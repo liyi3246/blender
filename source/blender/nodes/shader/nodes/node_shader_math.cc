@@ -23,7 +23,7 @@
 
 namespace blender::nodes::node_shader_math_cc {
 
-  NODE_STORAGE_FUNCS(NodeShaderMath)
+NODE_STORAGE_FUNCS(NodeShaderMath)
 
 static void sh_node_math_declare(NodeDeclarationBuilder &b)
 {
@@ -202,7 +202,6 @@ static void node_eval_inverse(inverse_eval::InverseEvalParams &params)
     }
   }
 }
-
 
 NODE_SHADER_MATERIALX_BEGIN
 #ifdef WITH_MATERIALX

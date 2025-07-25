@@ -982,7 +982,8 @@ static void do_version_convert_to_generic_nodes(bNodeTree *node_tree)
         do_version_map_value_node(node_tree, node);
         break;
       }
-      /* --- Legacy Math Node migration for Shader, Compositor, and Geometry Nodes: SH_NODE_MATH --- */
+      /* --- Legacy Math Node migration for Shader, Compositor, and Geometry Nodes: SH_NODE_MATH
+       * --- */
       case SH_NODE_MATH_LEGACY: {
         node->type_legacy = SH_NODE_MATH;
         STRNCPY(node->idname, "ShaderNodeMath");
@@ -1315,7 +1316,8 @@ void do_versions_after_linking_500(FileData *fd, Main *bmain)
                  SH_NODE_MATH,
                  SH_NODE_COMBINE_COLOR,
                  SH_NODE_SEPARATE_COLOR,
-                 SH_NODE_MIX)) {
+                 SH_NODE_MIX))
+        {
           blender::bke::node_declaration_ensure(*ntree, *node);
         }
       }

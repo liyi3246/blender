@@ -209,7 +209,7 @@ void node_math_label(const bNodeTree * /*ntree*/,
                      int label_maxncpy)
 {
   /* Modern: Access NodeShaderMath storage for operation. */
-   const NodeShaderMath *storage = static_cast<const NodeShaderMath *>(node->storage);
+  const NodeShaderMath *storage = static_cast<const NodeShaderMath *>(node->storage);
   BLI_assert(storage);
   const int op = storage->operation;
   const char *name;

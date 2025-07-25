@@ -1087,13 +1087,15 @@ static void version_nla_action_strip_hold(Main *bmain)
 
 void do_versions_after_linking_300(FileData * /*fd*/, Main *bmain)
 {
-  /* Versioning: Migrate legacy Shader Math node options to new input sockets in Geometry node trees. */
+  /* Versioning: Migrate legacy Shader Math node options to new input sockets in Geometry node
+   * trees. */
   if (!MAIN_VERSION_FILE_ATLEAST(bmain, 300, 40)) {
     LISTBASE_FOREACH (bNodeTree *, ntree, &bmain->nodetrees) {
       if (ntree->type == NTREE_GEOMETRY) {
         LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
           if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
-            NodeShaderMath *storage = (NodeShaderMath *)MEM_callocN(sizeof(NodeShaderMath), __func__);
+            NodeShaderMath *storage = (NodeShaderMath *)MEM_callocN(sizeof(NodeShaderMath),
+                                                                    __func__);
             storage->operation = node->custom1;
             storage->use_clamp = node->custom2 != 0;
             node->storage = storage;

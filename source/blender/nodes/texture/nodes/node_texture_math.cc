@@ -6,8 +6,8 @@
  * \ingroup texnodes
  */
 
-#include "BLI_math_rotation.h"
 #include "BKE_node.hh"
+#include "BLI_math_rotation.h"
 
 #include "DNA_node_types.h"
 
