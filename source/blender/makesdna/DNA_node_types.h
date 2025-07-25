@@ -2698,10 +2698,18 @@ enum {
   NODE_VECTOR_ROTATE_TYPE_EULER_XYZ = 4,
 };
 
-/* math node clamp */
+/* math node legacy clamp */
 enum {
   SHD_MATH_CLAMP = 1,
 };
+
+typedef struct NodeShaderMath {
+  /** #NodeMathOperation */
+  int8_t operation;
+  /** #NodeMathClamp */
+  int8_t use_clamp;
+  char _pad[2];
+} NodeShaderMath;
 
 typedef enum NodeMathOperation {
   NODE_MATH_ADD = 0,

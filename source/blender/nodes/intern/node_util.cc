@@ -84,12 +84,17 @@ void node_sock_label_clear(bNodeSocket *sock)
 
 void node_math_update(bNodeTree *ntree, bNode *node)
 {
+  const NodeShaderMath *storage = static_cast<const NodeShaderMath *>(node->storage);
+  /* Modern: Access NodeShaderMath storage for operation. */
+  BLI_assert(storage);
+  const int op = storage->operation;
   bNodeSocket *sock1 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 0));
   bNodeSocket *sock2 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 1));
   bNodeSocket *sock3 = static_cast<bNodeSocket *>(BLI_findlink(&node->inputs, 2));
+
   blender::bke::node_set_socket_availability(*ntree,
                                              *sock2,
-                                             !ELEM(node->custom1,
+                                             !ELEM(op,
                                                    NODE_MATH_SQRT,
                                                    NODE_MATH_SIGN,
                                                    NODE_MATH_CEIL,
@@ -105,7 +110,7 @@ void node_math_update(bNodeTree *ntree, bNode *node)
                                                    NODE_MATH_FRACTION,
                                                    NODE_MATH_ARCCOSINE,
                                                    NODE_MATH_ARCTANGENT) &&
-                                                 !ELEM(node->custom1,
+                                                 !ELEM(op,
                                                        NODE_MATH_INV_SQRT,
                                                        NODE_MATH_TRUNC,
                                                        NODE_MATH_EXPONENT,
@@ -114,7 +119,7 @@ void node_math_update(bNodeTree *ntree, bNode *node)
                                                        NODE_MATH_TANH));
   blender::bke::node_set_socket_availability(*ntree,
                                              *sock3,
-                                             ELEM(node->custom1,
+                                             ELEM(op,
                                                   NODE_MATH_COMPARE,
                                                   NODE_MATH_MULTIPLY_ADD,
                                                   NODE_MATH_WRAP,
@@ -125,7 +130,7 @@ void node_math_update(bNodeTree *ntree, bNode *node)
   node_sock_label_clear(sock2);
   node_sock_label_clear(sock3);
 
-  switch (node->custom1) {
+  switch (op) {
     case NODE_MATH_WRAP:
       node_sock_label(sock2, "Max");
       node_sock_label(sock3, "Min");
@@ -203,8 +208,12 @@ void node_math_label(const bNodeTree * /*ntree*/,
                      char *label,
                      int label_maxncpy)
 {
+  /* Modern: Access NodeShaderMath storage for operation. */
+   const NodeShaderMath *storage = static_cast<const NodeShaderMath *>(node->storage);
+  BLI_assert(storage);
+  const int op = storage->operation;
   const char *name;
-  bool enum_label = RNA_enum_name(rna_enum_node_math_items, node->custom1, &name);
+  bool enum_label = RNA_enum_name(rna_enum_node_math_items, op, &name);
   if (!enum_label) {
     name = CTX_N_(BLT_I18NCONTEXT_ID_NODETREE, "Unknown");
   }
