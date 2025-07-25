@@ -982,6 +982,18 @@ static void do_version_convert_to_generic_nodes(bNodeTree *node_tree)
         do_version_map_value_node(node_tree, node);
         break;
       }
+      /* --- Legacy Math Node migration for Shader, Compositor, and Geometry Nodes: SH_NODE_MATH --- */
+      case SH_NODE_MATH_LEGACY: {
+        node->type_legacy = SH_NODE_MATH;
+        STRNCPY(node->idname, "ShaderNodeMath");
+
+        /* Transfer options from node to NodeShaderMath storage. */
+        NodeShaderMath *data = MEM_callocN<NodeShaderMath>(__func__);
+        data->operation = node->custom1;
+        data->use_clamp = node->custom2 & SHD_MATH_CLAMP ? 1 : 0;
+        node->storage = data;
+        break;
+      }
       default:
         break;
     }
@@ -1287,6 +1299,24 @@ void do_versions_after_linking_500(FileData *fd, Main *bmain)
             /* See do_version_composite_node_in_scene_tree. */
             version_node_remove(*node_tree, *node);
           }
+        }
+      }
+    }
+    FOREACH_NODETREE_END;
+  }
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
+    FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
+      blender::bke::node_tree_set_type(*ntree);
+      LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
+        if (node->type_legacy == NODE_GROUP) {
+          continue; /* Unsafe while group->id might be null. */
+        }
+        if (ELEM(node->type_legacy,
+                 SH_NODE_MATH,
+                 SH_NODE_COMBINE_COLOR,
+                 SH_NODE_SEPARATE_COLOR,
+                 SH_NODE_MIX)) {
+          blender::bke::node_declaration_ensure(*ntree, *node);
         }
       }
     }
@@ -1663,7 +1693,7 @@ void blo_do_versions_500(FileData * /*fd*/, Library * /*lib*/, Main *bmain)
 
   /* ImageFormatData gained a new media type which we need to be set according to the existing
    * imtype. */
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 41)) {
     LISTBASE_FOREACH (Scene *, scene, &bmain->scenes) {
       update_format_media_type(&scene->r.im_format);
     }
@@ -1685,6 +1715,46 @@ void blo_do_versions_500(FileData * /*fd*/, Library * /*lib*/, Main *bmain)
           NodeImageMultiFileSocket *input_storage = static_cast<NodeImageMultiFileSocket *>(
               input->storage);
           update_format_media_type(&input_storage->format);
+        }
+      }
+    }
+    FOREACH_NODETREE_END;
+  }
+
+
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
+    FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
+      /* Make sure typeinfo is valid if you really must touch socket declarations here. */
+      blender::bke::node_tree_set_type(*ntree);
+      if (!ELEM(ntree->type, NTREE_SHADER, NTREE_COMPOSIT, NTREE_GEOMETRY)) {
+        continue;
+      }
+      LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
+        if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
+          NodeShaderMath *storage = MEM_callocN<NodeShaderMath>(__func__);
+          storage->operation = node->custom1;
+          storage->use_clamp = (node->custom2 & SHD_MATH_CLAMP) ? 1 : 0;
+          node->storage = storage;
+        }
+      }
+    }
+    FOREACH_NODETREE_END;
+  }
+
+
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
+    FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
+      /* Make sure typeinfo is valid if you really must touch socket declarations here. */
+      blender::bke::node_tree_set_type(*ntree);
+      if (!ELEM(ntree->type, NTREE_SHADER, NTREE_COMPOSIT, NTREE_GEOMETRY)) {
+        continue;
+      }
+      LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
+        if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
+          NodeShaderMath *storage = MEM_callocN<NodeShaderMath>(__func__);
+          storage->operation = node->custom1;
+          storage->use_clamp = (node->custom2 & SHD_MATH_CLAMP) ? 1 : 0;
+          node->storage = storage;
         }
       }
     }
