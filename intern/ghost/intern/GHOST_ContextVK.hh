@@ -231,6 +231,7 @@ class GHOST_ContextVK : public GHOST_Context {
   std::vector<GHOST_Frame> frame_data_;
   uint64_t render_frame_;
   uint64_t image_count_;
+  timespec swap_time_;
 
   VkExtent2D render_extent_;
   VkExtent2D render_extent_min_;

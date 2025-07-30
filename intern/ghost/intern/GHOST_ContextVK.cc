@@ -700,6 +700,8 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
 {
   GHOST_DeviceVK &device_vk = vulkan_instance->device.value();
   VkDevice vk_device = device_vk.vk_device;
+  timespec ts = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &ts);
 
   /* This method is called after all the draw calls in the application, and it signals that
    * we are ready to both (1) submit commands for those draw calls to the device and
@@ -723,6 +725,8 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
     vkWaitForFences(vk_device, 1, &submission_frame_data.submission_fence, true, UINT64_MAX);
   }
   submission_frame_data.discard_pile.destroy(vk_device);
+  timespec tfence = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &tfence);
 
   const bool use_hdr_swapchain = hdr_info_ && hdr_info_->hdr_enabled &&
                                  device_vk.use_vk_ext_swapchain_colorspace;
@@ -776,6 +780,9 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
     }
   }
 
+  timespec taquire = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &taquire);
+
   /* Fast path for invalid swapchains. When not valid we don't acquire/present, but we do render to
    * make sure the render graphs don't keep memory allocated that isn't used. */
   if (swapchain_ == VK_NULL_HANDLE) {
@@ -810,6 +817,10 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
   swap_chain_data.sdr_scale = (hdr_info_) ? hdr_info_->sdr_white_level : 1.0f;
 
   vkResetFences(vk_device, 1, &submission_frame_data.submission_fence);
+
+  timespec tprecb = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &tprecb);
+
   if (swap_buffers_pre_callback_) {
     swap_buffers_pre_callback_(&swap_chain_data);
   }
@@ -829,14 +840,16 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
     present_result = vkQueuePresentKHR(device_vk.generic_queue, &present_info);
   }
 
+  timespec tpresent = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &tpresent);
+
   if (present_result == VK_ERROR_OUT_OF_DATE_KHR || present_result == VK_SUBOPTIMAL_KHR) {
     recreateSwapchain(use_hdr_swapchain);
     if (swap_buffers_post_callback_) {
       swap_buffers_post_callback_();
     }
-    return GHOST_kSuccess;
   }
-  if (present_result != VK_SUCCESS) {
+  if (present_result != VK_SUCCESS && !(present_result == VK_ERROR_OUT_OF_DATE_KHR || present_result == VK_SUBOPTIMAL_KHR)) {
     CLOG_ERROR(&LOG,
                "Vulkan: failed to present swap-chain image : %s",
                vulkan_error_as_string(present_result));
@@ -846,6 +859,20 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
     swap_buffers_post_callback_();
   }
 
+  timespec tpostcb = {0, 0};
+  clock_gettime(CLOCK_MONOTONIC, &tpostcb);
+
+  CLOG_TRACE(&LOG,
+            "Vulkan: swapBuffers() start: %ld.%06ld, prev: %ld, fence: %ld, acquire %ld, precb: %ld, present: %ld, postcb %ld",
+            (ts.tv_sec), (ts.tv_nsec / 1000),
+            (ts.tv_nsec       - swap_time_.tv_nsec) / 1000,
+            (tfence.tv_nsec   - ts.tv_nsec)         / 1000,
+            (taquire.tv_nsec  - tfence.tv_nsec)     / 1000,
+            (tprecb.tv_nsec   - taquire.tv_nsec)    / 1000,
+            (tpresent.tv_nsec - tprecb.tv_nsec)     / 1000,
+            (tpostcb.tv_nsec  - tpresent.tv_nsec)   / 1000
+  );
+  clock_gettime(CLOCK_MONOTONIC, &swap_time_);
   return GHOST_kSuccess;
 }
 
