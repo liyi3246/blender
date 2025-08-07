@@ -629,13 +629,13 @@ static SlipData *slip_data_init(const Scene *scene)
     strip->runtime.flag |= STRIP_SHOW_OFFSETS;
 
     /* If any strips start out with hold offsets visible, disable clamping on initialization. */
-    if (strip->startofs < 0 || strip->endofs < 0) {
+    if (strip->startofs < 0 || strip->endoffset() < 0) {
       data->clamp = false;
     }
     /* If any strips do not have enough underlying content to
      * fill their bounds, show a warning. */
-    if (strip->len < seq::time_right_handle_frame_get(scene, strip) -
-                         seq::time_left_handle_frame_get(scene, strip))
+    if (strip->length() < seq::time_right_handle_frame_get(scene, strip) -
+                              seq::time_left_handle_frame_get(scene, strip))
     {
       data->clamp_warning = true;
     }
@@ -762,7 +762,7 @@ static float slip_apply_clamp(const Scene *scene, const SlipData *data, float *r
 
       /* Clamp hold offsets if the option is currently enabled
        * and if there are enough frames to fill the strip. */
-      if (data->clamp && strip->len >= right_handle - left_handle) {
+      if (data->clamp && strip->length() >= right_handle - left_handle) {
         if (unclamped_start > left_handle) {
           diff = left_handle - unclamped_start;
         }
@@ -1940,7 +1940,8 @@ static wmOperatorStatus sequencer_offset_clear_exec(bContext *C, wmOperator * /*
     }
 
     if ((strip->type & STRIP_TYPE_EFFECT) == 0 && (strip->flag & SELECT)) {
-      strip->startofs = strip->endofs = 0;
+      strip->startofs = 0;
+      strip->set_endoffset(0);
     }
   }
 
@@ -2004,7 +2005,7 @@ static wmOperatorStatus sequencer_separate_images_exec(bContext *C, wmOperator *
   seq::prefetch_stop(scene);
 
   while (strip) {
-    if ((strip->flag & SELECT) && (strip->type == STRIP_TYPE_IMAGE) && (strip->len > 1)) {
+    if ((strip->flag & SELECT) && (strip->type == STRIP_TYPE_IMAGE) && (strip->length() > 1)) {
       Strip *strip_next;
 
       /* TODO: remove f-curve and assign to split image strips.
@@ -2022,9 +2023,9 @@ static wmOperatorStatus sequencer_separate_images_exec(bContext *C, wmOperator *
 
         strip_new->start = start_ofs;
         strip_new->type = STRIP_TYPE_IMAGE;
-        strip_new->len = 1;
+        strip_new->set_length(1);
         strip_new->flag |= SEQ_SINGLE_FRAME_CONTENT;
-        strip_new->endofs = 1 - step;
+        strip_new->set_endoffset(1 - step);
 
         /* New strip. */
         data_new = strip_new->data;
@@ -2198,7 +2199,7 @@ static wmOperatorStatus sequencer_meta_make_exec(bContext *C, wmOperator * /*op*
   BLI_strncpy_utf8(strip_meta->name + 2, DATA_("MetaStrip"), sizeof(strip_meta->name) - 2);
   seq::strip_unique_name_set(scene, &ed->seqbase, strip_meta);
   strip_meta->start = meta_start_frame;
-  strip_meta->len = meta_end_frame - meta_start_frame;
+  strip_meta->set_length(meta_end_frame - meta_start_frame);
   seq::select_active_set(scene, strip_meta);
   if (seq::transform_test_overlap(scene, active_seqbase, strip_meta)) {
     seq::transform_seqbase_shuffle(active_seqbase, strip_meta, scene);
@@ -3595,7 +3596,7 @@ static wmOperatorStatus sequencer_scene_frame_range_update_exec(bContext *C, wmO
 
   Scene *target_scene = strip->scene;
 
-  strip->len = target_scene->r.efra - target_scene->r.sfra + 1;
+  strip->set_length(target_scene->r.efra - target_scene->r.sfra + 1);
   seq::time_left_handle_frame_set(scene, strip, old_start);
   seq::time_right_handle_frame_set(scene, strip, old_end);
 

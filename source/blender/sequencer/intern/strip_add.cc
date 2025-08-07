@@ -133,7 +133,7 @@ Strip *add_scene_strip(Scene *scene, ListBase *seqbase, LoadData *load_data)
   Strip *strip = strip_alloc(
       seqbase, load_data->start_frame, load_data->channel, STRIP_TYPE_SCENE);
   strip->scene = load_data->scene;
-  strip->len = load_data->scene->r.efra - load_data->scene->r.sfra + 1;
+  strip->set_length(load_data->scene->r.efra - load_data->scene->r.sfra + 1);
   id_us_ensure_real((ID *)load_data->scene);
   strip_add_set_name(scene, strip, load_data);
   strip_add_generic_update(scene, strip);
@@ -145,7 +145,7 @@ Strip *add_movieclip_strip(Scene *scene, ListBase *seqbase, LoadData *load_data)
   Strip *strip = strip_alloc(
       seqbase, load_data->start_frame, load_data->channel, STRIP_TYPE_MOVIECLIP);
   strip->clip = load_data->clip;
-  strip->len = BKE_movieclip_get_duration(load_data->clip);
+  strip->set_length(BKE_movieclip_get_duration(load_data->clip));
   id_us_ensure_real((ID *)load_data->clip);
   strip_add_set_name(scene, strip, load_data);
   strip_add_generic_update(scene, strip);
@@ -156,7 +156,7 @@ Strip *add_mask_strip(Scene *scene, ListBase *seqbase, LoadData *load_data)
 {
   Strip *strip = strip_alloc(seqbase, load_data->start_frame, load_data->channel, STRIP_TYPE_MASK);
   strip->mask = load_data->mask;
-  strip->len = BKE_mask_get_duration(load_data->mask);
+  strip->set_length(BKE_mask_get_duration(load_data->mask));
   id_us_ensure_real((ID *)load_data->mask);
   strip_add_set_name(scene, strip, load_data);
   strip_add_generic_update(scene, strip);
@@ -183,7 +183,7 @@ Strip *add_effect_strip(Scene *scene, ListBase *seqbase, LoadData *load_data)
   }
 
   if (strip->input1 == nullptr) {
-    strip->len = 1; /* Effect is generator, set non zero length. */
+    strip->set_length(1); /* Effect is generator, set non zero length. */
     strip->flag |= SEQ_SINGLE_FRAME_CONTENT;
     time_right_handle_frame_set(scene, strip, load_data->effect.end_frame);
   }
@@ -240,11 +240,11 @@ Strip *add_image_strip(Main *bmain, Scene *scene, ListBase *seqbase, LoadData *l
 {
   Strip *strip = strip_alloc(
       seqbase, load_data->start_frame, load_data->channel, STRIP_TYPE_IMAGE);
-  strip->len = load_data->image.len;
+  strip->set_length(load_data->image.len);
   StripData *data = strip->data;
   data->stripdata = MEM_calloc_arrayN<StripElem>(load_data->image.len, "stripelem");
 
-  if (strip->len == 1) {
+  if (strip->length() == 1) {
     strip->flag |= SEQ_SINGLE_FRAME_CONTENT;
   }
 
@@ -328,8 +328,8 @@ Strip *add_sound_strip(Main *bmain, Scene *scene, ListBase *seqbase, LoadData *l
    * nearest frame as the audio track usually overshoots or undershoots the
    * end frame of the video by a little bit.
    * See #47135 for under shoot example. */
-  strip->len = std::max(
-      1, int(round((info.length - sound->offset_time) * scene->frames_per_second())));
+  strip->set_length(std::max(
+      1, int(round((info.length - sound->offset_time) * scene->frames_per_second()))));
 
   StripData *data = strip->data;
   /* We only need 1 element to store the filename. */
@@ -387,7 +387,7 @@ Strip *add_meta_strip(Scene *scene, ListBase *seqbase, LoadData *load_data)
 
   /* Set frames start and length. */
   strip_meta->start = load_data->start_frame;
-  strip_meta->len = 1;
+  strip_meta->set_length(1);
 
   strip_add_generic_update(scene, strip_meta);
 
@@ -490,7 +490,7 @@ Strip *add_movie_strip(Main *bmain, Scene *scene, ListBase *seqbase, LoadData *l
   }
 
   if (anim_arr[0] != nullptr) {
-    strip->len = MOV_get_duration_frames(anim_arr[0], IMB_TC_RECORD_RUN);
+    strip->set_length(MOV_get_duration_frames(anim_arr[0], IMB_TC_RECORD_RUN));
 
     MOV_load_metadata(anim_arr[0]);
 
@@ -506,7 +506,7 @@ Strip *add_movie_strip(Main *bmain, Scene *scene, ListBase *seqbase, LoadData *l
     }
   }
 
-  strip->len = std::max(1, strip->len);
+  strip->set_length(std::max(1, strip->length()));
   if (load_data->adjust_playback_rate) {
     strip->flag |= SEQ_AUTO_PLAYBACK_RATE;
   }
@@ -559,10 +559,10 @@ void add_reload_new_file(Main *bmain, Scene *scene, Strip *strip, const bool loc
       /* Hack? */
       size_t olen = MEM_allocN_len(strip->data->stripdata) / sizeof(StripElem);
 
-      strip->len = olen;
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length(olen);
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
       break;
     }
     case STRIP_TYPE_MOVIE: {
@@ -636,14 +636,14 @@ void add_reload_new_file(Main *bmain, Scene *scene, Strip *strip, const bool loc
 
       MOV_load_metadata(sanim->anim);
 
-      strip->len = MOV_get_duration_frames(
+      strip->set_length(MOV_get_duration_frames(
           sanim->anim,
           IMB_Timecode_Type(strip->data->proxy ? IMB_Timecode_Type(strip->data->proxy->tc) :
-                                                 IMB_TC_RECORD_RUN));
+                                                 IMB_TC_RECORD_RUN)));
 
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
       break;
     }
     case STRIP_TYPE_MOVIECLIP:
@@ -651,41 +651,41 @@ void add_reload_new_file(Main *bmain, Scene *scene, Strip *strip, const bool loc
         return;
       }
 
-      strip->len = BKE_movieclip_get_duration(strip->clip);
+      strip->set_length(BKE_movieclip_get_duration(strip->clip));
 
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
       break;
     case STRIP_TYPE_MASK:
       if (strip->mask == nullptr) {
         return;
       }
-      strip->len = BKE_mask_get_duration(strip->mask);
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length(BKE_mask_get_duration(strip->mask));
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
       break;
     case STRIP_TYPE_SOUND_RAM:
 #ifdef WITH_AUDASPACE
       if (!strip->sound) {
         return;
       }
-      strip->len = ceil(double(BKE_sound_get_length(bmain, strip->sound)) *
-                        scene->frames_per_second());
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length(ceil(double(BKE_sound_get_length(bmain, strip->sound)) *
+                        scene->frames_per_second()));
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
 #else
       UNUSED_VARS(bmain);
       return;
 #endif
       break;
     case STRIP_TYPE_SCENE: {
-      strip->len = (strip->scene) ? strip->scene->r.efra - strip->scene->r.sfra + 1 : 0;
-      strip->len -= strip->anim_startofs;
-      strip->len -= strip->anim_endofs;
-      strip->len = std::max(strip->len, 0);
+      strip->set_length((strip->scene) ? strip->scene->r.efra - strip->scene->r.sfra + 1 : 0);
+      strip->set_length(strip->length() - strip->anim_startofs);
+      strip->set_length(strip->length() - strip->anim_endofs);
+      strip->set_length(std::max(strip->length(), 0));
       break;
     }
   }

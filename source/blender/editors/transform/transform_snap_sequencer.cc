@@ -308,7 +308,7 @@ static void points_build_targets_timeline(const Scene *scene,
       int content_end = seq::time_content_end_frame_get(scene, strip);
 
       /* Effects and single image strips produce incorrect content length. Skip these strips. */
-      if ((strip->type & STRIP_TYPE_EFFECT) != 0 || strip->len == 1) {
+      if ((strip->type & STRIP_TYPE_EFFECT) != 0 || strip->length() == 1) {
         content_start = seq::time_left_handle_frame_get(scene, strip);
         content_end = seq::time_right_handle_frame_get(scene, strip);
       }

@@ -54,7 +54,7 @@ float give_frame_index(const Scene *scene, const Strip *strip, float timeline_fr
   float frame_index;
   float sta = time_start_frame_get(strip);
   float end = time_content_end_frame_get(scene, strip) - 1;
-  float frame_index_max = strip->len - 1;
+  float frame_index_max = strip->length() - 1;
 
   if (strip->type & STRIP_TYPE_EFFECT) {
     end = time_right_handle_frame_get(scene, strip);
@@ -102,7 +102,7 @@ static int metastrip_start_get(Strip *strip_meta)
 
 static int metastrip_end_get(Strip *strip_meta)
 {
-  return strip_meta->start + strip_meta->len - strip_meta->endofs;
+  return strip_meta->start + strip_meta->length() - strip_meta->endoffset();
 }
 
 static void strip_update_sound_bounds_recursive_impl(const Scene *scene,
@@ -122,13 +122,13 @@ static void strip_update_sound_bounds_recursive_impl(const Scene *scene,
     else if (ELEM(strip->type, STRIP_TYPE_SOUND_RAM, STRIP_TYPE_SCENE)) {
       if (strip->scene_sound) {
         int startofs = strip->startofs;
-        int endofs = strip->endofs;
+        int endofs = strip->endoffset();
         if (strip->startofs + strip->start < start) {
           startofs = start - strip->start;
         }
 
-        if (strip->start + strip->len - strip->endofs > end) {
-          endofs = strip->start + strip->len - end;
+        if (strip->start + strip->length() - strip->endoffset() > end) {
+          endofs = strip->start + strip->length() - end;
         }
 
         double offset_time = 0.0f;
@@ -139,7 +139,7 @@ static void strip_update_sound_bounds_recursive_impl(const Scene *scene,
         BKE_sound_move_scene_sound(scene,
                                    strip->scene_sound,
                                    strip->start + startofs,
-                                   strip->start + strip->len - endofs,
+                                   strip->start + strip->length() - endofs,
                                    startofs + strip->anim_startofs,
                                    offset_time);
       }
@@ -174,13 +174,13 @@ void time_update_meta_strip_range(const Scene *scene, Strip *strip_meta)
   }
 
   strip_meta->start = min + strip_meta->anim_startofs;
-  strip_meta->len = max - strip_meta->anim_endofs - strip_meta->start;
+  strip_meta->set_length(max - strip_meta->anim_endofs - strip_meta->start);
 
   /* Functions `SEQ_time_*_handle_frame_set()` can not be used here, because they are clamped, so
    * change must be done at once. */
   strip_meta->startofs = strip_start - strip_meta->start;
   strip_meta->startdisp = strip_start; /* Only to make files usable in older versions. */
-  strip_meta->endofs = strip_meta->start + time_strip_length_get(scene, strip_meta) - strip_end;
+  strip_meta->set_endoffset(strip_meta->start + time_strip_length_get(scene, strip_meta) - strip_end);
   strip_meta->enddisp = strip_end; /* Only to make files usable in older versions. */
 
   strip_update_sound_bounds_recursive(scene, strip_meta);
@@ -215,9 +215,10 @@ void strip_time_effect_range_set(const Scene *scene, Strip *strip)
   }
 
   /* Values unusable for effects, these should be always 0. */
-  strip->startofs = strip->endofs = strip->anim_startofs = strip->anim_endofs = 0;
+  strip->startofs = strip->anim_startofs = strip->anim_endofs = 0;
+  strip->set_endoffset(0);
   strip->start = strip->startdisp;
-  strip->len = strip->enddisp - strip->startdisp;
+  strip->set_length(strip->enddisp - strip->startdisp);
 }
 
 void strip_time_update_effects_strip_range(const Scene *scene,
@@ -458,7 +459,7 @@ int time_strip_length_get(const Scene *scene, const Strip *strip)
     return last_key_frame + 1 - time_start_frame_get(strip) - sound_offset;
   }
 
-  return strip->len / time_media_playback_rate_factor_get(strip, scene_fps);
+  return strip->length() / time_media_playback_rate_factor_get(strip, scene_fps);
 }
 
 float time_start_frame_get(const Strip *strip)
@@ -494,7 +495,7 @@ int time_right_handle_frame_get(const Scene *scene, const Strip *strip)
     return strip->enddisp;
   }
 
-  return time_content_end_frame_get(scene, strip) - strip->endofs;
+  return time_content_end_frame_get(scene, strip) - strip->endoffset();
 }
 
 void time_left_handle_frame_set(const Scene *scene, Strip *strip, int timeline_frame)
@@ -511,7 +512,7 @@ void time_left_handle_frame_set(const Scene *scene, Strip *strip, int timeline_f
     /* This strip has only 1 frame of content that is always stretched to the whole strip length.
      * Move strip start left and adjust end offset to be negative (rightwards past the 1 frame). */
     time_start_frame_set(scene, strip, timeline_frame);
-    strip->endofs += offset;
+    strip->set_endoffset(strip->endoffset() + offset);
   }
   else {
     strip->startofs = offset;
@@ -532,7 +533,7 @@ void time_right_handle_frame_set(const Scene *scene, Strip *strip, int timeline_
     timeline_frame = left_handle_orig_frame + 1;
   }
 
-  strip->endofs = time_content_end_frame_get(scene, strip) - timeline_frame;
+  strip->set_endoffset(time_content_end_frame_get(scene, strip) - timeline_frame);
   strip->enddisp = timeline_frame; /* Only to make files usable in older versions. */
 
   blender::Span<Strip *> effects = SEQ_lookup_effects_by_strip(scene->ed, strip);
@@ -543,7 +544,7 @@ void time_right_handle_frame_set(const Scene *scene, Strip *strip, int timeline_
 void strip_time_translate_handles(const Scene *scene, Strip *strip, const int offset)
 {
   strip->startofs += offset;
-  strip->endofs -= offset;
+  strip->set_endoffset(strip->endoffset() - offset);
   strip->startdisp += offset; /* Only to make files usable in older versions. */
   strip->enddisp -= offset;   /* Only to make files usable in older versions. */
 
@@ -604,7 +605,7 @@ static void strip_time_slip_strip_ex(const Scene *scene,
 
   if (!recursed) {
     strip->startofs = strip->startofs - delta;
-    strip->endofs = strip->endofs + delta;
+    strip->set_endoffset(strip->endoffset() + delta);
   }
 
   /* Only to make files usable in older versions. */

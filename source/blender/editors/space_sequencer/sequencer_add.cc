@@ -1048,7 +1048,7 @@ static void sequencer_add_movie_sync_sound_strip(
 
   /* Expand missing sound data in the underlying container to fill the movie strip's length. To the
    * user, this missing data is the same as complete silence, so we pretend like it is. */
-  strip_sound->len = std::max(strip_movie->len, strip_sound->len);
+  strip_sound->set_length(std::max(strip_movie->length(), strip_sound->length()));
 
   /* Ensure that length matches the movie strip even if the underlying sound data
    * doesn't match up (e.g. it is longer).  */

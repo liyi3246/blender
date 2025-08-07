@@ -113,7 +113,7 @@ void retiming_data_ensure(Strip *strip)
 
   strip->retiming_keys = MEM_calloc_arrayN<SeqRetimingKey>(2, __func__);
   SeqRetimingKey *key = strip->retiming_keys + 1;
-  key->strip_frame_index = strip->len - 1;
+  key->strip_frame_index = strip->length() - 1;
   key->retiming_factor = 1.0f;
   strip->retiming_keys_num = 2;
 }
@@ -167,7 +167,7 @@ bool retiming_data_is_editable(const Strip *strip)
 
 bool retiming_is_allowed(const Strip *strip)
 {
-  if (strip->len < 2) {
+  if (strip->length() < 2) {
     return false;
   }
 
@@ -785,7 +785,7 @@ float retiming_key_speed_get(const Strip *strip, const SeqRetimingKey *key)
   }
 
   const SeqRetimingKey *key_prev = key - 1;
-  const int frame_index_max = strip->len - 1;
+  const int frame_index_max = strip->length() - 1;
   const float frame_index_start = round_fl_to_int(key_prev->retiming_factor * frame_index_max);
   const float frame_index_end = round_fl_to_int(key->retiming_factor * frame_index_max);
   const float segment_content_frame_count = frame_index_end - frame_index_start;
@@ -803,7 +803,7 @@ void retiming_key_speed_set(
 
   const SeqRetimingKey *key_prev = key - 1;
 
-  const int frame_index_max = strip->len - 1;
+  const int frame_index_max = strip->length() - 1;
   const float frame_index_prev = round_fl_to_int(key_prev->retiming_factor * frame_index_max);
   const float frame_index = round_fl_to_int(key->retiming_factor * frame_index_max);
 
@@ -937,7 +937,7 @@ class RetimingRange {
   {
     for (int timeline_frame = start; timeline_frame <= end; timeline_frame++) {
       /* We need number actual number of frames here. */
-      const double normal_step = 1 / double(strip->len - 1);
+      const double normal_step = 1 / double(strip->length() - 1);
 
       const int frame_index = timeline_frame - time_start_frame_get(strip);
       /* Who needs calculus, when you can have slow code? */

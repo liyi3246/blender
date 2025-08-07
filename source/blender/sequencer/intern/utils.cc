@@ -389,7 +389,7 @@ Strip *strip_from_strip_elem(ListBase *seqbase, StripElem *se)
   for (istrip = static_cast<Strip *>(seqbase->first); istrip; istrip = istrip->next) {
     Strip *strip_found;
     if ((istrip->data && istrip->data->stripdata) &&
-        ARRAY_HAS_ITEM(se, istrip->data->stripdata, istrip->len))
+        ARRAY_HAS_ITEM(se, istrip->data->stripdata, istrip->length()))
     {
       break;
     }

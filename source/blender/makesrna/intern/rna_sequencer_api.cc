@@ -596,10 +596,10 @@ static StripElem *rna_StripElements_append(ID *id, Strip *strip, const char *fil
   StripElem *se;
 
   strip->data->stripdata = se = static_cast<StripElem *>(
-      MEM_reallocN(strip->data->stripdata, sizeof(StripElem) * (strip->len + 1)));
-  se += strip->len;
+      MEM_reallocN(strip->data->stripdata, sizeof(StripElem) * (strip->length() + 1)));
+  se += strip->length();
   STRNCPY(se->filename, filename);
-  strip->len++;
+  strip->set_length(strip->length() + 1);
 
   strip->flag &= ~SEQ_SINGLE_FRAME_CONTENT;
 
@@ -613,25 +613,25 @@ static void rna_StripElements_pop(ID *id, Strip *strip, ReportList *reports, int
   Scene *scene = (Scene *)id;
   StripElem *new_se, *se;
 
-  if (strip->len == 1) {
+  if (strip->length() == 1) {
     BKE_report(reports, RPT_ERROR, "StripElements.pop: cannot pop the last element");
     return;
   }
 
   /* python style negative indexing */
   if (index < 0) {
-    index += strip->len;
+    index += strip->length();
   }
 
-  if (strip->len <= index || index < 0) {
+  if (strip->length() <= index || index < 0) {
     BKE_report(reports, RPT_ERROR, "StripElements.pop: index out of range");
     return;
   }
 
-  new_se = MEM_calloc_arrayN<StripElem>(size_t(strip->len) - 1, "StripElements_pop");
-  strip->len--;
+  new_se = MEM_calloc_arrayN<StripElem>(size_t(strip->length()) - 1, "StripElements_pop");
+  strip->set_length(strip->length() - 1);
 
-  if (strip->len == 1) {
+  if (strip->length() == 1) {
     strip->flag |= SEQ_SINGLE_FRAME_CONTENT;
   }
 
@@ -640,8 +640,8 @@ static void rna_StripElements_pop(ID *id, Strip *strip, ReportList *reports, int
     memcpy(new_se, se, sizeof(StripElem) * index);
   }
 
-  if (index < strip->len) {
-    memcpy(&new_se[index], &se[index + 1], sizeof(StripElem) * (strip->len - index));
+  if (index < strip->length()) {
+    memcpy(&new_se[index], &se[index + 1], sizeof(StripElem) * (strip->length() - index));
   }
 
   MEM_freeN(strip->data->stripdata);

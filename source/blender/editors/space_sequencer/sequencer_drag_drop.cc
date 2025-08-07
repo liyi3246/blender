@@ -231,7 +231,7 @@ static float update_overlay_strip_position_data(bContext *C, const int mval[2])
   Strip dummy_strip{};
   seq::strip_channel_set(&dummy_strip, coords->channel);
   dummy_strip.start = coords->start_frame;
-  dummy_strip.len = coords->strip_len;
+  dummy_strip.set_length(coords->strip_len);
   dummy_strip.speed_factor = 1.0f;
   dummy_strip.media_playback_rate = coords->playback_rate;
   dummy_strip.flag = SEQ_AUTO_PLAYBACK_RATE;

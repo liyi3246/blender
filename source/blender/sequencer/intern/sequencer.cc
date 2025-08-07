@@ -1129,3 +1129,31 @@ void eval_strips(Depsgraph *depsgraph, Scene *scene, ListBase *seqbase)
 }
 
 }  // namespace blender::seq
+
+int Strip::length() const
+{
+  if (this->type == STRIP_TYPE_SCENE) {
+    return this->scene->r.efra - this->scene->r.sfra + 1;
+  }
+  return this->len_xx;
+}
+
+float Strip::endoffset() const
+{
+  if (this->type == STRIP_TYPE_SCENE) {
+    return this->length() - this->endofs2;
+  }
+  return this->endofs_xx;
+}
+
+void Strip::set_length(const int new_len)
+{
+  this->endofs2 = new_len - this->endofs2;
+  this->len_xx = new_len;
+}
+
+void Strip::set_endoffset(const float new_endofs)
+{
+  this->endofs2 = this->length() - new_endofs;
+  this->endofs_xx = new_endofs;
+}

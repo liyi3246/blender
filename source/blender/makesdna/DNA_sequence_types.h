@@ -178,7 +178,7 @@ typedef struct Strip {
   int flag; /* eStripFlag; flags bit mask. */
   int type; /* StripType; strip type. */
   /** The length of the contents of this strip before handles are applied. */
-  int len;
+  int len_xx;
   /**
    * Start frame of contents of strip in absolute frame coordinates.
    * For meta-strips start of first strip startdisp.
@@ -188,7 +188,8 @@ typedef struct Strip {
    * Frame distance from content start to left handle, and from right handle to content end,
    * meaning these can be negative if hold frames are visible.
    */
-  float startofs, endofs;
+  float startofs, endofs_xx;
+  float endofs2;
   /** Replaced by `startofs` and `endofs` in 3.3. */
   float startstill_legacy DNA_DEPRECATED, endstill_legacy DNA_DEPRECATED;
   /** The current channel index of the strip in the timeline. */
@@ -200,7 +201,7 @@ typedef struct Strip {
 
   /** Stream-index for movie or sound files with several streams. */
   short streamindex;
-  short _pad1;
+  short _pad1[7];
   /** For multi-camera source selection. */
   int multicam_source;
   int clip_flag; /* eStripMovieClipFlag */
@@ -298,6 +299,13 @@ typedef struct Strip {
   char _pad6[4];
 
   StripRuntime runtime;
+#ifdef __cplusplus
+  int length() const;
+  float endoffset() const;
+
+  void set_length(int new_len);
+  void set_endoffset(float new_endofs);
+#endif
 } Strip;
 
 typedef struct MetaStack {

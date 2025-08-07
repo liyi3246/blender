@@ -508,7 +508,7 @@ static void rna_Strip_frame_offset_end_set(PointerRNA *ptr, float value)
   Scene *scene = (Scene *)ptr->owner_id;
 
   blender::seq::relations_invalidate_cache(scene, strip);
-  strip->endofs = value;
+  strip->set_endoffset(value);
 }
 
 static void rna_Strip_anim_startofs_final_set(PointerRNA *ptr, int value)
@@ -516,7 +516,7 @@ static void rna_Strip_anim_startofs_final_set(PointerRNA *ptr, int value)
   Strip *strip = (Strip *)ptr->data;
   Scene *scene = (Scene *)ptr->owner_id;
 
-  strip->anim_startofs = std::min(value, strip->len + strip->anim_startofs);
+  strip->anim_startofs = std::min(value, strip->length() + strip->anim_startofs);
 
   blender::seq::add_reload_new_file(G.main, scene, strip, false);
   do_strip_frame_change_update(scene, strip);
@@ -527,7 +527,7 @@ static void rna_Strip_anim_endofs_final_set(PointerRNA *ptr, int value)
   Strip *strip = (Strip *)ptr->data;
   Scene *scene = (Scene *)ptr->owner_id;
 
-  strip->anim_endofs = std::min(value, strip->len + strip->anim_endofs);
+  strip->anim_endofs = std::min(value, strip->length() + strip->anim_endofs);
 
   blender::seq::add_reload_new_file(G.main, scene, strip, false);
   do_strip_frame_change_update(scene, strip);
@@ -539,7 +539,7 @@ static void rna_Strip_anim_endofs_final_range(
   Strip *strip = (Strip *)ptr->data;
 
   *min = 0;
-  *max = strip->len + strip->anim_endofs - strip->startofs - strip->endofs - 1;
+  *max = strip->length() + strip->anim_endofs - strip->startofs - strip->endoffset() - 1;
 }
 
 static void rna_Strip_anim_startofs_final_range(
@@ -548,7 +548,7 @@ static void rna_Strip_anim_startofs_final_range(
   Strip *strip = (Strip *)ptr->data;
 
   *min = 0;
-  *max = strip->len + strip->anim_startofs - strip->startofs - strip->endofs - 1;
+  *max = strip->length() + strip->anim_startofs - strip->startofs - strip->endoffset() - 1;
 }
 
 static void rna_Strip_frame_offset_start_range(
@@ -556,7 +556,7 @@ static void rna_Strip_frame_offset_start_range(
 {
   Strip *strip = (Strip *)ptr->data;
   *min = INT_MIN;
-  *max = strip->len - strip->endofs - 1;
+  *max = strip->length() - strip->endoffset() - 1;
 }
 
 static void rna_Strip_frame_offset_end_range(
@@ -564,7 +564,7 @@ static void rna_Strip_frame_offset_end_range(
 {
   Strip *strip = (Strip *)ptr->data;
   *min = INT_MIN;
-  *max = strip->len - strip->startofs - 1;
+  *max = strip->length() - strip->startofs - 1;
 }
 
 static void rna_Strip_frame_length_set(PointerRNA *ptr, int value)
@@ -2288,7 +2288,7 @@ static void rna_def_strip(BlenderRNA *brna)
   RNA_def_property_update(prop, NC_SCENE | ND_SEQUENCER, "rna_Strip_frame_change_update");
 
   prop = RNA_def_property(srna, "frame_offset_end", PROP_FLOAT, PROP_TIME);
-  RNA_def_property_float_sdna(prop, nullptr, "endofs");
+  RNA_def_property_float_sdna(prop, nullptr, "endofs_xx");
   //  RNA_def_property_clear_flag(prop, PROP_EDITABLE); /* overlap tests */
   RNA_def_property_ui_text(prop, "End Offset", "");
   RNA_def_property_ui_range(prop, MINFRAME, MAXFRAME, 100.0f, 0);

@@ -436,7 +436,7 @@ static void do_versions_sequencer_speed_effect_recursive(Scene *scene, const Lis
         else {
           v->speed_control_type = SEQ_SPEED_MULTIPLY;
           v->speed_fader = globalSpeed_legacy *
-                           (float(strip->input1->len) /
+                           (float(strip->input1->length()) /
                             max_ff(float(blender::seq::time_right_handle_frame_get(scene,
                                                                                    strip->input1) -
                                          strip->input1->start),
@@ -1745,7 +1745,7 @@ static void version_node_tree_socket_id_delim(bNodeTree *ntree)
 static bool version_merge_still_offsets(Strip *strip, void * /*user_data*/)
 {
   strip->startofs -= strip->startstill_legacy;
-  strip->endofs -= strip->endstill_legacy;
+  strip->set_endoffset(strip->endoffset() - strip->endstill_legacy);
   strip->startstill_legacy = 0;
   strip->endstill_legacy = 0;
   return true;
@@ -1753,7 +1753,7 @@ static bool version_merge_still_offsets(Strip *strip, void * /*user_data*/)
 
 static bool version_set_seq_single_frame_content(Strip *strip, void * /*user_data*/)
 {
-  if ((strip->len == 1) &&
+  if ((strip->length() == 1) &&
       (strip->type == STRIP_TYPE_IMAGE || ((strip->type & STRIP_TYPE_EFFECT) &&
                                            blender::seq::effect_get_num_inputs(strip->type) == 0)))
   {

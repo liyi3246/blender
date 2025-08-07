@@ -299,10 +299,10 @@ static bool versioning_convert_strip_speed_factor(Strip *strip, void *user_data)
   blender::seq::retiming_data_ensure(strip);
   SeqRetimingKey *last_key = &blender::seq::retiming_keys_get(strip)[1];
 
-  last_key->strip_frame_index = (strip->len) / speed_factor;
+  last_key->strip_frame_index = (strip->length()) / speed_factor;
 
   if (strip->type == STRIP_TYPE_SOUND_RAM) {
-    const int prev_length = strip->len - strip->startofs - strip->endofs;
+    const int prev_length = strip->length() - strip->startofs - strip->endoffset();
     const float left_handle = blender::seq::time_left_handle_frame_get(scene, strip);
     blender::seq::time_right_handle_frame_set(scene, strip, left_handle + prev_length);
   }
