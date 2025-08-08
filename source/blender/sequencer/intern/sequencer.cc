@@ -1138,7 +1138,7 @@ int Strip::length() const
   if (this->type == STRIP_TYPE_SCENE) {
     return this->scene->r.efra - this->scene->r.sfra + 1;
   }
-  return this->len_xx;
+  return this->len;
 }
 
 float Strip::endoffset() const
@@ -1146,17 +1146,21 @@ float Strip::endoffset() const
   if (this->type == STRIP_TYPE_SCENE) {
     return this->length() - this->endofs2;
   }
-  return this->endofs_xx;
+  return this->endofs;
 }
 
 void Strip::set_length(const int new_len)
 {
-  this->endofs2 = new_len - this->endofs2;
-  this->len_xx = new_len;
+  if (this->type == STRIP_TYPE_SCENE) {
+    this->endofs2 = new_len - this->endofs2;
+  }
+  this->len = new_len;
 }
 
 void Strip::set_endoffset(const float new_endofs)
 {
-  this->endofs2 = this->length() - new_endofs;
-  this->endofs_xx = new_endofs;
+  if (this->type == STRIP_TYPE_SCENE) {
+    this->endofs2 = this->length() - new_endofs;
+  }
+  this->endofs = new_endofs;
 }

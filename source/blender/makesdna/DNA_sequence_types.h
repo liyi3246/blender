@@ -178,7 +178,7 @@ typedef struct Strip {
   int flag; /* eStripFlag; flags bit mask. */
   int type; /* StripType; strip type. */
   /** The length of the contents of this strip before handles are applied. */
-  int len_xx;
+  int len;
   /**
    * Start frame of contents of strip in absolute frame coordinates.
    * For meta-strips start of first strip startdisp.
@@ -188,7 +188,7 @@ typedef struct Strip {
    * Frame distance from content start to left handle, and from right handle to content end,
    * meaning these can be negative if hold frames are visible.
    */
-  float startofs, endofs_xx;
+  float startofs, endofs;
   float endofs2;
   /** Replaced by `startofs` and `endofs` in 3.3. */
   float startstill_legacy DNA_DEPRECATED, endstill_legacy DNA_DEPRECATED;
