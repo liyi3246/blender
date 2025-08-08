@@ -516,6 +516,7 @@ static void rna_Strip_anim_startofs_final_set(PointerRNA *ptr, int value)
   Strip *strip = (Strip *)ptr->data;
   Scene *scene = (Scene *)ptr->owner_id;
 
+  /* TODO: Fix this for scene strips. */
   strip->anim_startofs = std::min(value, strip->length() + strip->anim_startofs);
 
   blender::seq::add_reload_new_file(G.main, scene, strip, false);
@@ -527,6 +528,7 @@ static void rna_Strip_anim_endofs_final_set(PointerRNA *ptr, int value)
   Strip *strip = (Strip *)ptr->data;
   Scene *scene = (Scene *)ptr->owner_id;
 
+  /* TODO: Fix this for scene strips. */
   strip->anim_endofs = std::min(value, strip->length() + strip->anim_endofs);
 
   blender::seq::add_reload_new_file(G.main, scene, strip, false);
