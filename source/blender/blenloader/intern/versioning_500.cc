@@ -1602,6 +1602,19 @@ void do_versions_after_linking_500(FileData *fd, Main *bmain)
     }
   }
 
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 56)) {
+    LISTBASE_FOREACH (Scene *, scene, &bmain->scenes) {
+      Editing *ed = blender::seq::editing_get(scene);
+      if (!ed) {
+        continue;
+      }
+      blender::seq::for_each_callback(&ed->seqbase, [](Strip *strip) -> bool {
+        strip->endofs2 = strip->length() - strip->endofs;
+        return true;
+      });
+    }
+  }
+
   /**
    * Always bump subversion in BKE_blender_version.h when adding versioning
    * code here, and wrap it inside a MAIN_VERSION_FILE_ATLEAST check.
