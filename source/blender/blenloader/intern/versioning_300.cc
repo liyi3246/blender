@@ -1745,7 +1745,7 @@ static void version_node_tree_socket_id_delim(bNodeTree *ntree)
 static bool version_merge_still_offsets(Strip *strip, void * /*user_data*/)
 {
   strip->startofs -= strip->startstill_legacy;
-  strip->set_endoffset(strip->endoffset() - strip->endstill_legacy);
+  strip->endofs -= strip->endstill_legacy;
   strip->startstill_legacy = 0;
   strip->endstill_legacy = 0;
   return true;
@@ -1753,7 +1753,7 @@ static bool version_merge_still_offsets(Strip *strip, void * /*user_data*/)
 
 static bool version_set_seq_single_frame_content(Strip *strip, void * /*user_data*/)
 {
-  if ((strip->length() == 1) &&
+  if ((strip->len == 1) &&
       (strip->type == STRIP_TYPE_IMAGE || ((strip->type & STRIP_TYPE_EFFECT) &&
                                            blender::seq::effect_get_num_inputs(strip->type) == 0)))
   {
