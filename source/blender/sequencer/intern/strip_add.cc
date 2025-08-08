@@ -328,8 +328,8 @@ Strip *add_sound_strip(Main *bmain, Scene *scene, ListBase *seqbase, LoadData *l
    * nearest frame as the audio track usually overshoots or undershoots the
    * end frame of the video by a little bit.
    * See #47135 for under shoot example. */
-  strip->set_length(std::max(
-      1, int(round((info.length - sound->offset_time) * scene->frames_per_second()))));
+  strip->set_length(
+      std::max(1, int(round((info.length - sound->offset_time) * scene->frames_per_second()))));
 
   StripData *data = strip->data;
   /* We only need 1 element to store the filename. */
@@ -671,8 +671,8 @@ void add_reload_new_file(Main *bmain, Scene *scene, Strip *strip, const bool loc
       if (!strip->sound) {
         return;
       }
-      strip->set_length(ceil(double(BKE_sound_get_length(bmain, strip->sound)) *
-                        scene->frames_per_second()));
+      strip->set_length(
+          ceil(double(BKE_sound_get_length(bmain, strip->sound)) * scene->frames_per_second()));
       strip->set_length(strip->length() - strip->anim_startofs);
       strip->set_length(strip->length() - strip->anim_endofs);
       strip->set_length(std::max(strip->length(), 0));

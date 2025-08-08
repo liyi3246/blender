@@ -180,7 +180,8 @@ void time_update_meta_strip_range(const Scene *scene, Strip *strip_meta)
    * change must be done at once. */
   strip_meta->startofs = strip_start - strip_meta->start;
   strip_meta->startdisp = strip_start; /* Only to make files usable in older versions. */
-  strip_meta->set_endoffset(strip_meta->start + time_strip_length_get(scene, strip_meta) - strip_end);
+  strip_meta->set_endoffset(strip_meta->start + time_strip_length_get(scene, strip_meta) -
+                            strip_end);
   strip_meta->enddisp = strip_end; /* Only to make files usable in older versions. */
 
   strip_update_sound_bounds_recursive(scene, strip_meta);
