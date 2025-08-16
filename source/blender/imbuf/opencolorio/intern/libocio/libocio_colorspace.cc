@@ -41,6 +41,11 @@ static bool compare_floats(float a, float b, float abs_diff, int ulp_diff)
 
 static bool color_space_is_invertible(const OCIO_NAMESPACE::ConstColorSpaceRcPtr &ocio_color_space)
 {
+  if (OCIO_NAMESPACE::GetVersionHex() > 0x02000000){
+    /* Under OCIO 2.x all colorspaces are invertible */
+    return true;
+  }
+
   const StringRefNull family = ocio_color_space->getFamily();
 
   if (ELEM(family, "rrt", "display")) {
