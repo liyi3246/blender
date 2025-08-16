@@ -36,6 +36,11 @@ class FallbackColorSpace : public ColorSpace {
   {
     return "";
   }
+  StringRefNull family() const override
+  {
+    return "";
+  }
+
   StringRefNull interop_id() const override
   {
     switch (type_) {

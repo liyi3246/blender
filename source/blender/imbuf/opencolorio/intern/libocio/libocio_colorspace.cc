@@ -136,7 +136,8 @@ LibOCIOColorSpace::LibOCIOColorSpace(const int index,
                                      const OCIO_NAMESPACE::ConstColorSpaceRcPtr &ocio_color_space)
     : ocio_config_(ocio_config),
       ocio_color_space_(ocio_color_space),
-      clean_description_(cleanup_description(ocio_color_space->getDescription()))
+      clean_description_(cleanup_description(ocio_color_space->getDescription())),
+      family_(ocio_color_space->getFamily())
 {
   this->index = index;
 

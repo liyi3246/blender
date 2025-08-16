@@ -22,6 +22,7 @@ class LibOCIOColorSpace : public ColorSpace {
   OCIO_NAMESPACE::ConstColorSpaceRcPtr ocio_color_space_;
 
   std::string clean_description_;
+  std::string family_;
   StringRefNull interop_id_;
   bool is_invertible_ = false;
 
@@ -47,6 +48,10 @@ class LibOCIOColorSpace : public ColorSpace {
   StringRefNull description() const override
   {
     return clean_description_;
+  }
+  StringRefNull family() const override
+  {
+    return family_;
   }
 
   StringRefNull interop_id() const override
