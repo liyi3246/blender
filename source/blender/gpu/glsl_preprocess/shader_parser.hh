@@ -33,6 +33,7 @@
 
 #pragma once
 
+#include <algorithm>
 #include <cassert>
 #include <cctype>
 #include <chrono>
@@ -46,6 +47,7 @@
 namespace blender::gpu::shader::parser {
 
 enum TokenType : char {
+  Invalid = 0,
   /* Use ascii chars to store them in string, and for easy debugging / testing. */
   Word = 'w',
   NewLine = '\n',
@@ -101,6 +103,7 @@ enum TokenType : char {
   Decrement = 'D',
   Private = 'v',
   Public = 'V',
+  Enum = 'M',
 };
 
 enum class ScopeType : char {
@@ -111,17 +114,20 @@ enum class ScopeType : char {
   Function = 'F',
   FunctionArgs = 'f',
   Template = 'T',
+  TemplateArg = 't',
   Subscript = 'A',
   Preprocessor = 'P',
   Assignment = 'a',
   /* Added scope inside function body. */
   Local = 'L',
+  /* Added scope inside FunctionArgs. */
+  FunctionArg = 'g',
 };
 
 /* Poor man's IndexRange. */
 struct IndexRange {
-  size_t start;
-  size_t size;
+  int64_t start;
+  int64_t size;
 
   IndexRange(size_t start, size_t size) : start(start), size(size) {}
 
@@ -131,7 +137,7 @@ struct IndexRange {
            ((other.start < start) && (start < (other.start + other.size)));
   }
 
-  size_t last()
+  int64_t last()
   {
     return start + size - 1;
   }
@@ -169,6 +175,11 @@ struct ParserData {
   /* If keep_whitespace is false, whitespaces are merged with the previous token. */
   void tokenize(const bool keep_whitespace)
   {
+    if (str.empty()) {
+      *this = {};
+      return;
+    }
+
     {
       /* Tokenization. */
       token_types.clear();
@@ -294,6 +305,7 @@ struct ParserData {
           token_offsets.offsets.emplace_back(offset);
         }
       }
+      token_offsets.offsets.emplace_back(offset);
     }
     {
       /* Keywords detection. */
@@ -364,153 +376,18 @@ struct ParserData {
           else if (word == "public") {
             c = Public;
           }
+          else if (word == "enum") {
+            c = Enum;
+          }
         }
       }
     }
   }
 
-  void parse_scopes()
-  {
-    {
-      /* Scope detection. */
-      scope_ranges.clear();
-      scope_types.clear();
+  using report_callback = std::function<void(
+      int error_line, int error_char, std::string error_line_string, const char *error_str)>;
 
-      struct ScopeItem {
-        ScopeType type;
-        size_t start;
-        int index;
-      };
-
-      int scope_index = 0;
-      std::stack<ScopeItem> scopes;
-
-      auto enter_scope = [&](ScopeType type, size_t start_tok_id) {
-        scopes.emplace(ScopeItem{type, start_tok_id, scope_index++});
-        scope_ranges.emplace_back(start_tok_id, 1);
-        scope_types += char(type);
-      };
-
-      auto exit_scope = [&](int end_tok_id) {
-        ScopeItem scope = scopes.top();
-        scope_ranges[scope.index].size = end_tok_id - scope.start + 1;
-        scopes.pop();
-      };
-
-      enter_scope(ScopeType::Global, 0);
-
-      bool in_template = false;
-
-      int tok_id = -1;
-      for (char &c : token_types) {
-        tok_id++;
-
-        if (scopes.top().type == ScopeType::Preprocessor) {
-          if (TokenType(c) == NewLine) {
-            exit_scope(tok_id);
-          }
-          else {
-            /* Do nothing. Enclose all preprocessor lines together. */
-            continue;
-          }
-        }
-
-        switch (TokenType(c)) {
-          case Hash:
-            enter_scope(ScopeType::Preprocessor, tok_id);
-            break;
-          case Assign:
-            if (scopes.top().type == ScopeType::Assignment) {
-              /* Chained assignments. */
-              exit_scope(tok_id - 1);
-            }
-            enter_scope(ScopeType::Assignment, tok_id);
-            break;
-          case BracketOpen:
-            if (token_types[tok_id - 2] == Struct) {
-              enter_scope(ScopeType::Local, tok_id);
-            }
-            else if (token_types[tok_id - 2] == Namespace) {
-              enter_scope(ScopeType::Namespace, tok_id);
-            }
-            else if (scopes.top().type == ScopeType::Global) {
-              enter_scope(ScopeType::Function, tok_id);
-            }
-            else if (scopes.top().type == ScopeType::Struct) {
-              enter_scope(ScopeType::Function, tok_id);
-            }
-            else {
-              enter_scope(ScopeType::Local, tok_id);
-            }
-            break;
-          case ParOpen:
-            if (scopes.top().type == ScopeType::Global) {
-              enter_scope(ScopeType::FunctionArgs, tok_id);
-            }
-            else if (scopes.top().type == ScopeType::Struct) {
-              enter_scope(ScopeType::FunctionArgs, tok_id);
-            }
-            else {
-              enter_scope(ScopeType::Local, tok_id);
-            }
-            break;
-          case SquareOpen:
-            enter_scope(ScopeType::Subscript, tok_id);
-            break;
-          case AngleOpen:
-            if (token_types[tok_id - 1] == Template) {
-              enter_scope(ScopeType::Template, tok_id);
-              in_template = true;
-            }
-            break;
-          case AngleClose:
-            if (in_template && scopes.top().type == ScopeType::Assignment) {
-              exit_scope(tok_id - 1);
-            }
-            if (scopes.top().type == ScopeType::Template) {
-              exit_scope(tok_id);
-            }
-            break;
-          case BracketClose:
-          case ParClose:
-            if (scopes.top().type == ScopeType::Assignment) {
-              exit_scope(tok_id - 1);
-            }
-            exit_scope(tok_id);
-            break;
-          case SquareClose:
-            exit_scope(tok_id);
-            break;
-          case SemiColon:
-          case Comma:
-            if (scopes.top().type == ScopeType::Assignment) {
-              exit_scope(tok_id - 1);
-            }
-            break;
-          default:
-            break;
-        }
-      }
-      exit_scope(tok_id);
-      /* Some syntax confuses the parser. Bisect the error by removing things in the source file
-       * until the error is found. Then either fix the unsupported syntax in the parser or use
-       * alternative syntax. */
-      assert(scopes.empty());
-    }
-    {
-      token_scope.clear();
-      token_scope.resize(scope_ranges[0].size);
-
-      int scope_id = -1;
-      for (const IndexRange &range : scope_ranges) {
-        scope_id++;
-        for (int i = 0; i < range.size; i++) {
-          int j = range.start + i;
-          token_scope[j] = scope_id;
-        }
-      }
-    }
-  }
+  void parse_scopes(report_callback &report_error);
 
  private:
   TokenType to_type(const char c)
@@ -583,32 +460,61 @@ struct ParserData {
 };
 
 struct Token {
+  /* String view for nicer debugging experience. Isn't actually used. */
+  std::string_view str_view;
+
   const ParserData *data;
-  size_t index;
+  int64_t index;
 
   static Token invalid()
   {
-    return {nullptr, 0};
+    return {"", nullptr, 0};
+  }
+
+  static Token from_position(const ParserData *data, int64_t index)
+  {
+    if (index < 0 || index > (data->token_offsets.offsets.size() - 2)) {
+      return invalid();
+    }
+    IndexRange index_range = data->token_offsets[index];
+    return {std::string_view(data->str).substr(index_range.start, index_range.size), data, index};
   }
 
   bool is_valid() const
   {
-    return data != nullptr;
+    return data != nullptr && index >= 0;
+  }
+  bool is_invalid() const
+  {
+    return !is_valid();
   }
 
   /* String index range. */
   IndexRange index_range() const
   {
+    if (is_invalid()) {
+      return {0, 0};
+    }
     return data->token_offsets[index];
   }
 
   Token prev() const
   {
-    return {data, index - 1};
+    return from_position(data, index - 1);
   }
   Token next() const
   {
-    return {data, index + 1};
+    return from_position(data, index + 1);
+  }
+
+  /* Only usable when building with whitespace. */
+  Token next_not_whitespace() const
+  {
+    Token next = this->next();
+    while (next == ' ' || next == '\n') {
+      next = next.next();
+    }
+    return next;
   }
 
   /* Returns the scope that contains this token. */
@@ -622,6 +528,11 @@ struct Token {
   size_t str_index_last() const
   {
     return index_range().last();
+  }
+
+  size_t str_index_last_no_whitespace() const
+  {
+    return data->str.find_last_not_of(" \n", str_index_last());
   }
 
   /* Index of the first character of the line this token is. */
@@ -638,14 +549,14 @@ struct Token {
     return (pos == std::string::npos) ? (data->str.size() - 1) : (pos - 1);
   }
 
-  std::string str() const
+  std::string str_with_whitespace() const
   {
     return data->str.substr(index_range().start, index_range().size);
   }
 
-  std::string str_no_whitespace() const
+  std::string str() const
   {
-    std::string str = this->str();
+    std::string str = this->str_with_whitespace();
     return str.substr(0, str.find_last_not_of(" \n") + 1);
   }
 
@@ -664,37 +575,78 @@ struct Token {
     return line_count + std::count(sub_str.begin(), sub_str.end(), '\n');
   }
 
-  TokenType type() const
+  /* Return the offset to the start of the line. */
+  size_t char_number() const
   {
-    return TokenType(*this);
+    std::string sub_str = data->str.substr(0, str_index_start());
+    size_t nearest_line_directive = sub_str.rfind('\n');
+    return (nearest_line_directive == std::string::npos) ?
+               (sub_str.size()) :
+               (sub_str.size() - nearest_line_directive - 1);
   }
 
-  operator TokenType() const
+  /* Return the line the token is at. */
+  std::string line_str() const
   {
+    size_t start = data->str.rfind('\n', str_index_start());
+    size_t end = data->str.find('\n', str_index_start());
+    start = (start != std::string::npos) ? start + 1 : 0;
+    return data->str.substr(start, end - start);
+  }
+
+  TokenType type() const
+  {
+    if (is_invalid()) {
+      return Invalid;
+    }
     return TokenType(data->token_types[index]);
   }
+
   bool operator==(TokenType type) const
   {
-    return TokenType(*this) == type;
+    return this->type() == type;
   }
   bool operator!=(TokenType type) const
   {
     return !(*this == type);
   }
+  bool operator==(char type) const
+  {
+    return *this == TokenType(type);
+  }
+  bool operator!=(char type) const
+  {
+    return *this != TokenType(type);
+  }
 };
 
 struct Scope {
+  /* String view for nicer debugging experience. Isn't actually used. */
+  std::string_view token_view;
+  std::string_view str_view;
+
   const ParserData *data;
   size_t index;
 
+  static Scope from_position(const ParserData *data, size_t index)
+  {
+    IndexRange index_range = data->scope_ranges[index];
+    int str_start = data->token_offsets[index_range.start].start;
+    int str_end = data->token_offsets[index_range.last()].last();
+    return {std::string_view(data->token_types).substr(index_range.start, index_range.size),
+            std::string_view(data->str).substr(str_start, str_end - str_start),
+            data,
+            index};
+  }
+
   Token start() const
   {
-    return {data, range().start};
+    return Token::from_position(data, range().start);
   }
 
   Token end() const
   {
-    return {data, range().last()};
+    return Token::from_position(data, range().last());
   }
 
   IndexRange range() const
@@ -721,7 +673,19 @@ struct Scope {
   std::string str() const
   {
     return data->str.substr(start().str_index_start(),
-                            end().str_index_last() - start().str_index_start());
+                            end().str_index_last() - start().str_index_start() + 1);
+  }
+
+  Token find_token(const char token_type) const
+  {
+    size_t pos = data->token_types.substr(range().start, range().size).find(token_type);
+    return (pos != std::string::npos) ? Token::from_position(data, range().start + pos) :
+                                        Token::invalid();
+  }
+
+  bool contains_token(const char token_type) const
+  {
+    return find_token(token_type).is_valid();
   }
 
   void foreach_match(const std::string &pattern,
@@ -734,13 +698,31 @@ struct Scope {
 
     size_t pos = 0;
     while ((pos = scope_tokens.find(pattern, pos)) != std::string::npos) {
-      match[0] = {data, range().start + pos};
+      match[0] = Token::from_position(data, range().start + pos);
       /* Do not match preprocessor directive by default. */
       if (match[0].scope().type() != ScopeType::Preprocessor) {
         for (int i = 1; i < pattern.size(); i++) {
-          match[i] = Token{data, range().start + pos + i};
+          match[i] = Token::from_position(data, range().start + pos + i);
         }
         callback(match);
+      }
+      pos += 1;
+    }
+  }
+
+  /* Will iterate over all the scopes that are direct children. */
+  void foreach_scope(ScopeType type, std::function<void(Scope)> callback) const
+  {
+    size_t pos = this->index;
+    while ((pos = data->scope_types.find(char(type), pos)) != std::string::npos) {
+      Scope scope = Scope::from_position(data, pos);
+      if (scope.start().index > this->end().index) {
+        /* Found scope starts after this scope. End iteration. */
+        break;
+      }
+      /* Make sure found scope is direct child of this scope. */
+      if (scope.start().scope().scope().index == this->index) {
+        callback(scope);
       }
       pos += 1;
     }
@@ -749,7 +731,182 @@ struct Scope {
 
 inline Scope Token::scope() const
 {
-  return {data, size_t(data->token_scope[index])};
+  return Scope::from_position(data, data->token_scope[index]);
+}
+
+inline void ParserData::parse_scopes(report_callback &report_error)
+{
+  {
+    /* Scope detection. */
+    scope_ranges.clear();
+    scope_types.clear();
+
+    struct ScopeItem {
+      ScopeType type;
+      size_t start;
+      int index;
+    };
+
+    int scope_index = 0;
+    std::stack<ScopeItem> scopes;
+
+    auto enter_scope = [&](ScopeType type, size_t start_tok_id) {
+      scopes.emplace(ScopeItem{type, start_tok_id, scope_index++});
+      scope_ranges.emplace_back(start_tok_id, 1);
+      scope_types += char(type);
+    };
+
+    auto exit_scope = [&](int end_tok_id) {
+      ScopeItem scope = scopes.top();
+      scope_ranges[scope.index].size = end_tok_id - scope.start + 1;
+      scopes.pop();
+    };
+
+    enter_scope(ScopeType::Global, 0);
+
+    bool in_template = false;
+
+    int tok_id = -1;
+    for (char &c : token_types) {
+      tok_id++;
+
+      if (scopes.top().type == ScopeType::Preprocessor) {
+        if (TokenType(c) == NewLine) {
+          exit_scope(tok_id);
+        }
+        else {
+          /* Do nothing. Enclose all preprocessor lines together. */
+          continue;
+        }
+      }
+
+      switch (TokenType(c)) {
+        case Hash:
+          enter_scope(ScopeType::Preprocessor, tok_id);
+          break;
+        case Assign:
+          if (scopes.top().type == ScopeType::Assignment) {
+            /* Chained assignments. */
+            exit_scope(tok_id - 1);
+          }
+          enter_scope(ScopeType::Assignment, tok_id);
+          break;
+        case BracketOpen:
+          if (tok_id >= 2 && token_types[tok_id - 2] == Struct) {
+            enter_scope(ScopeType::Local, tok_id);
+          }
+          else if (tok_id >= 2 && token_types[tok_id - 2] == Enum) {
+            enter_scope(ScopeType::Local, tok_id);
+          }
+          else if (tok_id >= 2 && token_types[tok_id - 2] == Namespace) {
+            enter_scope(ScopeType::Namespace, tok_id);
+          }
+          else if (scopes.top().type == ScopeType::Global) {
+            enter_scope(ScopeType::Function, tok_id);
+          }
+          else if (scopes.top().type == ScopeType::Struct) {
+            enter_scope(ScopeType::Function, tok_id);
+          }
+          else {
+            enter_scope(ScopeType::Local, tok_id);
+          }
+          break;
+        case ParOpen:
+          if (scopes.top().type == ScopeType::Global) {
+            enter_scope(ScopeType::FunctionArgs, tok_id);
+          }
+          else if (scopes.top().type == ScopeType::Struct) {
+            enter_scope(ScopeType::FunctionArgs, tok_id);
+          }
+          else {
+            enter_scope(ScopeType::Local, tok_id);
+          }
+          break;
+        case SquareOpen:
+          enter_scope(ScopeType::Subscript, tok_id);
+          break;
+        case AngleOpen:
+          if ((tok_id >= 1 && token_types[tok_id - 1] == Template) ||
+              /* Catch case of specialized declaration. */
+              ScopeType(scope_types.back()) == ScopeType::Template)
+          {
+            enter_scope(ScopeType::Template, tok_id);
+            in_template = true;
+          }
+          break;
+        case AngleClose:
+          if (in_template && scopes.top().type == ScopeType::Assignment) {
+            exit_scope(tok_id - 1);
+          }
+          if (scopes.top().type == ScopeType::TemplateArg) {
+            exit_scope(tok_id - 1);
+          }
+          if (scopes.top().type == ScopeType::Template) {
+            exit_scope(tok_id);
+          }
+          break;
+        case BracketClose:
+        case ParClose:
+          if (scopes.top().type == ScopeType::Assignment) {
+            exit_scope(tok_id - 1);
+          }
+          if (scopes.top().type == ScopeType::FunctionArg) {
+            exit_scope(tok_id - 1);
+          }
+          exit_scope(tok_id);
+          break;
+        case SquareClose:
+          exit_scope(tok_id);
+          break;
+        case SemiColon:
+        case Comma:
+          if (scopes.top().type == ScopeType::Assignment) {
+            exit_scope(tok_id - 1);
+          }
+          if (scopes.top().type == ScopeType::FunctionArg) {
+            exit_scope(tok_id - 1);
+          }
+          if (scopes.top().type == ScopeType::TemplateArg) {
+            exit_scope(tok_id - 1);
+          }
+          break;
+        default:
+          if (scopes.top().type == ScopeType::FunctionArgs) {
+            enter_scope(ScopeType::FunctionArg, tok_id);
+          }
+          if (scopes.top().type == ScopeType::Template) {
+            enter_scope(ScopeType::TemplateArg, tok_id);
+          }
+          break;
+      }
+    }
+
+    if (scopes.top().type != ScopeType::Global) {
+      ScopeItem scope_item = scopes.top();
+      Token token = Token::from_position(this, scope_ranges[scope_item.index].start);
+      report_error(
+          token.line_number(), token.char_number(), token.line_str(), "unterminated scope");
+
+      /* Avoid out of bound access for the rest of the processing. Empty everything. */
+      *this = {};
+      return;
+    }
+
+    exit_scope(tok_id);
+  }
+  {
+    token_scope.clear();
+    token_scope.resize(scope_ranges[0].size);
+
+    int scope_id = -1;
+    for (const IndexRange &range : scope_ranges) {
+      scope_id++;
+      for (int i = 0; i < range.size; i++) {
+        int j = range.start + i;
+        token_scope[j] = scope_id;
+      }
+    }
+  }
 }
 
 struct Parser {
@@ -780,12 +937,16 @@ struct Parser {
   };
   std::vector<Mutation> mutations_;
 
+  ParserData::report_callback &report_error;
+
  public:
-  Parser(const std::string &input, bool keep_whitespace = false)
-      : keep_whitespace_(keep_whitespace)
+  Parser(const std::string &input,
+         ParserData::report_callback &report_error,
+         bool keep_whitespace = false)
+      : keep_whitespace_(keep_whitespace), report_error(report_error)
   {
     data_.str = input;
-    parse();
+    parse(report_error);
   }
 
   /* Run a callback for all existing scopes of a given type. */
@@ -793,9 +954,16 @@ struct Parser {
   {
     size_t pos = 0;
     while ((pos = data_.scope_types.find(char(type), pos)) != std::string::npos) {
-      callback(Scope{&data_, pos});
+      callback(Scope::from_position(&data_, pos));
       pos += 1;
     }
+  }
+
+  void foreach_match(const std::string &pattern,
+                     std::function<void(const std::vector<Token>)> callback)
+  {
+    foreach_scope(ScopeType::Global,
+                  [&](const Scope scope) { scope.foreach_match(pattern, callback); });
   }
 
   /* Run a callback for all existing function scopes. */
@@ -859,6 +1027,11 @@ struct Parser {
   {
     replace(from.str_index_start(), to.str_index_last(), replacement);
   }
+  /* Replace token by string. */
+  void replace(Token tok, const std::string &replacement)
+  {
+    replace(tok.str_index_start(), tok.str_index_last(), replacement);
+  }
 
   /* Replace the content from `from` to `to` (inclusive) by whitespaces without changing
    * line count and keep the remaining indentation spaces. */
@@ -885,6 +1058,12 @@ struct Parser {
   {
     erase(tok, tok);
   }
+  /* Replace the content of the scope by whitespaces without changing
+   * line count and keep the remaining indentation spaces. */
+  void erase(Scope scope)
+  {
+    erase(scope.start(), scope.end());
+  }
 
   void insert_after(size_t at, const std::string &content)
   {
@@ -894,6 +1073,11 @@ struct Parser {
   void insert_after(Token at, const std::string &content)
   {
     insert_after(at.str_index_last(), content);
+  }
+
+  void insert_line_number(size_t at, int line)
+  {
+    insert_after(at, "#line " + std::to_string(line) + "\n");
   }
 
   void insert_before(size_t at, const std::string &content)
@@ -907,14 +1091,21 @@ struct Parser {
   }
 
   /* Return true if any mutation was applied. */
-  bool apply_mutations()
+  bool only_apply_mutations()
   {
     if (mutations_.empty()) {
       return false;
     }
 
     /* Order mutations so that they can be applied in one pass. */
-    std::sort(mutations_.begin(), mutations_.end());
+    std::stable_sort(mutations_.begin(), mutations_.end());
+
+    /* Make sure to pad the input string in case of insertion after the last char. */
+    bool added_trailing_new_line = false;
+    if (data_.str.back() != '\n') {
+      data_.str += '\n';
+      added_trailing_new_line = true;
+    }
 
     int64_t offset = 0;
     for (const Mutation &mut : mutations_) {
@@ -922,14 +1113,26 @@ struct Parser {
       offset += mut.replacement.size() - mut.src_range.size;
     }
     mutations_.clear();
-    this->parse();
+
+    if (added_trailing_new_line) {
+      data_.str.pop_back();
+    }
     return true;
+  }
+
+  bool apply_mutations()
+  {
+    bool applied = only_apply_mutations();
+    if (applied) {
+      this->parse(report_error);
+    }
+    return applied;
   }
 
   /* Apply mutations if any and get resulting string. */
   const std::string &result_get()
   {
-    apply_mutations();
+    only_apply_mutations();
     return data_.str;
   }
 
@@ -944,7 +1147,11 @@ struct Parser {
   {
     std::string out;
     for (const Mutation &mut : mutations_) {
-      out += "Replace \"";
+      out += "Replace ";
+      out += std::to_string(mut.src_range.start);
+      out += " - ";
+      out += std::to_string(mut.src_range.size);
+      out += " \"";
       out += data_.str.substr(mut.src_range.start, mut.src_range.size);
       out += "\" by \"";
       out += mut.replacement;
@@ -973,7 +1180,7 @@ struct Parser {
     }
   };
 
-  void parse()
+  void parse(ParserData::report_callback &report_error)
   {
     {
       TimeIt time_it(parse_scope_time);
@@ -981,7 +1188,7 @@ struct Parser {
     }
     {
       TimeIt time_it(tokenize_time);
-      data_.parse_scopes();
+      data_.parse_scopes(report_error);
     }
   }
 
