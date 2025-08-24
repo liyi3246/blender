@@ -2347,28 +2347,7 @@ void blo_do_versions_500(FileData * /*fd*/, Library * /*lib*/, Main *bmain)
     }
   }
 
-
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
-    FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
-      /* Make sure typeinfo is valid if you really must touch socket declarations here. */
-      blender::bke::node_tree_set_type(*ntree);
-      if (!ELEM(ntree->type, NTREE_SHADER, NTREE_COMPOSIT, NTREE_GEOMETRY)) {
-        continue;
-      }
-      LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
-        if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
-          NodeShaderMath *storage = MEM_callocN<NodeShaderMath>(__func__);
-          storage->operation = node->custom1;
-          storage->use_clamp = (node->custom2 & SHD_MATH_CLAMP) ? 1 : 0;
-          node->storage = storage;
-        }
-      }
-    }
-    FOREACH_NODETREE_END;
-  }
-
-
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 63)) {
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
       /* Make sure typeinfo is valid if you really must touch socket declarations here. */
       blender::bke::node_tree_set_type(*ntree);
