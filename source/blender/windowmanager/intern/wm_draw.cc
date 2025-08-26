@@ -887,10 +887,7 @@ void wm_draw_region_blend(ARegion *region, int view, bool blend)
   /* Slide panels. */
   float ofs_x = BLI_rcti_size_x(&region->winrct) * (1.0f - alpha_easing);
   float ofs_y = BLI_rcti_size_y(&region->winrct) * (1.0f - alpha_easing);
-  if (region->alignment & RGN_ALIGN_HIDE_WITH_PREV) {
-    alpha = 0.0f;
-  }
-  else if (RGN_ALIGN_ENUM_FROM_MASK(region->alignment) == RGN_ALIGN_RIGHT) {
+  if (RGN_ALIGN_ENUM_FROM_MASK(region->alignment) == RGN_ALIGN_RIGHT) {
     rect_geo.xmin += ofs_x;
     rect_tex.xmax *= alpha_easing;
   }
