@@ -768,7 +768,16 @@ static void rna_Space_bool_from_region_flag_update_by_type(bContext *C,
   if (region) {
     if (region_flag == RGN_FLAG_HIDDEN) {
       /* Only support animation when the area is in the current context. */
-      if (region->overlap && (area == CTX_wm_area(C))) {
+      bool animated = region->overlap && (area == CTX_wm_area(C));
+
+      if (region->regiontype == RGN_TYPE_TOOL_HEADER && (region->flag & RGN_FLAG_HIDDEN)) {
+        ARegion *header = BKE_area_find_region_type(area, RGN_TYPE_HEADER);
+        if (header->runtime->regiontimer) {
+          animated = false;
+        }
+      }
+
+      if (animated) {
         ED_region_visibility_change_update_animated(C, area, region);
       }
       else {
@@ -817,6 +826,7 @@ static void rna_Space_show_region_header_set(PointerRNA *ptr, bool value)
 static void rna_Space_show_region_header_update(bContext *C, PointerRNA *ptr)
 {
   rna_Space_bool_from_region_flag_update_by_type(C, ptr, RGN_TYPE_HEADER, RGN_FLAG_HIDDEN);
+  rna_Space_bool_from_region_flag_update_by_type(C, ptr, RGN_TYPE_TOOL_HEADER, RGN_FLAG_HIDDEN);
 }
 
 /* Footer Region. */
