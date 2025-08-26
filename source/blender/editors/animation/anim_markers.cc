@@ -1315,7 +1315,7 @@ static void select_marker_camera_switch(
       if (marker->camera && marker->frame == cfra) {
         Base *base = BKE_view_layer_base_find(view_layer, marker->camera);
         if (base) {
-          object::base_select(base, object::eObjectSelect_Mode(SEL_OP_ADD));
+          object::base_select(base, object::eObjectSelect_Mode(sel));
 
           if (!extend) {
             object::base_activate(C, base);
