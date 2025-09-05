@@ -496,7 +496,13 @@ void object_sculpt_mode_exit(Main &bmain, Depsgraph &depsgraph, Scene &scene, Ob
   MultiresModifierData *mmd = BKE_sculpt_multires_active(&scene, &ob);
   if (mmd) {
     if (mmd->flags & eMultiresModifierFlag_UseAutomaticConformBase) {
+      undo::push_begin_ex(scene, ob, "Conform Base (Automatic)");
+
+      undo::geometry_push(ob);
       multiresModifier_base_apply(&depsgraph, &ob, mmd, ApplyBaseMode::Base);
+      undo::geometry_push(ob);
+
+      undo::push_end(ob);
     }
   }
 

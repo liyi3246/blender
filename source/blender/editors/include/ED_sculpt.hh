@@ -66,6 +66,7 @@ void register_type(UndoType *ut);
 void geometry_begin(const Scene &scene, Object &ob, const wmOperator *op);
 void geometry_begin_ex(const Scene &scene, Object &ob, const char *name);
 void geometry_end(Object &ob);
+void geometry_push(const Object &ob);
 
 /**
  * Undo for changes happening on a base mesh for multires sculpting.

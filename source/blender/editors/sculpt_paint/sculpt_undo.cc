@@ -1293,7 +1293,7 @@ static NodeGeometry *geometry_get(StepData &step_data)
   return &step_data.geometry_modified;
 }
 
-static void geometry_push(const Object &object)
+void geometry_push(const Object &object)
 {
   StepData *step_data = get_step_data();
 
