@@ -265,9 +265,9 @@ class GHOST_DeviceVK {
   }
   ~GHOST_DeviceVK()
   {
-      if (vk_device != VK_NULL_HANDLE) {
-        functions.vkDestroyDevice(vk_device, nullptr);
-        vk_device = VK_NULL_HANDLE;
+    if (vk_device != VK_NULL_HANDLE) {
+      functions.vkDestroyDevice(vk_device, nullptr);
+      vk_device = VK_NULL_HANDLE;
     }
   }
 
@@ -723,7 +723,8 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
    * still happen in parallel, but acquiring needs can only happen when the frame acquire semaphore
    * has been signaled and waited for. */
   if (submission_frame_data.submission_fence) {
-    device_vk.functions.vkWaitForFences(vk_device, 1, &submission_frame_data.submission_fence, true, UINT64_MAX);
+    device_vk.functions.vkWaitForFences(
+        vk_device, 1, &submission_frame_data.submission_fence, true, UINT64_MAX);
   }
   submission_frame_data.discard_pile.destroy(vk_device, device_vk.functions);
 
@@ -767,12 +768,13 @@ GHOST_TSuccess GHOST_ContextVK::swapBuffers()
     while (swapchain_ != VK_NULL_HANDLE &&
            (acquire_result == VK_ERROR_OUT_OF_DATE_KHR || acquire_result == VK_SUBOPTIMAL_KHR))
     {
-      acquire_result = device_vk.functions.vkAcquireNextImageKHR(vk_device,
-                                             swapchain_,
-                                             UINT64_MAX,
-                                             submission_frame_data.acquire_semaphore,
-                                             VK_NULL_HANDLE,
-                                             &image_index);
+      acquire_result = device_vk.functions.vkAcquireNextImageKHR(
+          vk_device,
+          swapchain_,
+          UINT64_MAX,
+          submission_frame_data.acquire_semaphore,
+          VK_NULL_HANDLE,
+          &image_index);
       if (acquire_result == VK_ERROR_OUT_OF_DATE_KHR || acquire_result == VK_SUBOPTIMAL_KHR) {
         recreateSwapchain(use_hdr_swapchain);
       }
