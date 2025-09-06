@@ -52,6 +52,7 @@ void push_nodes(const Depsgraph &depsgraph,
                 Object &object,
                 const IndexMask &node_mask,
                 undo::Type type);
+void geometry_push(const Object &ob);
 
 /**
  * Pushes an undo step using the operator name. This is necessary for
