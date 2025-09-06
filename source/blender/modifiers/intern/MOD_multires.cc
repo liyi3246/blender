@@ -391,7 +391,7 @@ static void shape_panel_draw(const bContext * /*C*/, Panel *panel)
   op_ptr = row->op("OBJECT_OT_multires_base_apply", IFACE_("Conform Base"), ICON_NONE);
   RNA_boolean_set(&op_ptr, "apply_heuristic", false);
 
-  layout->use_property_split_set(true);
+  layout->use_property_split_set(false);
   layout->prop(mod_ptr, "use_automatic_conform_base", UI_ITEM_NONE, std::nullopt, ICON_NONE);
 }
 
