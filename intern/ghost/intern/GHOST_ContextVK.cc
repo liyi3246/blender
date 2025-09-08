@@ -6,6 +6,7 @@
  * \ingroup GHOST
  */
 
+#define VOLK_CPP_NAMESPACE volk
 #define VK_NO_PROTOTYPES
 #ifdef _WIN32
 #  define VK_USE_PLATFORM_WIN32_KHR
@@ -18,6 +19,7 @@
 #  endif
 #endif
 #include "volk.h"
+using namespace VOLK_CPP_NAMESPACE;
 
 #include "GHOST_ContextVK.hh"
 
