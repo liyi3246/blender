@@ -15,10 +15,9 @@
 #  define VK_USE_PLATFORM_WIN32_KHR
 #endif
 
-#define VOLK_CPP_NAMESPACE volk
+#define VOLK_NAMESPACE volk
 #define VOLK_NO_DEVICE_PROTOTYPES
 #include "volk.h"
-using namespace VOLK_CPP_NAMESPACE;
 
 #if !defined(_WIN32) or defined(_M_ARM64)
 /* Silence compilation warning on non-windows x64 systems. */
