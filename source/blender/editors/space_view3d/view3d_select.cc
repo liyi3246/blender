@@ -1360,6 +1360,32 @@ static bool view3d_lasso_select(bContext *C,
     else if (BKE_paint_select_grease_pencil_test(ob)) {
       changed_multi |= do_lasso_select_grease_pencil(vc, mcoords, sel_op);
     }
+    else if (ob && (ob->mode & OB_MODE_SCULPT_CURVES) && (ob->type == OB_CURVES)) {
+      Curves &curves_id = *static_cast<Curves *>(ob->data);
+      bke::CurvesGeometry &curves = curves_id.geometry.wrap();
+
+      bke::crazyspace::GeometryDeformation deformation =
+          bke::crazyspace::get_evaluated_curves_deformation(*vc->depsgraph, *ob);
+      const bke::AttrDomain selection_domain = bke::AttrDomain(curves_id.selection_domain);
+      const IndexRange elements(curves.attributes().domain_size(selection_domain));
+
+      const float4x4 projection = ED_view3d_ob_project_mat_get(vc->rv3d, ob);
+
+      changed_multi = ed::curves::select_lasso(*vc,
+                                           curves,
+                                           deformation,
+                                           projection,
+                                           elements,
+                                           elements,
+                                           selection_domain,
+                                           mcoords,
+                                           sel_op);
+
+      if (changed_multi) {
+        DEG_id_tag_update(static_cast<ID *>(ob->data), ID_RECALC_GEOMETRY);
+        WM_event_add_notifier(C, NC_GEOM | ND_DATA, ob->data);
+      }
+    }
     else if (ob && (ob->mode & OB_MODE_PARTICLE_EDIT)) {
       changed_multi |= PE_lasso_select(C,
                                        reinterpret_cast<const int(*)[2]>(mcoords.data()),
