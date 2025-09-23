@@ -1119,17 +1119,6 @@ void ED_keymap_paint(wmKeyConfig *keyconf)
   /* Curves Sculpt mode. */
   keymap = WM_keymap_ensure(keyconf, "Sculpt Curves", SPACE_EMPTY, RGN_TYPE_WINDOW);
   keymap->poll = curves_sculpt_poll;
-  
-  /* Add lasso selection for Ctrl+Right Click */
-  KeyMapItem_Params params{};
-  params.type = RIGHTMOUSE;
-  params.value = KM_PRESS;
-  params.modifier = KM_CTRL;
-  params.keymodifier = 0;
-  params.direction = 0;
-  wmKeyMapItem *kmi = WM_keymap_add_item(keymap, "SCULPT_CURVES_OT_select_lasso", &params);
-  RNA_enum_set(kmi->ptr, "mode", SEL_OP_SET);
-
   /* sculpt expand. */
   expand::modal_keymap(keyconf);
 }

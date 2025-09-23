@@ -1372,14 +1372,14 @@ static bool view3d_lasso_select(bContext *C,
       const float4x4 projection = ED_view3d_ob_project_mat_get(vc->rv3d, ob);
 
       changed_multi = ed::curves::select_lasso(*vc,
-                                           curves,
-                                           deformation,
-                                           projection,
-                                           elements,
-                                           elements,
-                                           selection_domain,
-                                           mcoords,
-                                           sel_op);
+                                               curves,
+                                               deformation,
+                                               projection,
+                                               elements,
+                                               elements,
+                                               selection_domain,
+                                               mcoords,
+                                               sel_op);
 
       if (changed_multi) {
         DEG_id_tag_update(static_cast<ID *>(ob->data), ID_RECALC_GEOMETRY);
