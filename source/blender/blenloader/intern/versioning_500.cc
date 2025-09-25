@@ -3699,7 +3699,7 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
     do_version_adaptive_subdivision(bmain);
   }
 
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 88)) {
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 93)) {
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
       /* Make sure typeinfo is valid if you really must touch socket declarations here. */
       blender::bke::node_tree_set_type(*ntree);
