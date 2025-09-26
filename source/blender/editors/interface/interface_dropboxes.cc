@@ -25,6 +25,8 @@
 
 #include "UI_interface.hh"
 
+#include "interface_drop_image.hh"
+
 using namespace blender::ui;
 
 /* -------------------------------------------------------------------- */
@@ -171,6 +173,9 @@ void ED_dropboxes_ui()
                  ui_drop_material_copy,
                  WM_drag_free_imported_drag_ID,
                  ui_drop_material_tooltip);
+
+  /* Register texture/image drop functionality for uiTemplateIDPreview */
+  DROP_IMAGE_register_dropboxes();
 }
 
 /** \} */

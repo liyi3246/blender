@@ -1676,7 +1676,7 @@ void uiTemplateIDBrowse(uiLayout *layout,
                  false,
                  false);
 }
-
+// Наш слот
 void uiTemplateIDPreview(uiLayout *layout,
                          bContext *C,
                          PointerRNA *ptr,
