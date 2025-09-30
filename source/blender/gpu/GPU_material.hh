@@ -174,6 +174,7 @@ void GPU_material_uniform_buffer_create(GPUMaterial *material, ListBase *inputs)
 bool GPU_material_has_surface_output(GPUMaterial *mat);
 bool GPU_material_has_volume_output(GPUMaterial *mat);
 bool GPU_material_has_displacement_output(GPUMaterial *mat);
+bool GPU_material_has_depth_offset_output(GPUMaterial *mat);
 
 bool GPU_material_flag_get(const GPUMaterial *mat, eGPUMaterialFlag flag);
 
@@ -346,6 +347,7 @@ struct GPUCodegenOutput {
   GPUGraphOutput surface;
   GPUGraphOutput volume;
   GPUGraphOutput thickness;
+  GPUGraphOutput depth_offset;
   GPUGraphOutput composite;
   blender::Vector<GPUGraphOutput> material_functions;
 
@@ -411,6 +413,7 @@ void GPU_material_output_surface(GPUMaterial *material, GPUNodeLink *link);
 void GPU_material_output_volume(GPUMaterial *material, GPUNodeLink *link);
 void GPU_material_output_displacement(GPUMaterial *material, GPUNodeLink *link);
 void GPU_material_output_thickness(GPUMaterial *material, GPUNodeLink *link);
+void GPU_material_output_depth_offset(GPUMaterial *material, GPUNodeLink *link);
 
 void GPU_material_add_output_link_aov(GPUMaterial *material, GPUNodeLink *link, int hash);
 

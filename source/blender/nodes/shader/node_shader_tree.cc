@@ -508,6 +508,13 @@ static void ntree_shader_weight_tree_invert(bNodeTree *ntree, bNode *output_node
     thickness_link = thickness_output->link;
     thickness_output->link = nullptr;
   }
+  bNodeLink *depth_offset_link = nullptr;
+  bNodeSocket *depth_offset_output = ntree_shader_node_find_input(output_node, "Depth Offset");
+  if (depth_offset_output && depth_offset_output->link) {
+    /* Remove any depth offset link to avoid tagging it later on. */
+    depth_offset_link = depth_offset_output->link;
+    depth_offset_output->link = nullptr;
+  }
   /* Init tmp flag. */
   LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
     node->runtime->tmp_flag = -1;
@@ -720,7 +727,7 @@ static void ntree_shader_weight_tree_invert(bNodeTree *ntree, bNode *output_node
       }
     }
   }
-  /* Restore displacement & thickness link. */
+  /* Restore displacement, thickness & depth offset link. */
   if (displace_link) {
     blender::bke::node_add_link(*ntree,
                                 *displace_link->fromnode,
@@ -734,6 +741,13 @@ static void ntree_shader_weight_tree_invert(bNodeTree *ntree, bNode *output_node
                                 *thickness_link->fromsock,
                                 *output_node,
                                 *thickness_output);
+  }
+  if (depth_offset_link) {
+    blender::bke::node_add_link(*ntree,
+                                *depth_offset_link->fromnode,
+                                *depth_offset_link->fromsock,
+                                *output_node,
+                                *depth_offset_output);
   }
   BKE_ntree_update_after_single_tree_change(*G.main, *ntree);
 }

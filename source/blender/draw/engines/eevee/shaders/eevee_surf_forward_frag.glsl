@@ -76,4 +76,9 @@ void main()
 
   out_radiance = float4(radiance, g_holdout);
   out_transmittance = float4(transmittance, saturate(average(transmittance)));
+
+#ifdef MAT_PIXEL_DEPTH_OFFSET
+  float depth_offset = nodetree_pixel_depth_offset();
+  gl_FragDepth = fragment_depth_offset_get(depth_offset);
+#endif
 }

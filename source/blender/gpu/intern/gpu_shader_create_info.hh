@@ -696,6 +696,7 @@ struct ShaderCreateInfo {
   bool auto_resource_location_ = false;
   /** If true, force depth and stencil tests to always happen before fragment shader invocation. */
   bool early_fragment_test_ = false;
+  bool fragment_depth_write_ = false;
   /** Allow optimization when fragment shader writes to `gl_FragDepth`. */
   DepthWrite depth_write_ = DepthWrite::UNCHANGED;
   /** GPU Backend compatibility flag. Temporary requirement until Metal enablement is fully
@@ -1051,6 +1052,12 @@ struct ShaderCreateInfo {
   Self &early_fragment_test(bool enable)
   {
     early_fragment_test_ = enable;
+    return *(Self *)this;
+  }
+
+  Self &fragment_depth_write(bool enable)
+  {
+    fragment_depth_write_ = enable;
     return *(Self *)this;
   }
 

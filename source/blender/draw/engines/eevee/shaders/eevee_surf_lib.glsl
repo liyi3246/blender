@@ -152,3 +152,12 @@ int shadow_view_id_get()
 #  endif
 }
 #endif
+
+#if defined(GPU_FRAGMENT_SHADER) && defined(MAT_PIXEL_DEPTH_OFFSET)
+float fragment_depth_offset_get(float offset)
+{
+  float3 offset_pos = drw_view_forward() * offset + interp.P;
+  // TODO(lateasusual) Does this need to consider reverse-z being unavailable?
+  return 1.0 - drw_point_world_to_screen(offset_pos).z;
+}
+#endif

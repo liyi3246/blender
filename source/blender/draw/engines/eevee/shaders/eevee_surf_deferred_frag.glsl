@@ -182,4 +182,9 @@ void main()
   out_radiance = float4(g_emission, 0.0f);
   out_radiance.rgb *= 1.0f - g_holdout;
   out_radiance.a = g_holdout;
+
+#ifdef MAT_PIXEL_DEPTH_OFFSET
+  float depth_offset = nodetree_pixel_depth_offset();
+  gl_FragDepth = fragment_depth_offset_get(depth_offset);
+#endif
 }

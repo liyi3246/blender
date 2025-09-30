@@ -1023,6 +1023,18 @@ void ShaderModule::material_create_info_amend(GPUMaterial *gpumat, GPUCodegenOut
     }
     frag_gen << "}\n\n";
 
+    if (!codegen.depth_offset.empty()) {
+      info.define("MAT_PIXEL_DEPTH_OFFSET");
+      // TODO(lateasusual) better solution for force-disable early depth test in this case.
+      info.fragment_depth_write(true);
+
+      frag_gen << "float nodetree_pixel_depth_offset()\n";
+      frag_gen << "{\n";
+      frag_gen << codegen.depth_offset.serialized;
+      dependencies.extend(codegen.depth_offset.dependencies);
+      frag_gen << "}\n\n";
+    }
+
     frag_gen << "Closure nodetree_volume()\n";
     frag_gen << "{\n";
     frag_gen << "  closure_weights_reset(0.0);\n";
@@ -1186,11 +1198,12 @@ static GPUPass *pass_replacement_cb(void *void_thunk, GPUMaterial *mat)
   bool has_transparency = GPU_material_flag_get(mat, GPU_MATFLAG_TRANSPARENT);
   bool has_shadow_transparency = has_transparency && transparent_shadows;
   bool has_raytraced_transmission = blender_mat && (blender_mat->blend_flag & MA_BL_SS_REFRACTION);
+  bool has_depth_offset = GPU_material_has_depth_offset_output(mat);
 
   bool can_use_default = (is_shadow_pass &&
                           (!has_vertex_displacement && !has_shadow_transparency)) ||
                          (is_prepass && (!has_vertex_displacement && !has_transparency &&
-                                         !has_raytraced_transmission));
+                                         !has_raytraced_transmission && !has_depth_offset));
   if (can_use_default) {
     GPUMaterial *mat = thunk->shader_module->material_shader_get(thunk->default_mat,
                                                                  thunk->default_mat->nodetree,

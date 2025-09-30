@@ -238,6 +238,12 @@ void ShaderCreateInfo::finalize(const bool recursive)
     }
   }
 
+  /* Forcibly disable early fragment test if gl_FragDepth is written. */
+  if (fragment_depth_write_) {
+    depth_write_ = DepthWrite::ANY;
+    early_fragment_test_ = false;
+  }
+
   if (!geometry_source_.is_empty() && bool(builtins_ & BuiltinBits::LAYER)) {
     std::cout << name_
               << ": Validation failed. BuiltinBits::LAYER shouldn't be used with geometry shaders."

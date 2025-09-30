@@ -34,9 +34,19 @@ float4 closure_to_rgba(Closure cl)
 
 void main()
 {
-#ifdef MAT_TRANSPARENT
-  init_globals();
+#ifdef MAT_PIXEL_DEPTH_OFFSET
+  /* gl_FragDepth must always be written at least once if used.
+  TODO(lateasusual) is this actually needed if the only non-write paths are discarded?
+  (https://registry.khronos.org/OpenGL/specs/gl/GLSLangSpec.4.30.pdf, p.124) */
+  gl_FragDepth = gl_FragCoord.z;
+#endif
 
+  /* nodetree_surface() or nodetree_pixel_depth_offset() may be used. */
+#if defined(MAT_TRANSPARENT) || defined(MAT_PIXEL_DEPTH_OFFSET)
+  init_globals();
+#endif
+
+#ifdef MAT_TRANSPARENT
   nodetree_surface(0.0f);
 
 #  ifdef MAT_FORWARD
@@ -68,5 +78,10 @@ void main()
 #ifdef MAT_VELOCITY
   out_velocity = velocity_surface(interp.P + motion.prev, interp.P, interp.P + motion.next);
   out_velocity = velocity_pack(out_velocity);
+#endif
+
+#ifdef MAT_PIXEL_DEPTH_OFFSET
+  float depth_offset = nodetree_pixel_depth_offset();
+  gl_FragDepth = fragment_depth_offset_get(depth_offset);
 #endif
 }
