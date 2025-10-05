@@ -22,7 +22,7 @@
 #include "BLI_listbase.h"
 #include "BLI_math_vector.h"
 #include "BLI_rect.h"
-#include "BLI_string.h"
+#include "BLI_string_utf8.h"
 #include "BLI_utildefines.h"
 
 #include "BKE_context.hh"
@@ -34,7 +34,7 @@
 
 #include "RNA_access.hh"
 
-#include "UI_interface.hh"
+#include "UI_interface_layout.hh"
 
 #include "BLT_translation.hh"
 
@@ -44,6 +44,7 @@
 #include "interface_regions_intern.hh"
 
 using blender::StringRef;
+using blender::StringRefNull;
 
 /* -------------------------------------------------------------------- */
 /** \name Utility Functions
@@ -51,7 +52,7 @@ using blender::StringRef;
 
 bool ui_but_menu_step_poll(const uiBut *but)
 {
-  BLI_assert(but->type == UI_BTYPE_MENU);
+  BLI_assert(but->type == ButType::Menu);
 
   /* currently only RNA buttons */
   return ((but->menu_step_func != nullptr) ||
@@ -126,16 +127,16 @@ static uiBut *ui_popup_menu_memory__internal(uiBlock *block, uiBut *but)
   }
 
   /* get */
-  LISTBASE_FOREACH (uiBut *, but_iter, &block->buttons) {
+  for (const std::unique_ptr<uiBut> &but_iter : block->buttons) {
     /* Prevent labels (typically headings), from being returned in the case the text
      * happens to matches one of the menu items.
      * Skip separators too as checking them is redundant. */
-    if (ELEM(but_iter->type, UI_BTYPE_LABEL, UI_BTYPE_SEPR, UI_BTYPE_SEPR_LINE)) {
+    if (ELEM(but_iter->type, ButType::Label, ButType::Sepr, ButType::SeprLine)) {
       continue;
     }
     if (mem[hash_mod] == ui_popup_string_hash(but_iter->str, but_iter->flag & UI_BUT_HAS_SEP_CHAR))
     {
-      return but_iter;
+      return but_iter.get();
     }
   }
 
@@ -184,35 +185,43 @@ static void ui_popup_menu_create_block(bContext *C,
 {
   const uiStyle *style = UI_style_get_dpi();
 
-  pup->block = UI_block_begin(C, nullptr, block_name, UI_EMBOSS_PULLDOWN);
+  pup->block = UI_block_begin(C, nullptr, block_name, blender::ui::EmbossType::Pulldown);
 
   /* A title is only provided when a Menu has a label, this is not always the case, see e.g.
    * `VIEW3D_MT_edit_mesh_context_menu` -- this specifies its own label inside the draw function
    * depending on vertex/edge/face mode. We still want to flag the uiBlock (but only insert into
    * the `puphash` if we have a title provided). Choosing an entry in a menu will still handle
    * `puphash` later (see `button_activate_exit`) though multiple menus without a label might fight
-   * for the same storage of the menu memory. Using idname instead (or in combination with the
-   * label) for the hash could be looked at to solve this. */
+   * for the same storage of the menu memory. Using `idname` instead (or in combination with the
+   * label) for the hash could be investigated to solve this. */
   pup->block->flag |= UI_BLOCK_POPUP_MEMORY;
   if (!title.is_empty()) {
     pup->block->puphash = ui_popup_menu_hash(title);
   }
-  pup->layout = UI_block_layout(
-      pup->block, UI_LAYOUT_VERTICAL, UI_LAYOUT_MENU, 0, 0, 200, 0, UI_MENU_PADDING, style);
+  pup->layout = &blender::ui::block_layout(pup->block,
+                                           blender::ui::LayoutDirection::Vertical,
+                                           blender::ui::LayoutType::Menu,
+                                           0,
+                                           0,
+                                           200,
+                                           0,
+                                           UI_MENU_PADDING,
+                                           style);
 
   /* NOTE: this intentionally differs from the menu & sub-menu default because many operators
    * use popups like this to select one of their options -
    * where having invoke doesn't make sense.
    * When the menu was opened from a button, use invoke still for compatibility. This used to be
    * the default and changing now could cause issues. */
-  const wmOperatorCallContext opcontext = pup->but ? WM_OP_INVOKE_REGION_WIN :
-                                                     WM_OP_EXEC_REGION_WIN;
+  const blender::wm::OpCallContext opcontext = pup->but ?
+                                                   blender::wm::OpCallContext::InvokeRegionWin :
+                                                   blender::wm::OpCallContext::ExecRegionWin;
 
-  uiLayoutSetOperatorContext(pup->layout, opcontext);
+  pup->layout->operator_context_set(opcontext);
 
   if (pup->but) {
     if (pup->but->context) {
-      uiLayoutContextCopy(pup->layout, pup->but->context);
+      pup->layout->context_copy(pup->but->context);
     }
   }
 }
@@ -232,9 +241,9 @@ static uiBlock *ui_block_func_POPUP(bContext *C, uiPopupBlockHandle *handle, voi
       pup->block->handle = nullptr;
     }
 
-    if (uiLayoutGetUnitsX(pup->layout) != 0.0f) {
+    if (pup->layout->ui_units_x() != 0.0f) {
       /* Use the minimum width from the layout if it's set. */
-      minwidth = uiLayoutGetUnitsX(pup->layout) * UI_UNIT_X;
+      minwidth = pup->layout->ui_units_x() * UI_UNIT_X;
     }
 
     pup->layout = nullptr;
@@ -279,14 +288,13 @@ static uiBlock *ui_block_func_POPUP(bContext *C, uiPopupBlockHandle *handle, voi
 
   /* in some cases we create the block before the region,
    * so we set it delayed here if necessary */
-  if (BLI_findindex(&handle->region->uiblocks, block) == -1) {
+  if (BLI_findindex(&handle->region->runtime->uiblocks, block) == -1) {
     UI_block_region_set(block, handle->region);
   }
 
   block->direction = direction;
 
-  int width, height;
-  UI_block_layout_resolve(block, &width, &height);
+  blender::ui::block_layout_resolve(block);
 
   UI_block_flag_enable(block, UI_BLOCK_MOVEMOUSE_QUIT | UI_BLOCK_NUMSELECT);
 
@@ -317,16 +325,16 @@ static uiBlock *ui_block_func_POPUP(bContext *C, uiPopupBlockHandle *handle, voi
         /* position mouse at 0.8*width of the button and below the tile
          * on the first item */
         offset[0] = 0;
-        LISTBASE_FOREACH (uiBut *, but_iter, &block->buttons) {
+        for (const std::unique_ptr<uiBut> &but_iter : block->buttons) {
           offset[0] = min_ii(offset[0],
                              -(but_iter->rect.xmin + 0.8f * BLI_rctf_size_x(&but_iter->rect)));
         }
 
         offset[1] = 2.1 * UI_UNIT_Y;
 
-        LISTBASE_FOREACH (uiBut *, but_iter, &block->buttons) {
-          if (ui_but_is_editable(but_iter)) {
-            but_activate = but_iter;
+        for (const std::unique_ptr<uiBut> &but_iter : block->buttons) {
+          if (ui_but_is_editable(but_iter.get())) {
+            but_activate = but_iter.get();
             break;
           }
         }
@@ -385,12 +393,13 @@ static void ui_block_free_func_POPUP(void *arg_pup)
   MEM_delete(pup);
 }
 
-static uiPopupBlockHandle *ui_popup_menu_create(
+static uiPopupBlockHandle *ui_popup_menu_create_impl(
     bContext *C,
     ARegion *butregion,
     uiBut *but,
     const char *title,
-    std::function<void(bContext *, uiLayout *)> menu_func)
+    std::function<void(bContext *, uiLayout *)> menu_func,
+    const bool can_refresh)
 {
   wmWindow *window = CTX_wm_window(C);
 
@@ -402,7 +411,7 @@ static uiPopupBlockHandle *ui_popup_menu_create(
     pup->slideout = ui_block_is_menu(but->block);
     pup->but = but;
 
-    if (but->type == UI_BTYPE_PULLDOWN) {
+    if (but->type == ButType::Pulldown) {
       WorkspaceStatus status(C);
       status.item(IFACE_("Search"), ICON_EVENT_SPACEKEY);
     }
@@ -415,7 +424,7 @@ static uiPopupBlockHandle *ui_popup_menu_create(
     pup->popup = true;
   }
   uiPopupBlockHandle *handle = ui_popup_block_create(
-      C, butregion, but, nullptr, ui_block_func_POPUP, pup, ui_block_free_func_POPUP);
+      C, butregion, but, nullptr, ui_block_func_POPUP, pup, ui_block_free_func_POPUP, can_refresh);
 
   if (!but) {
     handle->popup = true;
@@ -430,10 +439,13 @@ static uiPopupBlockHandle *ui_popup_menu_create(
 uiPopupBlockHandle *ui_popup_menu_create(
     bContext *C, ARegion *butregion, uiBut *but, uiMenuCreateFunc menu_func, void *arg)
 {
-  return ui_popup_menu_create(
-      C, butregion, but, nullptr, [menu_func, arg](bContext *C, uiLayout *layout) {
-        menu_func(C, layout, arg);
-      });
+  return ui_popup_menu_create_impl(
+      C,
+      butregion,
+      but,
+      nullptr,
+      [menu_func, arg](bContext *C, uiLayout *layout) { menu_func(C, layout, arg); },
+      false);
 }
 
 /** \} */
@@ -444,21 +456,20 @@ uiPopupBlockHandle *ui_popup_menu_create(
 
 static void create_title_button(uiLayout *layout, const char *title, int icon)
 {
-  uiBlock *block = uiLayoutGetBlock(layout);
+  uiBlock *block = layout->block();
   char titlestr[256];
 
   if (icon) {
-    SNPRINTF(titlestr, " %s", title);
-    uiDefIconTextBut(
-        block, UI_BTYPE_LABEL, 0, icon, titlestr, 0, 0, 200, UI_UNIT_Y, nullptr, 0.0, 0.0, "");
+    SNPRINTF_UTF8(titlestr, " %s", title);
+    uiDefIconTextBut(block, ButType::Label, 0, icon, titlestr, 0, 0, 200, UI_UNIT_Y, nullptr, "");
   }
   else {
     uiBut *but = uiDefBut(
-        block, UI_BTYPE_LABEL, 0, title, 0, 0, 200, UI_UNIT_Y, nullptr, 0.0, 0.0, "");
+        block, ButType::Label, 0, title, 0, 0, 200, UI_UNIT_Y, nullptr, 0.0, 0.0, "");
     but->drawflag = UI_BUT_TEXT_LEFT;
   }
 
-  uiItemS(layout);
+  layout->separator();
 }
 
 uiPopupMenu *UI_popup_menu_begin_ex(bContext *C,
@@ -473,7 +484,7 @@ uiPopupMenu *UI_popup_menu_begin_ex(bContext *C,
   ui_popup_menu_create_block(C, pup, title, block_name);
 
   /* create in advance so we can let buttons point to retval already */
-  pup->block->handle = MEM_cnew<uiPopupBlockHandle>(__func__);
+  pup->block->handle = MEM_new<uiPopupBlockHandle>(__func__);
 
   if (title[0]) {
     create_title_button(pup->layout, title, icon);
@@ -509,7 +520,7 @@ void UI_popup_menu_end(bContext *C, uiPopupMenu *pup)
   }
 
   uiPopupBlockHandle *menu = ui_popup_block_create(
-      C, butregion, but, nullptr, ui_block_func_POPUP, pup, nullptr);
+      C, butregion, but, nullptr, ui_block_func_POPUP, pup, nullptr, false);
   menu->popup = true;
 
   UI_popup_handlers_add(C, &window->modalhandlers, menu, 0);
@@ -524,8 +535,8 @@ bool UI_popup_menu_end_or_cancel(bContext *C, uiPopupMenu *pup)
     UI_popup_menu_end(C, pup);
     return true;
   }
-  UI_block_layout_resolve(pup->block, nullptr, nullptr);
-  MEM_freeN(pup->block->handle);
+  blender::ui::block_layout_resolve(pup->block);
+  MEM_delete(pup->block->handle);
   UI_block_free(C, pup->block);
   MEM_delete(pup);
   return false;
@@ -563,13 +574,13 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
 
     if (pup == nullptr) {
       char title[UI_MAX_DRAW_STR];
-      SNPRINTF(title, "%s: %s", RPT_("Report"), report->typestr);
+      SNPRINTF_UTF8(title, "%s: %s", RPT_("Report"), report->typestr);
       /* popup_menu stuff does just what we need (but pass meaningful block name) */
       pup = UI_popup_menu_begin_ex(C, title, __func__, ICON_NONE);
       layout = UI_popup_menu_layout(pup);
     }
     else {
-      uiItemS(layout);
+      layout->separator();
     }
 
     /* split each newline into a label */
@@ -580,10 +591,10 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
       msg_next = strchr(msg, '\n');
       if (msg_next) {
         msg_next++;
-        BLI_strncpy(buf, msg, std::min(sizeof(buf), size_t(msg_next - msg)));
+        BLI_strncpy_utf8(buf, msg, std::min(sizeof(buf), size_t(msg_next - msg)));
         msg = buf;
       }
-      uiItemL(layout, msg, icon);
+      layout->label(msg, icon);
       icon = ICON_NONE;
     } while ((msg = msg_next) && *msg);
   }
@@ -600,16 +611,20 @@ static void ui_popup_menu_create_from_menutype(bContext *C,
                                                const char *title,
                                                const int icon)
 {
-  uiPopupBlockHandle *handle = ui_popup_menu_create(
-      C, nullptr, nullptr, title, [mt, title, icon](bContext *C, uiLayout *layout) -> void {
+  uiPopupBlockHandle *handle = ui_popup_menu_create_impl(
+      C,
+      nullptr,
+      nullptr,
+      title,
+      [mt, title, icon](bContext *C, uiLayout *layout) -> void {
         if (title && title[0]) {
           create_title_button(layout, title, icon);
         }
         ui_item_menutype_func(C, layout, mt);
-      });
+      },
+      true);
 
-  STRNCPY(handle->menu_idname, mt->idname);
-  handle->can_refresh = true;
+  STRNCPY_UTF8(handle->menu_idname, mt->idname);
 
   WorkspaceStatus status(C);
   if (bool(mt->flag & MenuTypeFlag::SearchOnKeyPress)) {
@@ -620,7 +635,7 @@ static void ui_popup_menu_create_from_menutype(bContext *C,
   }
 }
 
-int UI_popup_menu_invoke(bContext *C, const char *idname, ReportList *reports)
+wmOperatorStatus UI_popup_menu_invoke(bContext *C, const char *idname, ReportList *reports)
 {
   MenuType *mt = WM_menutype_find(idname, true);
 
@@ -659,21 +674,21 @@ int UI_popup_menu_invoke(bContext *C, const char *idname, ReportList *reports)
  * \{ */
 
 void UI_popup_block_invoke_ex(
-    bContext *C, uiBlockCreateFunc func, void *arg, uiFreeArgFunc arg_free, bool can_refresh)
+    bContext *C, uiBlockCreateFunc func, void *arg, uiFreeArgFunc arg_free, const bool can_refresh)
 {
   wmWindow *window = CTX_wm_window(C);
 
   uiPopupBlockHandle *handle = ui_popup_block_create(
-      C, nullptr, nullptr, func, nullptr, arg, arg_free);
+      C, nullptr, nullptr, func, nullptr, arg, arg_free, can_refresh);
   handle->popup = true;
 
-  /* It can be useful to disable refresh (even though it will work)
-   * as this exists text fields which can be disruptive if refresh isn't needed. */
-  handle->can_refresh = can_refresh;
+  /* Clear the status bar. */
+  WorkspaceStatus status(C);
+  status.item(" ", ICON_NONE);
 
   UI_popup_handlers_add(C, &window->modalhandlers, handle, 0);
   UI_block_active_only_flagged_buttons(
-      C, handle->region, static_cast<uiBlock *>(handle->region->uiblocks.first));
+      C, handle->region, static_cast<uiBlock *>(handle->region->runtime->uiblocks.first));
   WM_event_add_mousemove(window);
 }
 
@@ -692,10 +707,9 @@ void UI_popup_block_ex(bContext *C,
   wmWindow *window = CTX_wm_window(C);
 
   uiPopupBlockHandle *handle = ui_popup_block_create(
-      C, nullptr, nullptr, func, nullptr, arg, nullptr);
+      C, nullptr, nullptr, func, nullptr, arg, nullptr, true);
   handle->popup = true;
   handle->retvalue = 1;
-  handle->can_refresh = true;
 
   handle->popup_op = op;
   handle->popup_arg = arg;
@@ -703,25 +717,150 @@ void UI_popup_block_ex(bContext *C,
   handle->cancel_func = cancel_func;
   // handle->opcontext = opcontext;
 
+  /* Clear the status bar. */
+  WorkspaceStatus status(C);
+  status.item(" ", ICON_NONE);
+
   UI_popup_handlers_add(C, &window->modalhandlers, handle, 0);
   UI_block_active_only_flagged_buttons(
-      C, handle->region, static_cast<uiBlock *>(handle->region->uiblocks.first));
+      C, handle->region, static_cast<uiBlock *>(handle->region->runtime->uiblocks.first));
   WM_event_add_mousemove(window);
+}
+
+static void popup_block_template_close_cb(bContext *C, void *arg1, void * /*arg2*/)
+{
+  uiBlock *block = (uiBlock *)arg1;
+
+  uiPopupBlockHandle *handle = block->handle;
+  if (handle == nullptr) {
+    printf("Error: used outside of a popup!\n");
+    return;
+  }
+
+  wmWindow *win = CTX_wm_window(C);
+  UI_popup_menu_retval_set(block, UI_RETURN_CANCEL, true);
+
+  if (handle->cancel_func) {
+    handle->cancel_func(C, handle->popup_arg);
+  }
+
+  UI_popup_block_close(C, win, block);
+}
+
+bool UI_popup_block_template_confirm_is_supported(const uiBlock *block)
+{
+  if (block->flag & (UI_BLOCK_KEEP_OPEN | UI_BLOCK_POPOVER)) {
+    return true;
+  }
+  return false;
+}
+
+void UI_popup_block_template_confirm(uiBlock *block,
+                                     const bool cancel_default,
+                                     blender::FunctionRef<uiBut *()> confirm_fn,
+                                     blender::FunctionRef<uiBut *()> cancel_fn)
+{
+#ifdef _WIN32
+  const bool windows_layout = true;
+#else
+  const bool windows_layout = false;
+#endif
+  blender::FunctionRef<uiBut *()> *button_functions[2];
+  if (windows_layout) {
+    ARRAY_SET_ITEMS(button_functions, &confirm_fn, &cancel_fn);
+  }
+  else {
+    ARRAY_SET_ITEMS(button_functions, &cancel_fn, &confirm_fn);
+  }
+
+  for (int i = 0; i < ARRAY_SIZE(button_functions); i++) {
+    blender::FunctionRef<uiBut *()> *but_fn = button_functions[i];
+    if (uiBut *but = (*but_fn)()) {
+      const bool is_cancel = (but_fn == &cancel_fn);
+      if ((block->flag & UI_BLOCK_LOOP) == 0) {
+        UI_but_func_set(but, popup_block_template_close_cb, block, nullptr);
+      }
+      if (is_cancel == cancel_default) {
+        /* An active button shouldn't exist, if it does, never set another. */
+        if (!UI_block_has_active_default_button(block)) {
+          UI_but_flag_enable(but, UI_BUT_ACTIVE_DEFAULT);
+        }
+      }
+    }
+  }
+}
+
+void UI_popup_block_template_confirm_op(uiLayout *layout,
+                                        wmOperatorType *ot,
+                                        const std::optional<StringRef> confirm_text_opt,
+                                        const std::optional<StringRef> cancel_text_opt,
+                                        const int icon,
+                                        bool cancel_default,
+                                        PointerRNA *r_ptr)
+{
+  uiBlock *block = layout->block();
+
+  const StringRef confirm_text = confirm_text_opt.value_or(IFACE_("OK"));
+  const StringRef cancel_text = cancel_text_opt.value_or(IFACE_("Cancel"));
+
+  /* Use a split so both buttons are the same size. */
+  const bool show_confirm = !confirm_text.is_empty();
+  const bool show_cancel = !cancel_text.is_empty();
+  uiLayout *row = (show_confirm && show_cancel) ? &layout->split(0.5f, false) : layout;
+
+  /* When only one button is shown, make it default. */
+  if (!show_confirm) {
+    cancel_default = true;
+  }
+
+  auto confirm_fn = [&row, &ot, &confirm_text, &icon, &r_ptr, &show_confirm]() -> uiBut * {
+    if (!show_confirm) {
+      return nullptr;
+    }
+    uiBlock *block = row->block();
+    const uiBut *but_ref = block->last_but();
+    *r_ptr = row->op(ot, confirm_text, icon, row->operator_context(), UI_ITEM_NONE);
+
+    if (block->buttons.is_empty() || but_ref == block->buttons.last().get()) {
+      return nullptr;
+    }
+    return block->buttons.last().get();
+  };
+
+  auto cancel_fn = [&row, &cancel_text, &show_cancel]() -> uiBut * {
+    if (!show_cancel) {
+      return nullptr;
+    }
+    uiBlock *block = row->block();
+    uiBut *but = uiDefIconTextBut(block,
+                                  ButType::But,
+                                  1,
+                                  ICON_NONE,
+                                  cancel_text,
+                                  0,
+                                  0,
+                                  UI_UNIT_X, /* Ignored, as a split is used. */
+                                  UI_UNIT_Y,
+                                  nullptr,
+                                  "");
+
+    return but;
+  };
+
+  UI_popup_block_template_confirm(block, cancel_default, confirm_fn, cancel_fn);
 }
 
 #if 0 /* UNUSED */
 void uiPupBlockOperator(bContext *C,
                         uiBlockCreateFunc func,
                         wmOperator *op,
-                        wmOperatorCallContext opcontext)
+                        blender::wm::OpCallContext opcontext)
 {
   wmWindow *window = CTX_wm_window(C);
-  uiPopupBlockHandle *handle;
 
-  handle = ui_popup_block_create(C, nullptr, nullptr, func, nullptr, op, nullptr);
+  uiPopupBlockHandle *handle = ui_popup_block_create(C, nullptr, nullptr, func, nullptr, op, nullptr, true);
   handle->popup = 1;
   handle->retvalue = 1;
-  handle->can_refresh = true;
 
   handle->popup_arg = op;
   handle->popup_func = operator_cb;
@@ -750,18 +889,30 @@ void UI_popup_block_close(bContext *C, wmWindow *win, uiBlock *block)
       }
     }
   }
+
+  ED_workspace_status_text(C, nullptr);
 }
 
 bool UI_popup_block_name_exists(const bScreen *screen, const blender::StringRef name)
 {
   LISTBASE_FOREACH (const ARegion *, region, &screen->regionbase) {
-    LISTBASE_FOREACH (const uiBlock *, block, &region->uiblocks) {
+    LISTBASE_FOREACH (const uiBlock *, block, &region->runtime->uiblocks) {
       if (block->name == name) {
         return true;
       }
     }
   }
   return false;
+}
+
+void UI_popup_menu_close(const uiBlock *block, const bool is_cancel)
+{
+  UI_popup_menu_retval_set(block, is_cancel ? UI_RETURN_CANCEL : UI_RETURN_OK, true);
+}
+
+void UI_popup_menu_close_from_but(const uiBut *but, const bool is_cancel)
+{
+  UI_popup_menu_close(but->block, is_cancel);
 }
 
 /** \} */

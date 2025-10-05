@@ -5,16 +5,20 @@
 #include "GEO_join_geometries.hh"
 #include "GEO_realize_instances.hh"
 
-#include "DNA_collection_types.h"
+#include "DNA_object_types.h"
 
 #include "BLI_array_utils.hh"
+#include "BLI_listbase.h"
+#include "BLI_math_matrix.hh"
 #include "BLI_noise.hh"
 
+#include "BKE_attribute.hh"
 #include "BKE_curves.hh"
 #include "BKE_customdata.hh"
-#include "BKE_geometry_set_instances.hh"
+#include "BKE_geometry_nodes_gizmos_transforms.hh"
+#include "BKE_grease_pencil.hh"
 #include "BKE_instances.hh"
-#include "BKE_material.h"
+#include "BKE_material.hh"
 #include "BKE_mesh.hh"
 #include "BKE_pointcloud.hh"
 #include "BKE_type_conversions.hh"
@@ -22,9 +26,7 @@
 namespace blender::geometry {
 
 using blender::bke::AttrDomain;
-using blender::bke::AttributeIDRef;
-using blender::bke::AttributeKind;
-using blender::bke::AttributeMetaData;
+using blender::bke::AttributeDomainAndType;
 using blender::bke::GSpanAttributeWriter;
 using blender::bke::InstanceReference;
 using blender::bke::Instances;
@@ -35,8 +37,8 @@ using blender::bke::SpanAttributeWriter;
  * Once the attributes are ordered, they can just be referred to by index.
  */
 struct OrderedAttributes {
-  VectorSet<AttributeIDRef> ids;
-  Vector<AttributeKind> kinds;
+  VectorSet<StringRef> ids;
+  Vector<AttributeDomainAndType> kinds;
 
   int size() const
   {
@@ -106,6 +108,8 @@ struct MeshRealizeInfo {
   /** Vertex ids stored on the mesh. If there are no ids, this #Span is empty. */
   Span<int> stored_vertex_ids;
   VArray<int> material_indices;
+  /** Custom normals are rotated based on each instance's transformation. */
+  GVArraySpan custom_normal;
 };
 
 struct RealizeMeshTask {
@@ -162,6 +166,7 @@ struct RealizeCurveInfo {
 struct CurvesElementStartIndices {
   int point = 0;
   int curve = 0;
+  int custom_knot = 0;
 };
 
 struct RealizeCurveTask {
@@ -173,6 +178,27 @@ struct RealizeCurveTask {
   AttributeFallbacksArray attribute_fallbacks;
   /** Only used when the output contains an output attribute. */
   uint32_t id = 0;
+};
+
+struct GreasePencilRealizeInfo {
+  const GreasePencil *grease_pencil = nullptr;
+  /** Matches the order in #AllGreasePencilsInfo.attributes. */
+  Array<std::optional<GVArraySpan>> attributes;
+  /** Maps old material indices to new material indices. */
+  Array<int> material_index_map;
+};
+
+struct RealizeGreasePencilTask {
+  /** Index where the first layer is realized in the final grease pencil. */
+  int start_index;
+  const GreasePencilRealizeInfo *grease_pencil_info;
+  float4x4 transform;
+  AttributeFallbacksArray attribute_fallbacks;
+};
+
+struct RealizeEditDataTask {
+  const bke::GeometryComponentEditData *edit_data;
+  float4x4 transform;
 };
 
 struct AllPointCloudsInfo {
@@ -197,6 +223,7 @@ struct AllMeshesInfo {
   VectorSet<Material *> materials;
   bool create_id_attribute = false;
   bool create_material_index_attribute = false;
+  bke::mesh::NormalJoinInfo custom_normal_info;
 
   /** True if we know that there are no loose edges in any of the input meshes. */
   bool no_loose_edges_hint = false;
@@ -214,9 +241,18 @@ struct AllCurvesInfo {
   bool create_id_attribute = false;
   bool create_handle_postion_attributes = false;
   bool create_radius_attribute = false;
-  bool create_resolution_attribute = false;
-  bool create_nurbs_weight_attribute = false;
   bool create_custom_normal_attribute = false;
+};
+
+struct AllGreasePencilsInfo {
+  /** Ordering of all attributes that are propagated to the output grease pencil generically. */
+  OrderedAttributes attributes;
+  /** Ordering of the original grease pencils that are joined. */
+  VectorSet<const GreasePencil *> order;
+  /** Preprocessed data about every original grease pencil. This is ordered by #order. */
+  Array<GreasePencilRealizeInfo> realize_info;
+  /** Ordered materials on the output grease pencil. */
+  VectorSet<Material *> materials;
 };
 
 struct AllInstancesInfo {
@@ -233,11 +269,12 @@ struct GatherTasks {
   Vector<RealizePointCloudTask> pointcloud_tasks;
   Vector<RealizeMeshTask> mesh_tasks;
   Vector<RealizeCurveTask> curve_tasks;
+  Vector<RealizeGreasePencilTask> grease_pencil_tasks;
+  Vector<RealizeEditDataTask> edit_data_tasks;
 
   /* Volumes only have very simple support currently. Only the first found volume is put into the
    * output. */
   ImplicitSharingPtr<const bke::VolumeComponent> first_volume;
-  ImplicitSharingPtr<const bke::GeometryComponentEditData> first_edit_data;
 };
 
 /** Current offsets while during the gather operation. */
@@ -245,6 +282,7 @@ struct GatherOffsets {
   int pointcloud_offset = 0;
   MeshElementStartIndices mesh_offsets;
   CurvesElementStartIndices curves_offsets;
+  int grease_pencil_layer_offset = 0;
 };
 
 struct GatherTasksInfo {
@@ -252,6 +290,7 @@ struct GatherTasksInfo {
   const AllPointCloudsInfo &pointclouds;
   const AllMeshesInfo &meshes;
   const AllCurvesInfo &curves;
+  const AllGreasePencilsInfo &grease_pencils;
   const OrderedAttributes &instances_attriubutes;
   bool create_id_attribute_on_any_component = false;
 
@@ -287,6 +326,8 @@ struct InstanceContext {
   AttributeFallbacksArray meshes;
   /** Ordered by #AllCurvesInfo.attributes. */
   AttributeFallbacksArray curves;
+  /** Ordered by #AllGreasePencilsInfo.attributes. */
+  AttributeFallbacksArray grease_pencils;
   /** Ordered by #AllInstancesInfo.attributes. */
   AttributeFallbacksArray instances;
   /** Id mixed from all parent instances. */
@@ -296,6 +337,7 @@ struct InstanceContext {
       : pointclouds(gather_info.pointclouds.attributes.size()),
         meshes(gather_info.meshes.attributes.size()),
         curves(gather_info.curves.attributes.size()),
+        grease_pencils(gather_info.grease_pencils.attributes.size()),
         instances(gather_info.instances_attriubutes.size())
   {
     // empty
@@ -320,51 +362,9 @@ static int64_t get_final_points_num(const GatherTasks &tasks)
   return points_num;
 }
 
-static void realize_collections(Collection &collection, bke::Instances &instances)
+static bool skip_transform(const float4x4 &transform)
 {
-  LISTBASE_FOREACH (CollectionChild *, collection_child, &collection.children) {
-    float4x4 transform = float4x4::identity();
-    transform.location() += float3(collection_child->collection->instance_offset);
-    transform.location() -= float3(collection.instance_offset);
-    const int handle = instances.add_reference(*collection_child->collection);
-    instances.add_instance(handle, transform);
-  }
-
-  LISTBASE_FOREACH (CollectionObject *, collection_object, &collection.gobject) {
-    float4x4 transform = float4x4::identity();
-    transform.location() -= float3(collection.instance_offset);
-    transform *= (collection_object->ob)->object_to_world();
-    const int handle = instances.add_reference(*collection_object->ob);
-    instances.add_instance(handle, transform);
-  }
-}
-
-static void copy_transformed_positions(const Span<float3> src,
-                                       const float4x4 &transform,
-                                       MutableSpan<float3> dst)
-{
-  threading::parallel_for(src.index_range(), 1024, [&](const IndexRange range) {
-    for (const int i : range) {
-      dst[i] = math::transform_point(transform, src[i]);
-    }
-  });
-}
-
-static void copy_transformed_normals(const Span<float3> src,
-                                     const float4x4 &transform,
-                                     MutableSpan<float3> dst)
-{
-  const float3x3 normal_transform = math::transpose(math::invert(float3x3(transform)));
-  if (math::is_equal(normal_transform, float3x3::identity(), 1e-6f)) {
-    dst.copy_from(src);
-  }
-  else {
-    threading::parallel_for(src.index_range(), 1024, [&](const IndexRange range) {
-      for (const int i : range) {
-        dst[i] = normal_transform * src[i];
-      }
-    });
-  }
+  return math::is_equal(transform, float4x4::identity(), 1e-6f);
 }
 
 static void threaded_copy(const GSpan src, GMutableSpan dst)
@@ -397,7 +397,11 @@ static void copy_generic_attributes_to_result(
           const bke::AttrDomain domain = ordered_attributes.kinds[attribute_index].domain;
           const IndexRange element_slice = range_fn(domain);
 
-          GMutableSpan dst_span = dst_attribute_writers[attribute_index].span.slice(element_slice);
+          GSpanAttributeWriter &writer = dst_attribute_writers[attribute_index];
+          if (!writer) {
+            continue;
+          }
+          GMutableSpan dst_span = writer.span.slice(element_slice);
           if (src_attributes[attribute_index].has_value()) {
             threaded_copy(*src_attributes[attribute_index], dst_span);
           }
@@ -467,25 +471,25 @@ static Vector<std::pair<int, GSpan>> prepare_attribute_fallbacks(
 {
   Vector<std::pair<int, GSpan>> attributes_to_override;
   const bke::AttributeAccessor attributes = instances.attributes();
-  attributes.for_all([&](const AttributeIDRef &attribute_id, const AttributeMetaData &meta_data) {
-    const int attribute_index = ordered_attributes.ids.index_of_try(attribute_id);
+  attributes.foreach_attribute([&](const bke::AttributeIter &iter) {
+    const int attribute_index = ordered_attributes.ids.index_of_try(iter.name);
     if (attribute_index == -1) {
       /* The attribute is not propagated to the final geometry. */
-      return true;
+      return;
     }
-    const bke::GAttributeReader attribute = attributes.lookup(attribute_id);
+    const bke::GAttributeReader attribute = iter.get();
     if (!attribute || !attribute.varray.is_span()) {
-      return true;
+      return;
     }
     GSpan span = attribute.varray.get_internal_span();
-    const eCustomDataType expected_type = ordered_attributes.kinds[attribute_index].data_type;
-    if (meta_data.data_type != expected_type) {
+    const bke::AttrType expected_type = ordered_attributes.kinds[attribute_index].data_type;
+    if (iter.data_type != expected_type) {
       const CPPType &from_type = span.type();
-      const CPPType &to_type = *bke::custom_data_type_to_cpp_type(expected_type);
+      const CPPType &to_type = bke::attribute_type_to_cpp_type(expected_type);
       const bke::DataTypeConversions &conversions = bke::get_implicit_type_conversions();
       if (!conversions.is_convertible(from_type, to_type)) {
         /* Ignore the attribute because it can not be converted to the desired type. */
-        return true;
+        return;
       }
       /* Convert the attribute on the instances component to the expected attribute type. */
       std::unique_ptr<GArray<>> temporary_array = std::make_unique<GArray<>>(
@@ -495,36 +499,8 @@ static Vector<std::pair<int, GSpan>> prepare_attribute_fallbacks(
       gather_info.r_temporary_arrays.append(std::move(temporary_array));
     }
     attributes_to_override.append({attribute_index, span});
-    return true;
   });
   return attributes_to_override;
-}
-
-static bke::GeometrySet geometry_set_from_reference(const InstanceReference &reference)
-{
-  switch (reference.type()) {
-    case InstanceReference::Type::Object: {
-      const Object &object = reference.object();
-      const bke::GeometrySet geometry_set = bke::object_get_evaluated_geometry_set(object);
-      return geometry_set;
-    }
-    case InstanceReference::Type::Collection: {
-      std::unique_ptr<bke::Instances> instances_ptr = std::make_unique<bke::Instances>();
-      realize_collections(reference.collection(), *instances_ptr);
-      bke::GeometrySet geometry_set;
-      geometry_set.replace_instances(instances_ptr.release());
-      return geometry_set;
-    }
-    case InstanceReference::Type::GeometrySet: {
-      const bke::GeometrySet geometry_set = reference.geometry_set();
-      return geometry_set;
-    }
-    case InstanceReference::Type::None: {
-      /* Return an empty GeometrySet for None type. */
-      return {};
-    }
-  }
-  return {};
 }
 
 /**
@@ -538,7 +514,8 @@ static void foreach_geometry_in_reference(
     FunctionRef<void(const bke::GeometrySet &geometry_set, const float4x4 &transform, uint32_t id)>
         fn)
 {
-  bke::GeometrySet geometry_set = geometry_set_from_reference(reference);
+  bke::GeometrySet geometry_set;
+  reference.to_geometry_set(geometry_set);
   fn(geometry_set, base_transform, id);
 }
 
@@ -555,9 +532,11 @@ static void gather_realize_tasks_for_instances(GatherTasksInfo &gather_info,
 
   Span<int> stored_instance_ids;
   if (gather_info.create_id_attribute_on_any_component) {
-    bke::AttributeReader ids = instances.attributes().lookup<int>("id");
-    if (ids) {
-      stored_instance_ids = ids.varray.get_internal_span();
+    bke::GAttributeReader ids = instances.attributes().lookup("id");
+    if (ids && ids.domain == bke::AttrDomain::Instance && ids.varray.type().is<int>() &&
+        ids.varray.is_span())
+    {
+      stored_instance_ids = ids.varray.get_internal_span().typed<int>();
     }
   }
 
@@ -569,6 +548,8 @@ static void gather_realize_tasks_for_instances(GatherTasksInfo &gather_info,
       gather_info, instances, gather_info.meshes.attributes);
   Vector<std::pair<int, GSpan>> curve_attributes_to_override = prepare_attribute_fallbacks(
       gather_info, instances, gather_info.curves.attributes);
+  Vector<std::pair<int, GSpan>> grease_pencil_attributes_to_override = prepare_attribute_fallbacks(
+      gather_info, instances, gather_info.grease_pencils.attributes);
   Vector<std::pair<int, GSpan>> instance_attributes_to_override = prepare_attribute_fallbacks(
       gather_info, instances, gather_info.instances_attriubutes);
 
@@ -593,6 +574,9 @@ static void gather_realize_tasks_for_instances(GatherTasksInfo &gather_info,
     }
     for (const std::pair<int, GSpan> &pair : curve_attributes_to_override) {
       instance_context.curves.array[pair.first] = pair.second[i];
+    }
+    for (const std::pair<int, GSpan> &pair : grease_pencil_attributes_to_override) {
+      instance_context.grease_pencils.array[pair.first] = pair.second[i];
     }
     for (const std::pair<int, GSpan> &pair : instance_attributes_to_override) {
       instance_context.instances.array[pair.first] = pair.second[i];
@@ -687,6 +671,24 @@ static void gather_realize_tasks_recursive(GatherTasksInfo &gather_info,
                                                   base_instance_context.id});
           gather_info.r_offsets.curves_offsets.point += curves->geometry.point_num;
           gather_info.r_offsets.curves_offsets.curve += curves->geometry.curve_num;
+          gather_info.r_offsets.curves_offsets.custom_knot += curves->geometry.custom_knot_num;
+        }
+        break;
+      }
+      case bke::GeometryComponent::Type::GreasePencil: {
+        const auto &grease_pencil_component = *static_cast<const bke::GreasePencilComponent *>(
+            component);
+        const GreasePencil *grease_pencil = grease_pencil_component.get();
+        if (grease_pencil != nullptr && !grease_pencil->layers().is_empty()) {
+          const int grease_pencil_index = gather_info.grease_pencils.order.index_of(grease_pencil);
+          const GreasePencilRealizeInfo &grease_pencil_info =
+              gather_info.grease_pencils.realize_info[grease_pencil_index];
+          gather_info.r_tasks.grease_pencil_tasks.append(
+              {gather_info.r_offsets.grease_pencil_layer_offset,
+               &grease_pencil_info,
+               base_transform,
+               base_instance_context.grease_pencils});
+          gather_info.r_offsets.grease_pencil_layer_offset += grease_pencil->layers().size();
         }
         break;
       }
@@ -721,162 +723,192 @@ static void gather_realize_tasks_recursive(GatherTasksInfo &gather_info,
         break;
       }
       case bke::GeometryComponent::Type::Edit: {
-        if (!gather_info.r_tasks.first_edit_data) {
-          const bke::GeometryComponentEditData *edit_component =
-              static_cast<const bke::GeometryComponentEditData *>(component);
-          edit_component->add_user();
-          gather_info.r_tasks.first_edit_data =
-              ImplicitSharingPtr<const bke::GeometryComponentEditData>(edit_component);
+        const auto *edit_component = static_cast<const bke::GeometryComponentEditData *>(
+            component);
+        if (edit_component->gizmo_edit_hints_ || edit_component->curves_edit_hints_) {
+          gather_info.r_tasks.edit_data_tasks.append({edit_component, base_transform});
         }
-        break;
-      }
-      case bke::GeometryComponent::Type::GreasePencil: {
-        /* TODO. Do nothing for now. */
         break;
       }
     }
   }
 }
 
-/**
- * This function iterates through a set of geometries, applying a callback to each attribute of
- * eligible children based on specified conditions. Attributes should not be removed or added
- * by the callback. Relevant children are determined by three criteria: the component type
- * (e.g., mesh, curve), a depth value greater than 0 and a selection. If the primary component
- * is an instance, the condition is true only when the depth is exactly 0. Additionally, the
- * function extends its operation to instances if any of their nested children meet the first
- * condition.
- *
- * Based on bke::GeometrySet::attribute_foreach
- */
-static bool attribute_foreach(const bke::GeometrySet &geometry_set,
-                              const Span<bke::GeometryComponent::Type> &component_types,
-                              const int current_depth,
-                              const int depth_target,
-                              const VArray<int> &instance_depth,
-                              const IndexMask selection,
-                              const bke::GeometrySet::AttributeForeachCallback callback)
+static void gather_attribute_propagation_components(
+    const bke::GeometrySet &geometry,
+    const bke::GeometryComponent::Type component_type,
+    const RealizeInstancesOptions &options,
+    const int current_depth,
+    const std::optional<int> max_depth,
+    Set<bke::GeometryComponentPtr> &r_components)
 {
+  if (const bke::GeometryComponent *component = geometry.get_component(component_type)) {
+    if (r_components.add_as(component)) {
+      component->add_user();
+    }
+  }
+  if (current_depth == max_depth) {
+    return;
+  }
+  const auto *instances_component = geometry.get_component<bke::InstancesComponent>();
+  if (!instances_component) {
+    return;
+  }
+  const bke::Instances *instances = instances_component->get();
+  if (!instances) {
+    return;
+  }
+  if (options.realize_instance_attributes) {
+    if (r_components.add_as(instances_component)) {
+      instances_component->add_user();
+    }
+  }
+  for (const bke::InstanceReference &reference : instances->references()) {
+    bke::GeometrySet reference_geometry;
+    reference.to_geometry_set(reference_geometry);
+    gather_attribute_propagation_components(
+        reference_geometry, component_type, options, current_depth + 1, max_depth, r_components);
+  }
+}
 
-  /* Initialize flag to track if child instances have the specified components. */
-  bool child_has_component;
+static void gather_attribute_propagation_components_with_custom_depths(
+    const bke::GeometrySet &geometry,
+    const bke::GeometryComponent::Type component_type,
+    const RealizeInstancesOptions &options,
+    const VariedDepthOptions &varied_depth_option,
+    Set<bke::GeometryComponentPtr> &r_components)
+{
+  if (const bke::GeometryComponent *component = geometry.get_component(component_type)) {
+    if (r_components.add_as(component)) {
+      component->add_user();
+    }
+  }
+  const auto *instances_component = geometry.get_component<bke::InstancesComponent>();
+  if (!instances_component) {
+    return;
+  }
+  const bke::Instances *instances = instances_component->get();
+  if (!instances) {
+    return;
+  }
 
-  if (geometry_set.has_instances()) {
-    child_has_component = false;
+  const Span<bke::InstanceReference> references = instances->references();
+  const Span<int> handles = instances->reference_handles();
+  const int references_num = references.size();
+  Array<std::optional<int>> max_reference_depth(references_num, 0);
 
-    const Instances &instances = *geometry_set.get_instances();
-    const IndexMask indices = 0 == current_depth ?
-                                  selection :
-                                  IndexMask(IndexRange(instances.instances_num()));
-    indices.foreach_index([&](const int i) {
-      const int child_depth_target = (0 == current_depth) ? instance_depth[i] : depth_target;
-      bke::GeometrySet instance_geometry_set = geometry_set_from_reference(
-          instances.references()[instances.reference_handles()[i]]);
-      /* Process child instances with a recursive call. */
-      if (current_depth != child_depth_target) {
-        child_has_component = child_has_component | attribute_foreach(instance_geometry_set,
-                                                                      component_types,
-                                                                      current_depth + 1,
-                                                                      child_depth_target,
-                                                                      instance_depth,
-                                                                      selection,
-                                                                      callback);
+  varied_depth_option.selection.foreach_index([&](const int instance_i) {
+    const int reference_i = handles[instance_i];
+    const int instance_depth = varied_depth_option.depths[instance_i];
+    std::optional<int> &max_depth = max_reference_depth[reference_i];
+    if (!max_depth.has_value()) {
+      /* Is already at max depth. */
+      return;
+    }
+    if (instance_depth == VariedDepthOptions::MAX_DEPTH) {
+      max_depth.reset();
+      return;
+    }
+    max_depth = std::max<int>(*max_depth, instance_depth);
+  });
+
+  bool is_anything_realized = false;
+  for (const int reference_i : IndexRange(references_num)) {
+    const std::optional<int> max_depth = max_reference_depth[reference_i];
+    if (max_depth == 0) {
+      continue;
+    }
+    const bke::InstanceReference &reference = references[reference_i];
+    bke::GeometrySet reference_geometry;
+    reference.to_geometry_set(reference_geometry);
+    gather_attribute_propagation_components(
+        reference_geometry, component_type, options, 1, max_depth, r_components);
+    is_anything_realized = true;
+  }
+
+  if (is_anything_realized) {
+    if (options.realize_instance_attributes) {
+      if (r_components.add_as(instances_component)) {
+        instances_component->add_user();
       }
+    }
+  }
+}
+
+static bke::GeometrySet::GatheredAttributes gather_attributes_to_propagate(
+    const bke::GeometrySet &geometry,
+    const bke::GeometryComponent::Type component_type,
+    const RealizeInstancesOptions &options,
+    const VariedDepthOptions &varied_depth_option)
+{
+  const bke::AttributeFilter &attribute_filter = options.attribute_filter;
+
+  const bke::InstancesComponent *top_level_instances_component =
+      geometry.get_component<bke::InstancesComponent>();
+  const int top_level_instances_num = top_level_instances_component ?
+                                          top_level_instances_component->attribute_domain_size(
+                                              AttrDomain::Instance) :
+                                          0;
+
+  /* Needs to take ownership because some components are only temporary otherwise. */
+  Set<bke::GeometryComponentPtr> components;
+  if (varied_depth_option.depths.get_if_single() == VariedDepthOptions::MAX_DEPTH &&
+      varied_depth_option.selection.size() == top_level_instances_num)
+  {
+    /* In this case we don't have to iterate over all instances, just over the references. */
+    gather_attribute_propagation_components(
+        geometry, component_type, options, 0, std::nullopt, components);
+  }
+  else {
+    gather_attribute_propagation_components_with_custom_depths(
+        geometry, component_type, options, varied_depth_option, components);
+  }
+
+  /* Actually gather the attributes to propagate from the found components. */
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate;
+  for (const bke::GeometryComponentPtr &component : components) {
+    const bke::AttributeAccessor attributes = *component->attributes();
+    attributes.foreach_attribute([&](const bke::AttributeIter &iter) {
+      if (iter.is_builtin) {
+        if (!bke::attribute_is_builtin_on_component_type(component_type, iter.name)) {
+          /* Don't propagate built-in attributes that are not built-in on the
+           * destination component. */
+          return;
+        }
+      }
+      if (component->type() == bke::GeometryComponent::Type::Instance) {
+        if (ELEM(iter.name, "instance_transform", ".reference_index")) {
+          /* These attributes reference potentially temporary instance components in the set above.
+           * If we added these names, the string references in the result map would outlive the
+           * attributes they reference. */
+          return;
+        }
+      }
+      if (iter.data_type == bke::AttrType::String) {
+        /* Propagating string attributes is not supported yet. */
+        return;
+      }
+      if (attribute_filter.allow_skip(iter.name)) {
+        return;
+      }
+      AttrDomain dst_domain = iter.domain;
+      if (component_type != bke::GeometryComponent::Type::Instance &&
+          dst_domain == AttrDomain::Instance)
+      {
+        if (component_type == bke::GeometryComponent::Type::GreasePencil) {
+          /* For Grease Pencil, we want to propagate the instance attributes to the layers. */
+          dst_domain = AttrDomain::Layer;
+        }
+        else {
+          /* Other instance attributes are realized on the point domain currently. */
+          dst_domain = AttrDomain::Point;
+        }
+      }
+      attributes_to_propagate.add(iter.name, AttributeDomainAndType{dst_domain, iter.data_type});
     });
   }
 
-  /* Flag to track if any relevant attributes were found. */
-  bool any_attribute_found = false;
-
-  for (const bke::GeometryComponent::Type component_type : component_types) {
-    if (geometry_set.has(component_type)) {
-      /* Check if the current instance component is the selected one. Instances are handled
-       * specially as they can manifest in two different scenarios: they can be the selected
-       * component or the parent of a possible selected component. */
-      const bool is_main_instance_component = (bke::GeometryComponent::Type::Instance ==
-                                               component_type) &&
-                                              (component_types.size() > 1);
-      if (!is_main_instance_component || child_has_component) {
-        /* Process attributes for the current component. */
-        const bke::GeometryComponent &component = *geometry_set.get_component(component_type);
-        const std::optional<bke::AttributeAccessor> attributes = component.attributes();
-        if (attributes.has_value()) {
-          attributes->for_all(
-              [&](const AttributeIDRef &attributeId, const AttributeMetaData &metaData) {
-                callback(attributeId, metaData, component);
-                any_attribute_found = true;
-                return true;
-              });
-        }
-      }
-    }
-  }
-
-  return any_attribute_found;
-}
-
-/**
- * Based on bke::GeometrySet::gather_attributes_for_propagation.
- * Specialized for Specialized attribute_foreach to get:
- * current_depth, depth_target, instance_depth and selection.
- */
-static void gather_attributes_for_propagation(
-    const bke::GeometrySet &geometry_set,
-    const Span<bke::GeometryComponent::Type> component_types,
-    const bke::GeometryComponent::Type dst_component_type,
-    const VArray<int> &instance_depth,
-    const IndexMask selection,
-    const bke::AnonymousAttributePropagationInfo &propagation_info,
-    Map<AttributeIDRef, AttributeKind> &r_attributes)
-{
-  /* Only needed right now to check if an attribute is built-in on this component type.
-   * TODO: Get rid of the dummy component. */
-  const bke::GeometryComponentPtr dummy_component = bke::GeometryComponent::create(
-      dst_component_type);
-  attribute_foreach(geometry_set,
-                    component_types,
-                    0,
-                    VariedDepthOptions::MAX_DEPTH,
-                    instance_depth,
-                    selection,
-                    [&](const AttributeIDRef &attribute_id,
-                        const AttributeMetaData &meta_data,
-                        const bke::GeometryComponent &component) {
-                      if (component.attributes()->is_builtin(attribute_id)) {
-                        if (!dummy_component->attributes()->is_builtin(attribute_id)) {
-                          /* Don't propagate built-in attributes that are not built-in on the
-                           * destination component. */
-                          return;
-                        }
-                      }
-                      if (meta_data.data_type == CD_PROP_STRING) {
-                        /* Propagating string attributes is not supported yet. */
-                        return;
-                      }
-                      if (attribute_id.is_anonymous() &&
-                          !propagation_info.propagate(attribute_id.anonymous_id())) {
-                        return;
-                      }
-
-                      AttrDomain domain = meta_data.domain;
-                      if (dst_component_type != bke::GeometryComponent::Type::Instance &&
-                          domain == AttrDomain::Instance)
-                      {
-                        domain = AttrDomain::Point;
-                      }
-
-                      auto add_info = [&](AttributeKind *attribute_kind) {
-                        attribute_kind->domain = domain;
-                        attribute_kind->data_type = meta_data.data_type;
-                      };
-                      auto modify_info = [&](AttributeKind *attribute_kind) {
-                        attribute_kind->domain = bke::attribute_domain_highest_priority(
-                            {attribute_kind->domain, domain});
-                        attribute_kind->data_type = bke::attribute_data_type_highest_complexity(
-                            {attribute_kind->data_type, meta_data.data_type});
-                      };
-                      r_attributes.add_or_modify(attribute_id, add_info, modify_info);
-                    });
+  return attributes_to_propagate;
 }
 
 /** \} */
@@ -890,31 +922,24 @@ static OrderedAttributes gather_generic_instance_attributes_to_propagate(
     const RealizeInstancesOptions &options,
     const VariedDepthOptions &varied_depth_option)
 {
-  Vector<bke::GeometryComponent::Type> src_component_types;
-  src_component_types.append(bke::GeometryComponent::Type::Instance);
-
-  Map<AttributeIDRef, AttributeKind> attributes_to_propagate;
-  gather_attributes_for_propagation(in_geometry_set,
-                                    src_component_types,
-                                    bke::GeometryComponent::Type::Instance,
-                                    varied_depth_option.depths,
-                                    varied_depth_option.selection,
-                                    options.propagation_info,
-                                    attributes_to_propagate);
-  attributes_to_propagate.pop_try("id");
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate = gather_attributes_to_propagate(
+      in_geometry_set, bke::GeometryComponent::Type::Instance, options, varied_depth_option);
   OrderedAttributes ordered_attributes;
-  for (const auto item : attributes_to_propagate.items()) {
-    ordered_attributes.ids.add_new(item.key);
-    ordered_attributes.kinds.append(item.value);
+  for (const int i : attributes_to_propagate.names.index_range()) {
+    if (attributes_to_propagate.names[i] == "id") {
+      continue;
+    }
+    ordered_attributes.ids.add_new(attributes_to_propagate.names[i]);
+    ordered_attributes.kinds.append(attributes_to_propagate.kinds[i]);
   }
   return ordered_attributes;
 }
 
 static void execute_instances_tasks(
     const Span<bke::GeometryComponentPtr> src_components,
-    Span<blender::float4x4> src_base_transforms,
-    OrderedAttributes all_instances_attributes,
-    Span<blender::geometry::AttributeFallbacksArray> attribute_fallback,
+    const Span<blender::float4x4> src_base_transforms,
+    const OrderedAttributes &all_instances_attributes,
+    const Span<blender::geometry::AttributeFallbacksArray> attribute_fallback,
     bke::GeometrySet &r_realized_geometry)
 {
   BLI_assert(src_components.size() == src_base_transforms.size() &&
@@ -936,9 +961,9 @@ static void execute_instances_tasks(
 
   /* Makes sure generic output attributes exists. */
   for (const int attribute_index : all_instances_attributes.index_range()) {
-    bke::AttrDomain domain = bke::AttrDomain::Instance;
-    bke::AttributeIDRef id = all_instances_attributes.ids[attribute_index];
-    eCustomDataType type = all_instances_attributes.kinds[attribute_index].data_type;
+    const bke::AttrDomain domain = bke::AttrDomain::Instance;
+    const StringRef id = all_instances_attributes.ids[attribute_index];
+    const bke::AttrType type = all_instances_attributes.kinds[attribute_index].data_type;
     dst_instances->attributes_for_write()
         .lookup_or_add_for_write_only_span(id, domain, type)
         .finish();
@@ -961,10 +986,9 @@ static void execute_instances_tasks(
     }
     const IndexRange dst_range = offsets[component_index];
     for (const int attribute_index : all_instances_attributes.index_range()) {
-      const bke::AttributeIDRef id = all_instances_attributes.ids[attribute_index];
-      const eCustomDataType type = all_instances_attributes.kinds[attribute_index].data_type;
-      const CPPType *cpp_type = bke::custom_data_type_to_cpp_type(type);
-      BLI_assert(cpp_type != nullptr);
+      const StringRef id = all_instances_attributes.ids[attribute_index];
+      const bke::AttrType type = all_instances_attributes.kinds[attribute_index].data_type;
+      const CPPType &cpp_type = bke::attribute_type_to_cpp_type(type);
       bke::GSpanAttributeWriter write_attribute =
           dst_instances->attributes_for_write().lookup_for_write_span(id);
       GMutableSpan dst_span = write_attribute.span;
@@ -974,10 +998,10 @@ static void execute_instances_tasks(
         attribute_ptr = attribute_fallback_array[attribute_index];
       }
       else {
-        attribute_ptr = cpp_type->default_value();
+        attribute_ptr = cpp_type.default_value();
       }
 
-      cpp_type->fill_assign_n(attribute_ptr, dst_span.slice(dst_range).data(), dst_range.size());
+      cpp_type.fill_assign_n(attribute_ptr, dst_span.slice(dst_range).data(), dst_range.size());
       write_attribute.finish();
     }
 
@@ -1016,28 +1040,23 @@ static OrderedAttributes gather_generic_pointcloud_attributes_to_propagate(
     bool &r_create_radii,
     bool &r_create_id)
 {
-  Vector<bke::GeometryComponent::Type> src_component_types;
-  src_component_types.append(bke::GeometryComponent::Type::PointCloud);
-  if (options.realize_instance_attributes) {
-    src_component_types.append(bke::GeometryComponent::Type::Instance);
-  }
-
-  Map<AttributeIDRef, AttributeKind> attributes_to_propagate;
-  gather_attributes_for_propagation(in_geometry_set,
-                                    src_component_types,
-                                    bke::GeometryComponent::Type::PointCloud,
-                                    varied_depth_option.depths,
-                                    varied_depth_option.selection,
-                                    options.propagation_info,
-                                    attributes_to_propagate);
-
-  attributes_to_propagate.remove("position");
-  r_create_id = attributes_to_propagate.pop_try("id").has_value();
-  r_create_radii = attributes_to_propagate.pop_try("radius").has_value();
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate = gather_attributes_to_propagate(
+      in_geometry_set, bke::GeometryComponent::Type::PointCloud, options, varied_depth_option);
   OrderedAttributes ordered_attributes;
-  for (const auto item : attributes_to_propagate.items()) {
-    ordered_attributes.ids.add_new(item.key);
-    ordered_attributes.kinds.append(item.value);
+  for (const int i : attributes_to_propagate.names.index_range()) {
+    if (attributes_to_propagate.names[i] == "position") {
+      continue;
+    }
+    if (attributes_to_propagate.names[i] == "id") {
+      r_create_id = true;
+      continue;
+    }
+    if (attributes_to_propagate.names[i] == "radius") {
+      r_create_radii = true;
+      continue;
+    }
+    ordered_attributes.ids.add_new(attributes_to_propagate.names[i]);
+    ordered_attributes.kinds.append(attributes_to_propagate.kinds[i]);
   }
   return ordered_attributes;
 }
@@ -1079,8 +1098,8 @@ static AllPointCloudsInfo preprocess_pointclouds(const bke::GeometrySet &geometr
     bke::AttributeAccessor attributes = pointcloud->attributes();
     pointcloud_info.attributes.reinitialize(info.attributes.size());
     for (const int attribute_index : info.attributes.index_range()) {
-      const AttributeIDRef &attribute_id = info.attributes.ids[attribute_index];
-      const eCustomDataType data_type = info.attributes.kinds[attribute_index].data_type;
+      const StringRef attribute_id = info.attributes.ids[attribute_index];
+      const bke::AttrType data_type = info.attributes.kinds[attribute_index].data_type;
       const bke::AttrDomain domain = info.attributes.kinds[attribute_index].domain;
       if (attributes.contains(attribute_id)) {
         GVArray attribute = *attributes.lookup_or_default(attribute_id, domain, data_type);
@@ -1089,7 +1108,9 @@ static AllPointCloudsInfo preprocess_pointclouds(const bke::GeometrySet &geometr
     }
     if (info.create_id_attribute) {
       bke::GAttributeReader ids_attribute = attributes.lookup("id");
-      if (ids_attribute) {
+      if (ids_attribute && ids_attribute.domain == bke::AttrDomain::Point &&
+          ids_attribute.varray.type().is<int>() && ids_attribute.varray.is_span())
+      {
         pointcloud_info.stored_ids = ids_attribute.varray.get_internal_span().typed<int>();
       }
     }
@@ -1117,7 +1138,7 @@ static void execute_realize_pointcloud_task(
   const PointCloud &pointcloud = *pointcloud_info.pointcloud;
   const IndexRange point_slice{task.start_index, pointcloud.totpoint};
 
-  copy_transformed_positions(
+  math::transform_points(
       pointcloud_info.positions, task.transform, all_dst_positions.slice(point_slice));
 
   /* Create point ids. */
@@ -1141,6 +1162,26 @@ static void execute_realize_pointcloud_task(
       dst_attribute_writers);
 }
 
+static void add_instance_attributes_to_single_geometry(
+    const OrderedAttributes &ordered_attributes,
+    const AttributeFallbacksArray &attribute_fallbacks,
+    bke::MutableAttributeAccessor attributes)
+{
+  for (const int attribute_index : ordered_attributes.index_range()) {
+    const void *value = attribute_fallbacks.array[attribute_index];
+    if (!value) {
+      continue;
+    }
+    const bke::AttrDomain domain = ordered_attributes.kinds[attribute_index].domain;
+    const bke::AttrType data_type = ordered_attributes.kinds[attribute_index].data_type;
+    const CPPType &cpp_type = bke::attribute_type_to_cpp_type(data_type);
+    GVArray gvaray(GVArray::from_single(cpp_type, attributes.domain_size(domain), value));
+    attributes.add(ordered_attributes.ids[attribute_index],
+                   domain,
+                   data_type,
+                   bke::AttributeInitVArray(std::move(gvaray)));
+  }
+}
 static void execute_realize_pointcloud_tasks(const RealizeInstancesOptions &options,
                                              const AllPointCloudsInfo &all_pointclouds_info,
                                              const Span<RealizePointCloudTask> tasks,
@@ -1148,6 +1189,19 @@ static void execute_realize_pointcloud_tasks(const RealizeInstancesOptions &opti
                                              bke::GeometrySet &r_realized_geometry)
 {
   if (tasks.is_empty()) {
+    return;
+  }
+
+  if (tasks.size() == 1) {
+    const RealizePointCloudTask &task = tasks.first();
+    PointCloud *new_points = BKE_pointcloud_copy_for_eval(task.pointcloud_info->pointcloud);
+    if (!skip_transform(task.transform)) {
+      math::transform_points(task.transform, new_points->positions_for_write());
+      new_points->tag_positions_changed();
+    }
+    add_instance_attributes_to_single_geometry(
+        ordered_attributes, task.attribute_fallbacks, new_points->attributes_for_write());
+    r_realized_geometry.replace_pointcloud(new_points);
     return;
   }
 
@@ -1183,8 +1237,8 @@ static void execute_realize_pointcloud_tasks(const RealizeInstancesOptions &opti
   /* Prepare generic output attributes. */
   Vector<GSpanAttributeWriter> dst_attribute_writers;
   for (const int attribute_index : ordered_attributes.index_range()) {
-    const AttributeIDRef &attribute_id = ordered_attributes.ids[attribute_index];
-    const eCustomDataType data_type = ordered_attributes.kinds[attribute_index].data_type;
+    const StringRef attribute_id = ordered_attributes.ids[attribute_index];
+    const bke::AttrType data_type = ordered_attributes.kinds[attribute_index].data_type;
     dst_attribute_writers.append(dst_attributes.lookup_or_add_for_write_only_span(
         attribute_id, bke::AttrDomain::Point, data_type));
   }
@@ -1225,30 +1279,29 @@ static OrderedAttributes gather_generic_mesh_attributes_to_propagate(
     bool &r_create_id,
     bool &r_create_material_index)
 {
-  Vector<bke::GeometryComponent::Type> src_component_types;
-  src_component_types.append(bke::GeometryComponent::Type::Mesh);
-  if (options.realize_instance_attributes) {
-    src_component_types.append(bke::GeometryComponent::Type::Instance);
-  }
-
-  Map<AttributeIDRef, AttributeKind> attributes_to_propagate;
-  gather_attributes_for_propagation(in_geometry_set,
-                                    src_component_types,
-                                    bke::GeometryComponent::Type::Mesh,
-                                    varied_depth_option.depths,
-                                    varied_depth_option.selection,
-                                    options.propagation_info,
-                                    attributes_to_propagate);
-  attributes_to_propagate.remove("position");
-  attributes_to_propagate.remove(".edge_verts");
-  attributes_to_propagate.remove(".corner_vert");
-  attributes_to_propagate.remove(".corner_edge");
-  r_create_id = attributes_to_propagate.pop_try("id").has_value();
-  r_create_material_index = attributes_to_propagate.pop_try("material_index").has_value();
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate = gather_attributes_to_propagate(
+      in_geometry_set, bke::GeometryComponent::Type::Mesh, options, varied_depth_option);
   OrderedAttributes ordered_attributes;
-  for (const auto item : attributes_to_propagate.items()) {
-    ordered_attributes.ids.add_new(item.key);
-    ordered_attributes.kinds.append(item.value);
+  for (const int i : attributes_to_propagate.names.index_range()) {
+    if (ELEM(attributes_to_propagate.names[i],
+             "position",
+             ".edge_verts",
+             ".corner_vert",
+             ".corner_edge",
+             "custom_normal"))
+    {
+      continue;
+    }
+    if (attributes_to_propagate.names[i] == "id") {
+      r_create_id = true;
+      continue;
+    }
+    if (attributes_to_propagate.names[i] == "material_index") {
+      r_create_material_index = true;
+      continue;
+    }
+    ordered_attributes.ids.add_new(attributes_to_propagate.names[i]);
+    ordered_attributes.kinds.append(attributes_to_propagate.kinds[i]);
   }
   return ordered_attributes;
 }
@@ -1293,6 +1346,11 @@ static AllMeshesInfo preprocess_meshes(const bke::GeometrySet &geometry_set,
       }
     }
   }
+
+  for (const Mesh *mesh : info.order) {
+    info.custom_normal_info.add_mesh(*mesh);
+  }
+
   info.create_material_index_attribute |= info.materials.size() > 1;
   info.realize_info.reinitialize(info.order.size());
   for (const int mesh_index : info.realize_info.index_range()) {
@@ -1322,8 +1380,8 @@ static AllMeshesInfo preprocess_meshes(const bke::GeometrySet &geometry_set,
     bke::AttributeAccessor attributes = mesh->attributes();
     mesh_info.attributes.reinitialize(info.attributes.size());
     for (const int attribute_index : info.attributes.index_range()) {
-      const AttributeIDRef &attribute_id = info.attributes.ids[attribute_index];
-      const eCustomDataType data_type = info.attributes.kinds[attribute_index].data_type;
+      const StringRef attribute_id = info.attributes.ids[attribute_index];
+      const bke::AttrType data_type = info.attributes.kinds[attribute_index].data_type;
       const bke::AttrDomain domain = info.attributes.kinds[attribute_index].domain;
       if (attributes.contains(attribute_id)) {
         GVArray attribute = *attributes.lookup_or_default(attribute_id, domain, data_type);
@@ -1332,12 +1390,46 @@ static AllMeshesInfo preprocess_meshes(const bke::GeometrySet &geometry_set,
     }
     if (info.create_id_attribute) {
       bke::GAttributeReader ids_attribute = attributes.lookup("id");
-      if (ids_attribute) {
+      if (ids_attribute && ids_attribute.domain == bke::AttrDomain::Point &&
+          ids_attribute.varray.type().is<int>() && ids_attribute.varray.is_span())
+      {
         mesh_info.stored_vertex_ids = ids_attribute.varray.get_internal_span().typed<int>();
       }
     }
     mesh_info.material_indices = *attributes.lookup_or_default<int>(
         "material_index", bke::AttrDomain::Face, 0);
+
+    switch (info.custom_normal_info.result_type) {
+      case bke::mesh::NormalJoinInfo::Output::None: {
+        break;
+      }
+      case bke::mesh::NormalJoinInfo::Output::CornerFan: {
+        if (const bke::GAttributeReader custom_normal = attributes.lookup("custom_normal")) {
+          const bke::AttributeMetaData meta_data{
+              custom_normal.domain, bke::cpp_type_to_attribute_type(custom_normal.varray.type())};
+          if (bke::mesh::is_corner_fan_normals(meta_data)) {
+            mesh_info.custom_normal = custom_normal.varray.typed<short2>();
+          }
+        }
+        break;
+      }
+      case bke::mesh::NormalJoinInfo::Output::Free: {
+        switch (*info.custom_normal_info.result_domain) {
+          case bke::AttrDomain::Point:
+            mesh_info.custom_normal = VArray<float3>::from_span(mesh->vert_normals());
+            break;
+          case bke::AttrDomain::Face:
+            mesh_info.custom_normal = VArray<float3>::from_span(mesh->face_normals());
+            break;
+          case bke::AttrDomain::Corner:
+            mesh_info.custom_normal = VArray<float3>::from_span(mesh->corner_normals());
+            break;
+          default:
+            BLI_assert_unreachable();
+        }
+        break;
+      }
+    }
   }
 
   info.no_loose_edges_hint = std::all_of(
@@ -1366,7 +1458,8 @@ static void execute_realize_mesh_task(const RealizeInstancesOptions &options,
                                       MutableSpan<int> all_dst_corner_verts,
                                       MutableSpan<int> all_dst_corner_edges,
                                       MutableSpan<int> all_dst_vertex_ids,
-                                      MutableSpan<int> all_dst_material_indices)
+                                      MutableSpan<int> all_dst_material_indices,
+                                      GSpanAttributeWriter &all_dst_custom_normals)
 {
   const MeshRealizeInfo &mesh_info = *task.mesh_info;
   const Mesh &mesh = *mesh_info.mesh;
@@ -1388,11 +1481,8 @@ static void execute_realize_mesh_task(const RealizeInstancesOptions &options,
   MutableSpan<int> dst_corner_verts = all_dst_corner_verts.slice(dst_loop_range);
   MutableSpan<int> dst_corner_edges = all_dst_corner_edges.slice(dst_loop_range);
 
-  threading::parallel_for(src_positions.index_range(), 1024, [&](const IndexRange vert_range) {
-    for (const int i : vert_range) {
-      dst_positions[i] = math::transform_point(task.transform, src_positions[i]);
-    }
-  });
+  math::transform_points(src_positions, task.transform, dst_positions);
+
   threading::parallel_for(src_edges.index_range(), 1024, [&](const IndexRange edge_range) {
     for (const int i : edge_range) {
       dst_edges[i] = src_edges[i] + task.start_indices.vertex;
@@ -1446,26 +1536,84 @@ static void execute_realize_mesh_task(const RealizeInstancesOptions &options,
                       all_dst_vertex_ids.slice(task.start_indices.vertex, mesh.verts_num));
   }
 
-  copy_generic_attributes_to_result(
-      mesh_info.attributes,
-      task.attribute_fallbacks,
-      ordered_attributes,
-      [&](const bke::AttrDomain domain) {
-        switch (domain) {
-          case bke::AttrDomain::Point:
-            return dst_vert_range;
-          case bke::AttrDomain::Edge:
-            return dst_edge_range;
-          case bke::AttrDomain::Face:
-            return dst_face_range;
-          case bke::AttrDomain::Corner:
-            return dst_loop_range;
-          default:
-            BLI_assert_unreachable();
-            return IndexRange();
-        }
-      },
-      dst_attribute_writers);
+  const auto domain_to_range = [&](const bke::AttrDomain domain) {
+    switch (domain) {
+      case bke::AttrDomain::Point:
+        return dst_vert_range;
+      case bke::AttrDomain::Edge:
+        return dst_edge_range;
+      case bke::AttrDomain::Face:
+        return dst_face_range;
+      case bke::AttrDomain::Corner:
+        return dst_loop_range;
+      default:
+        BLI_assert_unreachable();
+        return IndexRange();
+    }
+  };
+
+  if (all_dst_custom_normals) {
+    if (all_dst_custom_normals.span.type().is<short2>()) {
+      if (mesh_info.custom_normal.is_empty()) {
+        all_dst_custom_normals.span.typed<short2>().slice(dst_loop_range).fill(short2(0));
+      }
+      else {
+        all_dst_custom_normals.span.typed<short2>()
+            .slice(dst_loop_range)
+            .copy_from(mesh_info.custom_normal.typed<short2>());
+      }
+    }
+    else {
+      const IndexRange dst_range = domain_to_range(all_dst_custom_normals.domain);
+      math::transform_normals(mesh_info.custom_normal.typed<float3>(),
+                              float3x3(task.transform),
+                              all_dst_custom_normals.span.typed<float3>().slice(dst_range));
+    }
+  }
+
+  copy_generic_attributes_to_result(mesh_info.attributes,
+                                    task.attribute_fallbacks,
+                                    ordered_attributes,
+                                    domain_to_range,
+                                    dst_attribute_writers);
+}
+static void copy_vertex_group_name(ListBase *dst_deform_group,
+                                   const OrderedAttributes &ordered_attributes,
+                                   const bDeformGroup &src_deform_group)
+{
+  const StringRef src_name = src_deform_group.name;
+  const int attribute_index = ordered_attributes.ids.index_of_try(src_name);
+  if (attribute_index == -1) {
+    /* The attribute is not propagated to the result (possibly because the mesh isn't included
+     * in the realized output because of the #VariedDepthOptions input). */
+    return;
+  }
+  const bke::AttributeDomainAndType kind = ordered_attributes.kinds[attribute_index];
+  if (kind.domain != bke::AttrDomain::Point || kind.data_type != bke::AttrType::Float) {
+    /* Skip if the source attribute can't possibly contain vertex weights. */
+    return;
+  }
+  bDeformGroup *dst = MEM_callocN<bDeformGroup>(__func__);
+  src_name.copy_utf8_truncated(dst->name);
+  BLI_addtail(dst_deform_group, dst);
+}
+
+static void copy_vertex_group_names(Mesh &dst_mesh,
+                                    const OrderedAttributes &ordered_attributes,
+                                    const Span<const Mesh *> src_meshes)
+{
+  Set<StringRef> existing_names;
+  LISTBASE_FOREACH (const bDeformGroup *, defgroup, &dst_mesh.vertex_group_names) {
+    existing_names.add(defgroup->name);
+  }
+  for (const Mesh *mesh : src_meshes) {
+    LISTBASE_FOREACH (const bDeformGroup *, src, &mesh->vertex_group_names) {
+      if (existing_names.contains(src->name)) {
+        continue;
+      }
+      copy_vertex_group_name(&dst_mesh.vertex_group_names, ordered_attributes, *src);
+    }
+  }
 }
 
 static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
@@ -1476,6 +1624,18 @@ static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
                                        bke::GeometrySet &r_realized_geometry)
 {
   if (tasks.is_empty()) {
+    return;
+  }
+
+  if (tasks.size() == 1) {
+    const RealizeMeshTask &task = tasks.first();
+    Mesh *new_mesh = BKE_mesh_copy_for_eval(*task.mesh_info->mesh);
+    if (!skip_transform(task.transform)) {
+      bke::mesh_transform(*new_mesh, task.transform, false);
+    }
+    add_instance_attributes_to_single_geometry(
+        ordered_attributes, task.attribute_fallbacks, new_mesh->attributes_for_write());
+    r_realized_geometry.replace_mesh(new_mesh);
     return;
   }
 
@@ -1499,9 +1659,12 @@ static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
   const RealizeMeshTask &first_task = tasks.first();
   const Mesh &first_mesh = *first_task.mesh_info->mesh;
   BKE_mesh_copy_parameters_for_eval(dst_mesh, &first_mesh);
-  /* The above line also copies vertex group names. We don't want that here because the new
-   * attributes are added explicitly below. */
-  BLI_freelistN(&dst_mesh->vertex_group_names);
+
+  BLI_assert(BLI_listbase_count(&dst_mesh->vertex_group_names) ==
+             BLI_listbase_count(&first_mesh.vertex_group_names));
+  copy_vertex_group_names(
+      *dst_mesh, ordered_attributes, all_meshes_info.order.as_span().drop_front(1));
+  dst_mesh->vertex_group_active_index = first_mesh.vertex_group_active_index;
 
   /* Add materials. */
   for (const int i : IndexRange(ordered_materials.size())) {
@@ -1522,12 +1685,30 @@ static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
         "material_index", bke::AttrDomain::Face);
   }
 
+  GSpanAttributeWriter custom_normals;
+  switch (all_meshes_info.custom_normal_info.result_type) {
+    case bke::mesh::NormalJoinInfo::Output::None: {
+      break;
+    }
+    case bke::mesh::NormalJoinInfo::Output::CornerFan: {
+      custom_normals = dst_attributes.lookup_or_add_for_write_only_span(
+          "custom_normal", bke::AttrDomain::Corner, bke::AttrType::Int16_2D);
+      break;
+    }
+    case bke::mesh::NormalJoinInfo::Output::Free: {
+      const bke::AttrDomain domain = *all_meshes_info.custom_normal_info.result_domain;
+      custom_normals = dst_attributes.lookup_or_add_for_write_only_span(
+          "custom_normal", domain, bke::AttrType::Float3);
+      break;
+    }
+  }
+
   /* Prepare generic output attributes. */
   Vector<GSpanAttributeWriter> dst_attribute_writers;
   for (const int attribute_index : ordered_attributes.index_range()) {
-    const AttributeIDRef &attribute_id = ordered_attributes.ids[attribute_index];
+    const StringRef attribute_id = ordered_attributes.ids[attribute_index];
     const bke::AttrDomain domain = ordered_attributes.kinds[attribute_index].domain;
-    const eCustomDataType data_type = ordered_attributes.kinds[attribute_index].data_type;
+    const bke::AttrType data_type = ordered_attributes.kinds[attribute_index].data_type;
     dst_attribute_writers.append(
         dst_attributes.lookup_or_add_for_write_only_span(attribute_id, domain, data_type));
   }
@@ -1561,7 +1742,8 @@ static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
                                 dst_corner_verts,
                                 dst_corner_edges,
                                 vertex_ids.span,
-                                material_indices.span);
+                                material_indices.span,
+                                custom_normals);
     }
   });
 
@@ -1571,6 +1753,7 @@ static void execute_realize_mesh_tasks(const RealizeInstancesOptions &options,
   }
   vertex_ids.finish();
   material_indices.finish();
+  custom_normals.finish();
 
   if (all_meshes_info.no_loose_edges_hint) {
     dst_mesh->tag_loose_edges_none();
@@ -1595,32 +1778,25 @@ static OrderedAttributes gather_generic_curve_attributes_to_propagate(
     const VariedDepthOptions &varied_depth_option,
     bool &r_create_id)
 {
-  Vector<bke::GeometryComponent::Type> src_component_types;
-  src_component_types.append(bke::GeometryComponent::Type::Curve);
-  if (options.realize_instance_attributes) {
-    src_component_types.append(bke::GeometryComponent::Type::Instance);
-  }
-
-  Map<AttributeIDRef, AttributeKind> attributes_to_propagate;
-  gather_attributes_for_propagation(in_geometry_set,
-                                    src_component_types,
-                                    bke::GeometryComponent::Type::Curve,
-                                    varied_depth_option.depths,
-                                    varied_depth_option.selection,
-                                    options.propagation_info,
-                                    attributes_to_propagate);
-  attributes_to_propagate.remove("position");
-  attributes_to_propagate.remove("radius");
-  attributes_to_propagate.remove("nurbs_weight");
-  attributes_to_propagate.remove("resolution");
-  attributes_to_propagate.remove("handle_right");
-  attributes_to_propagate.remove("handle_left");
-  attributes_to_propagate.remove("custom_normal");
-  r_create_id = attributes_to_propagate.pop_try("id").has_value();
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate = gather_attributes_to_propagate(
+      in_geometry_set, bke::GeometryComponent::Type::Curve, options, varied_depth_option);
   OrderedAttributes ordered_attributes;
-  for (const auto item : attributes_to_propagate.items()) {
-    ordered_attributes.ids.add_new(item.key);
-    ordered_attributes.kinds.append(item.value);
+  for (const int i : attributes_to_propagate.names.index_range()) {
+    if (ELEM(attributes_to_propagate.names[i],
+             "position",
+             "radius",
+             "handle_left",
+             "handle_right",
+             "custom_normal"))
+    {
+      continue;
+    }
+    if (attributes_to_propagate.names[i] == "id") {
+      r_create_id = true;
+      continue;
+    }
+    ordered_attributes.ids.add_new(attributes_to_propagate.names[i]);
+    ordered_attributes.kinds.append(attributes_to_propagate.kinds[i]);
   }
   return ordered_attributes;
 }
@@ -1661,8 +1837,8 @@ static AllCurvesInfo preprocess_curves(const bke::GeometrySet &geometry_set,
     curve_info.attributes.reinitialize(info.attributes.size());
     for (const int attribute_index : info.attributes.index_range()) {
       const bke::AttrDomain domain = info.attributes.kinds[attribute_index].domain;
-      const AttributeIDRef &attribute_id = info.attributes.ids[attribute_index];
-      const eCustomDataType data_type = info.attributes.kinds[attribute_index].data_type;
+      const StringRef attribute_id = info.attributes.ids[attribute_index];
+      const bke::AttrType data_type = info.attributes.kinds[attribute_index].data_type;
       if (attributes.contains(attribute_id)) {
         GVArray attribute = *attributes.lookup_or_default(attribute_id, domain, data_type);
         curve_info.attributes[attribute_index].emplace(std::move(attribute));
@@ -1670,7 +1846,9 @@ static AllCurvesInfo preprocess_curves(const bke::GeometrySet &geometry_set,
     }
     if (info.create_id_attribute) {
       bke::GAttributeReader id_attribute = attributes.lookup("id");
-      if (id_attribute) {
+      if (id_attribute && id_attribute.domain == bke::AttrDomain::Point &&
+          id_attribute.varray.type().is<int>() && id_attribute.varray.is_span())
+      {
         curve_info.stored_ids = id_attribute.varray.get_internal_span().typed<int>();
       }
     }
@@ -1679,15 +1857,6 @@ static AllCurvesInfo preprocess_curves(const bke::GeometrySet &geometry_set,
       curve_info.radius =
           attributes.lookup<float>("radius", bke::AttrDomain::Point).varray.get_internal_span();
       info.create_radius_attribute = true;
-    }
-    if (attributes.contains("nurbs_weight")) {
-      curve_info.nurbs_weight = attributes.lookup<float>("nurbs_weight", bke::AttrDomain::Point)
-                                    .varray.get_internal_span();
-      info.create_nurbs_weight_attribute = true;
-    }
-    curve_info.resolution = curves.resolution();
-    if (attributes.contains("resolution")) {
-      info.create_resolution_attribute = true;
     }
     if (attributes.contains("handle_right")) {
       curve_info.handle_left = attributes.lookup<float3>("handle_left", bke::AttrDomain::Point)
@@ -1705,6 +1874,23 @@ static AllCurvesInfo preprocess_curves(const bke::GeometrySet &geometry_set,
   return info;
 }
 
+static void initialize_curves_builtin_attribute_defaults(const AllCurvesInfo &all_curves_info,
+                                                         InstanceContext &attribute_fallbacks)
+{
+  if (all_curves_info.order.is_empty()) {
+    return;
+  }
+  const Curves *first = all_curves_info.order[0];
+  const bke::CurvesGeometry &first_curves = first->geometry.wrap();
+  for (const int attribute_i : attribute_fallbacks.curves.array.index_range()) {
+    const StringRef attribute_id = all_curves_info.attributes.ids[attribute_i];
+    if (first_curves.attributes().is_builtin(attribute_id)) {
+      attribute_fallbacks.curves.array[attribute_i] =
+          first_curves.attributes().get_builtin_default(attribute_id).get();
+    }
+  }
+}
+
 static void execute_realize_curve_task(const RealizeInstancesOptions &options,
                                        const AllCurvesInfo &all_curves_info,
                                        const RealizeCurveTask &task,
@@ -1715,8 +1901,6 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
                                        MutableSpan<float3> all_handle_left,
                                        MutableSpan<float3> all_handle_right,
                                        MutableSpan<float> all_radii,
-                                       MutableSpan<float> all_nurbs_weights,
-                                       MutableSpan<int> all_resolutions,
                                        MutableSpan<float3> all_custom_normals)
 {
   const RealizeCurveInfo &curves_info = *task.curve_info;
@@ -1725,8 +1909,10 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
 
   const IndexRange dst_point_range{task.start_indices.point, curves.points_num()};
   const IndexRange dst_curve_range{task.start_indices.curve, curves.curves_num()};
+  const IndexRange dst_custom_knot_range{task.start_indices.custom_knot,
+                                         curves.nurbs_custom_knots_by_curve().total_size()};
 
-  copy_transformed_positions(
+  math::transform_points(
       curves.positions(), task.transform, dst_curves.positions_for_write().slice(dst_point_range));
 
   /* Copy and transform handle positions if necessary. */
@@ -1735,36 +1921,25 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
       all_handle_left.slice(dst_point_range).fill(float3(0));
     }
     else {
-      copy_transformed_positions(
+      math::transform_points(
           curves_info.handle_left, task.transform, all_handle_left.slice(dst_point_range));
     }
     if (curves_info.handle_right.is_empty()) {
       all_handle_right.slice(dst_point_range).fill(float3(0));
     }
     else {
-      copy_transformed_positions(
+      math::transform_points(
           curves_info.handle_right, task.transform, all_handle_right.slice(dst_point_range));
     }
   }
 
-  auto copy_point_span_with_default =
-      [&](const Span<float> src, MutableSpan<float> all_dst, const float value) {
-        if (src.is_empty()) {
-          all_dst.slice(dst_point_range).fill(value);
-        }
-        else {
-          all_dst.slice(dst_point_range).copy_from(src);
-        }
-      };
   if (all_curves_info.create_radius_attribute) {
-    copy_point_span_with_default(curves_info.radius, all_radii, 1.0f);
-  }
-  if (all_curves_info.create_nurbs_weight_attribute) {
-    copy_point_span_with_default(curves_info.nurbs_weight, all_nurbs_weights, 1.0f);
-  }
-
-  if (all_curves_info.create_resolution_attribute) {
-    curves_info.resolution.materialize(all_resolutions.slice(dst_curve_range));
+    if (curves_info.radius.is_empty()) {
+      all_radii.slice(dst_point_range).fill(1.0f);
+    }
+    else {
+      all_radii.slice(dst_point_range).copy_from(curves_info.radius);
+    }
   }
 
   if (all_curves_info.create_custom_normal_attribute) {
@@ -1772,8 +1947,9 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
       all_custom_normals.slice(dst_point_range).fill(float3(0, 0, 1));
     }
     else {
-      copy_transformed_normals(
-          curves_info.custom_normal, task.transform, all_custom_normals.slice(dst_point_range));
+      math::transform_normals(curves_info.custom_normal,
+                              float3x3(task.transform),
+                              all_custom_normals.slice(dst_point_range));
     }
   }
 
@@ -1785,6 +1961,10 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
       dst_offsets[i] = task.start_indices.point + src_offsets[i];
     }
   });
+
+  dst_curves.nurbs_custom_knots_for_write()
+      .slice(dst_custom_knot_range)
+      .copy_from(curves.nurbs_custom_knots());
 
   if (!all_dst_ids.is_empty()) {
     create_result_ids(
@@ -1809,6 +1989,25 @@ static void execute_realize_curve_task(const RealizeInstancesOptions &options,
       dst_attribute_writers);
 }
 
+static void copy_vertex_group_names(CurvesGeometry &dst_curve,
+                                    const OrderedAttributes &ordered_attributes,
+                                    const Span<const Curves *> src_curves)
+{
+  Set<StringRef> existing_names;
+  LISTBASE_FOREACH (const bDeformGroup *, defgroup, &dst_curve.vertex_group_names) {
+    existing_names.add(defgroup->name);
+  }
+  for (const Curves *src_curve : src_curves) {
+    LISTBASE_FOREACH (const bDeformGroup *, src, &src_curve->geometry.vertex_group_names) {
+      if (existing_names.contains(src->name)) {
+        continue;
+      }
+      copy_vertex_group_name(&dst_curve.vertex_group_names, ordered_attributes, *src);
+      existing_names.add(src->name);
+    }
+  }
+}
+
 static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
                                         const AllCurvesInfo &all_curves_info,
                                         const Span<RealizeCurveTask> tasks,
@@ -1819,14 +2018,32 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
     return;
   }
 
+  if (tasks.size() == 1) {
+    const RealizeCurveTask &task = tasks.first();
+    Curves *new_curves = BKE_curves_copy_for_eval(task.curve_info->curves);
+    if (!skip_transform(task.transform)) {
+      new_curves->geometry.wrap().transform(task.transform);
+    }
+    add_instance_attributes_to_single_geometry(ordered_attributes,
+                                               task.attribute_fallbacks,
+                                               new_curves->geometry.wrap().attributes_for_write());
+    r_realized_geometry.replace_curves(new_curves);
+    return;
+  }
+
   const RealizeCurveTask &last_task = tasks.last();
   const Curves &last_curves = *last_task.curve_info->curves;
   const int points_num = last_task.start_indices.point + last_curves.geometry.point_num;
   const int curves_num = last_task.start_indices.curve + last_curves.geometry.curve_num;
+  const int custom_knot_num = last_task.start_indices.custom_knot +
+                              last_curves.geometry.custom_knot_num;
 
   /* Allocate new curves data-block. */
   Curves *dst_curves_id = bke::curves_new_nomain(points_num, curves_num);
   bke::CurvesGeometry &dst_curves = dst_curves_id->geometry.wrap();
+  if (custom_knot_num) {
+    dst_curves.nurbs_custom_knots_resize(custom_knot_num);
+  }
   dst_curves.offsets_for_write().last() = points_num;
   r_realized_geometry.replace_curves(dst_curves_id);
   bke::MutableAttributeAccessor dst_attributes = dst_curves.attributes_for_write();
@@ -1835,6 +2052,8 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
   const RealizeCurveTask &first_task = tasks.first();
   const Curves &first_curves_id = *first_task.curve_info->curves;
   bke::curves_copy_parameters(first_curves_id, *dst_curves_id);
+
+  copy_vertex_group_names(dst_curves, ordered_attributes, all_curves_info.order);
 
   /* Prepare id attribute. */
   SpanAttributeWriter<int> point_ids;
@@ -1846,9 +2065,9 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
   /* Prepare generic output attributes. */
   Vector<GSpanAttributeWriter> dst_attribute_writers;
   for (const int attribute_index : ordered_attributes.index_range()) {
-    const AttributeIDRef &attribute_id = ordered_attributes.ids[attribute_index];
+    const StringRef attribute_id = ordered_attributes.ids[attribute_index];
     const bke::AttrDomain domain = ordered_attributes.kinds[attribute_index].domain;
-    const eCustomDataType data_type = ordered_attributes.kinds[attribute_index].data_type;
+    const bke::AttrType data_type = ordered_attributes.kinds[attribute_index].data_type;
     dst_attribute_writers.append(
         dst_attributes.lookup_or_add_for_write_only_span(attribute_id, domain, data_type));
   }
@@ -1867,16 +2086,6 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
   if (all_curves_info.create_radius_attribute) {
     radius = dst_attributes.lookup_or_add_for_write_only_span<float>("radius",
                                                                      bke::AttrDomain::Point);
-  }
-  SpanAttributeWriter<float> nurbs_weight;
-  if (all_curves_info.create_nurbs_weight_attribute) {
-    nurbs_weight = dst_attributes.lookup_or_add_for_write_only_span<float>("nurbs_weight",
-                                                                           bke::AttrDomain::Point);
-  }
-  SpanAttributeWriter<int> resolution;
-  if (all_curves_info.create_resolution_attribute) {
-    resolution = dst_attributes.lookup_or_add_for_write_only_span<int>("resolution",
-                                                                       bke::AttrDomain::Curve);
   }
   SpanAttributeWriter<float3> custom_normal;
   if (all_curves_info.create_custom_normal_attribute) {
@@ -1898,8 +2107,6 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
                                  handle_left.span,
                                  handle_right.span,
                                  radius.span,
-                                 nurbs_weight.span,
-                                 resolution.span,
                                  custom_normal.span);
     }
   });
@@ -1919,11 +2126,246 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
   }
   point_ids.finish();
   radius.finish();
-  resolution.finish();
-  nurbs_weight.finish();
   handle_left.finish();
   handle_right.finish();
   custom_normal.finish();
+}
+
+/** \} */
+
+/* -------------------------------------------------------------------- */
+/** \name Grease Pencil
+ * \{ */
+
+static OrderedAttributes gather_generic_grease_pencil_attributes_to_propagate(
+    const bke::GeometrySet &in_geometry_set,
+    const RealizeInstancesOptions &options,
+    const VariedDepthOptions &varied_depth_options)
+{
+  bke::GeometrySet::GatheredAttributes attributes_to_propagate = gather_attributes_to_propagate(
+      in_geometry_set, bke::GeometryComponent::Type::GreasePencil, options, varied_depth_options);
+  OrderedAttributes ordered_attributes;
+  for (const int i : attributes_to_propagate.names.index_range()) {
+    ordered_attributes.ids.add_new(attributes_to_propagate.names[i]);
+    ordered_attributes.kinds.append(attributes_to_propagate.kinds[i]);
+  }
+  return ordered_attributes;
+}
+
+static void gather_grease_pencils_to_realize(const bke::GeometrySet &geometry_set,
+                                             VectorSet<const GreasePencil *> &r_grease_pencils)
+{
+  if (const GreasePencil *grease_pencil = geometry_set.get_grease_pencil()) {
+    if (!grease_pencil->layers().is_empty()) {
+      r_grease_pencils.add(grease_pencil);
+    }
+  }
+  if (const Instances *instances = geometry_set.get_instances()) {
+    instances->foreach_referenced_geometry([&](const bke::GeometrySet &instance_geometry_set) {
+      gather_grease_pencils_to_realize(instance_geometry_set, r_grease_pencils);
+    });
+  }
+}
+
+static AllGreasePencilsInfo preprocess_grease_pencils(
+    const bke::GeometrySet &geometry_set,
+    const RealizeInstancesOptions &options,
+    const VariedDepthOptions &varied_depth_options)
+{
+  AllGreasePencilsInfo info;
+  info.attributes = gather_generic_grease_pencil_attributes_to_propagate(
+      geometry_set, options, varied_depth_options);
+
+  gather_grease_pencils_to_realize(geometry_set, info.order);
+  info.realize_info.reinitialize(info.order.size());
+  for (const int grease_pencil_index : info.realize_info.index_range()) {
+    GreasePencilRealizeInfo &grease_pencil_info = info.realize_info[grease_pencil_index];
+    const GreasePencil *grease_pencil = info.order[grease_pencil_index];
+    grease_pencil_info.grease_pencil = grease_pencil;
+
+    bke::AttributeAccessor attributes = grease_pencil->attributes();
+    grease_pencil_info.attributes.reinitialize(info.attributes.size());
+    for (const int attribute_index : info.attributes.index_range()) {
+      const StringRef attribute_id = info.attributes.ids[attribute_index];
+      const bke::AttrType data_type = info.attributes.kinds[attribute_index].data_type;
+      const bke::AttrDomain domain = info.attributes.kinds[attribute_index].domain;
+      if (attributes.contains(attribute_id)) {
+        GVArray attribute = *attributes.lookup_or_default(attribute_id, domain, data_type);
+        grease_pencil_info.attributes[attribute_index].emplace(std::move(attribute));
+      }
+    }
+
+    grease_pencil_info.material_index_map.reinitialize(grease_pencil->material_array_num);
+    for (const int i : IndexRange(grease_pencil->material_array_num)) {
+      Material *material = grease_pencil->material_array[i];
+      grease_pencil_info.material_index_map[i] = info.materials.index_of_or_add(material);
+    }
+  }
+  return info;
+}
+
+static void execute_realize_grease_pencil_task(
+    const RealizeGreasePencilTask &task,
+    const OrderedAttributes &ordered_attributes,
+    GreasePencil &dst_grease_pencil,
+    MutableSpan<GSpanAttributeWriter> dst_attribute_writers)
+{
+  const GreasePencilRealizeInfo &grease_pencil_info = *task.grease_pencil_info;
+  const GreasePencil &src_grease_pencil = *grease_pencil_info.grease_pencil;
+  const Span<const bke::greasepencil::Layer *> src_layers = src_grease_pencil.layers();
+  const IndexRange dst_layers_slice{task.start_index, src_layers.size()};
+  const Span<bke::greasepencil::Layer *> dst_layers = dst_grease_pencil.layers_for_write().slice(
+      dst_layers_slice);
+
+  for (const int layer_i : src_layers.index_range()) {
+    const bke::greasepencil::Layer &src_layer = *src_layers[layer_i];
+    bke::greasepencil::Layer &dst_layer = *dst_layers[layer_i];
+    BKE_grease_pencil_copy_layer_parameters(src_layer, dst_layer);
+
+    dst_layer.set_name(src_layer.name());
+    dst_layer.set_local_transform(task.transform * src_layer.local_transform());
+
+    const bke::greasepencil::Drawing *src_drawing = src_grease_pencil.get_eval_drawing(src_layer);
+    if (!src_drawing) {
+      continue;
+    }
+    bke::greasepencil::Drawing &dst_drawing = *dst_grease_pencil.get_eval_drawing(dst_layer);
+
+    const bke::CurvesGeometry &src_curves = src_drawing->strokes();
+    bke::CurvesGeometry &dst_curves = dst_drawing.strokes_for_write();
+    dst_curves = src_curves;
+
+    /* Remap materials. */
+    bke::MutableAttributeAccessor dst_attributes = dst_curves.attributes_for_write();
+    bke::SpanAttributeWriter<int> material_indices =
+        dst_attributes.lookup_or_add_for_write_span<int>("material_index", bke::AttrDomain::Curve);
+    for (int &material_index : material_indices.span) {
+      if (material_index >= 0 && material_index < src_grease_pencil.material_array_num) {
+        material_index = grease_pencil_info.material_index_map[material_index];
+      }
+    }
+    material_indices.finish();
+  }
+
+  copy_generic_attributes_to_result(
+      grease_pencil_info.attributes,
+      task.attribute_fallbacks,
+      ordered_attributes,
+      [&](const bke::AttrDomain domain) {
+        BLI_assert(domain == bke::AttrDomain::Layer);
+        UNUSED_VARS_NDEBUG(domain);
+        return dst_layers_slice;
+      },
+      dst_attribute_writers);
+}
+
+static void transform_grease_pencil_layers(Span<bke::greasepencil::Layer *> layers,
+                                           const float4x4 &transform)
+{
+  for (bke::greasepencil::Layer *layer : layers) {
+    layer->set_local_transform(transform * layer->local_transform());
+  }
+}
+
+static void execute_realize_grease_pencil_tasks(
+    const AllGreasePencilsInfo &all_grease_pencils_info,
+    const Span<RealizeGreasePencilTask> tasks,
+    const OrderedAttributes &ordered_attributes,
+    bke::GeometrySet &r_realized_geometry)
+{
+  if (tasks.is_empty()) {
+    return;
+  }
+
+  if (tasks.size() == 1) {
+    const RealizeGreasePencilTask &task = tasks.first();
+    GreasePencil *new_gp = BKE_grease_pencil_copy_for_eval(task.grease_pencil_info->grease_pencil);
+    if (!skip_transform(task.transform)) {
+      transform_grease_pencil_layers(new_gp->layers_for_write(), task.transform);
+    }
+    add_instance_attributes_to_single_geometry(
+        ordered_attributes, task.attribute_fallbacks, new_gp->attributes_for_write());
+    r_realized_geometry.replace_grease_pencil(new_gp);
+    return;
+  }
+
+  const RealizeGreasePencilTask &last_task = tasks.last();
+  const int new_layers_num = last_task.start_index +
+                             last_task.grease_pencil_info->grease_pencil->layers().size();
+
+  /* Allocate new grease pencil. */
+  GreasePencil *dst_grease_pencil = BKE_grease_pencil_new_nomain();
+  BKE_grease_pencil_copy_parameters(*tasks.first().grease_pencil_info->grease_pencil,
+                                    *dst_grease_pencil);
+  r_realized_geometry.replace_grease_pencil(dst_grease_pencil);
+
+  /* Allocate all layers. */
+  dst_grease_pencil->add_layers_with_empty_drawings_for_eval(new_layers_num);
+
+  /* Transfer material pointers. The material indices are updated for each task separately. */
+  if (!all_grease_pencils_info.materials.is_empty()) {
+    MEM_SAFE_FREE(dst_grease_pencil->material_array);
+    dst_grease_pencil->material_array_num = all_grease_pencils_info.materials.size();
+    dst_grease_pencil->material_array = MEM_calloc_arrayN<Material *>(
+        dst_grease_pencil->material_array_num, __func__);
+    uninitialized_copy_n(all_grease_pencils_info.materials.data(),
+                         dst_grease_pencil->material_array_num,
+                         dst_grease_pencil->material_array);
+  }
+
+  /* Prepare generic output attributes. */
+  bke::MutableAttributeAccessor dst_attributes = dst_grease_pencil->attributes_for_write();
+  Vector<GSpanAttributeWriter> dst_attribute_writers;
+  for (const int attribute_index : ordered_attributes.index_range()) {
+    const StringRef attribute_id = ordered_attributes.ids[attribute_index];
+    const bke::AttrType data_type = ordered_attributes.kinds[attribute_index].data_type;
+    dst_attribute_writers.append(dst_attributes.lookup_or_add_for_write_only_span(
+        attribute_id, bke::AttrDomain::Layer, data_type));
+  }
+
+  /* Actually execute all tasks. */
+  threading::parallel_for(tasks.index_range(), 100, [&](const IndexRange task_range) {
+    for (const int task_index : task_range) {
+      const RealizeGreasePencilTask &task = tasks[task_index];
+      execute_realize_grease_pencil_task(
+          task, ordered_attributes, *dst_grease_pencil, dst_attribute_writers);
+    }
+  });
+
+  /* Tag modified attributes. */
+  for (GSpanAttributeWriter &dst_attribute : dst_attribute_writers) {
+    dst_attribute.finish();
+  }
+}
+/* -------------------------------------------------------------------- */
+/** \name Edit Data
+ * \{ */
+
+static void execute_realize_edit_data_tasks(const Span<RealizeEditDataTask> tasks,
+                                            bke::GeometrySet &r_realized_geometry)
+{
+  if (tasks.is_empty()) {
+    return;
+  }
+
+  auto &component = r_realized_geometry.get_component_for_write<bke::GeometryComponentEditData>();
+  for (const RealizeEditDataTask &task : tasks) {
+    if (!component.curves_edit_hints_) {
+      if (task.edit_data->curves_edit_hints_) {
+        component.curves_edit_hints_ = std::make_unique<bke::CurvesEditHints>(
+            *task.edit_data->curves_edit_hints_);
+      }
+    }
+    if (const bke::GizmoEditHints *src_gizmo_edit_hints = task.edit_data->gizmo_edit_hints_.get())
+    {
+      if (!component.gizmo_edit_hints_) {
+        component.gizmo_edit_hints_ = std::make_unique<bke::GizmoEditHints>();
+      }
+      for (auto item : src_gizmo_edit_hints->gizmo_transforms.items()) {
+        component.gizmo_edit_hints_->gizmo_transforms.add(item.key, task.transform * item.value);
+      }
+    }
+  }
 }
 
 /** \} */
@@ -1934,20 +2376,26 @@ static void execute_realize_curve_tasks(const RealizeInstancesOptions &options,
 
 static void remove_id_attribute_from_instances(bke::GeometrySet &geometry_set)
 {
-  geometry_set.modify_geometry_sets([&](bke::GeometrySet &sub_geometry) {
-    if (Instances *instances = sub_geometry.get_instances_for_write()) {
-      instances->attributes_for_write().remove("id");
+  Instances *instances = geometry_set.get_instances_for_write();
+  if (!instances) {
+    return;
+  }
+  instances->attributes_for_write().remove("id");
+  instances->ensure_geometry_instances();
+  for (bke::InstanceReference &reference : instances->references_for_write()) {
+    if (reference.type() == bke::InstanceReference::Type::GeometrySet) {
+      remove_id_attribute_from_instances(reference.geometry_set());
     }
-  });
+  }
 }
 
-/** Propagate instances from the old geometry set to the new geometry set if they are not realized.
+/** Propagate instances from the old geometry set to the new geometry set if they are not
+ * realized.
  */
-static void propagate_instances_to_keep(
-    const bke::GeometrySet &geometry_set,
-    const IndexMask &selection,
-    bke::GeometrySet &new_geometry_set,
-    const bke::AnonymousAttributePropagationInfo &propagation_info)
+static void propagate_instances_to_keep(const bke::GeometrySet &geometry_set,
+                                        const IndexMask &selection,
+                                        bke::GeometrySet &new_geometry_set,
+                                        const bke::AttributeFilter &attribute_filter)
 {
   const Instances &instances = *geometry_set.get_instances();
   IndexMaskMemory inverse_selection_indices;
@@ -1959,7 +2407,7 @@ static void propagate_instances_to_keep(
   }
 
   std::unique_ptr<Instances> new_instances = std::make_unique<Instances>(instances);
-  new_instances->remove(inverse_selection, propagation_info);
+  new_instances->remove(inverse_selection, attribute_filter);
 
   bke::InstancesComponent &new_instances_components =
       new_geometry_set.get_component_for_write<bke::InstancesComponent>();
@@ -1974,8 +2422,8 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
   }
 
   VariedDepthOptions all_instances;
-  all_instances.depths = VArray<int>::ForSingle(VariedDepthOptions::MAX_DEPTH,
-                                                geometry_set.get_instances()->instances_num());
+  all_instances.depths = VArray<int>::from_single(VariedDepthOptions::MAX_DEPTH,
+                                                  geometry_set.get_instances()->instances_num());
   all_instances.selection = IndexMask(geometry_set.get_instances()->instances_num());
   return realize_instances(geometry_set, options, all_instances);
 }
@@ -1986,8 +2434,8 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
 {
   /* The algorithm works in three steps:
    * 1. Preprocess each unique geometry that is instanced (e.g. each `Mesh`).
-   * 2. Gather "tasks" that need to be executed to realize the instances. Each task corresponds to
-   *    instances of the previously preprocessed geometry.
+   * 2. Gather "tasks" that need to be executed to realize the instances. Each task corresponds
+   * to instances of the previously preprocessed geometry.
    * 3. Execute all tasks in parallel.
    */
 
@@ -1997,7 +2445,7 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
 
   bke::GeometrySet not_to_realize_set;
   propagate_instances_to_keep(
-      geometry_set, varied_depth_option.selection, not_to_realize_set, options.propagation_info);
+      geometry_set, varied_depth_option.selection, not_to_realize_set, options.attribute_filter);
 
   if (options.keep_original_ids) {
     remove_id_attribute_from_instances(geometry_set);
@@ -2007,6 +2455,8 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
       geometry_set, options, varied_depth_option);
   AllMeshesInfo all_meshes_info = preprocess_meshes(geometry_set, options, varied_depth_option);
   AllCurvesInfo all_curves_info = preprocess_curves(geometry_set, options, varied_depth_option);
+  AllGreasePencilsInfo all_grease_pencils_info = preprocess_grease_pencils(
+      geometry_set, options, varied_depth_option);
   OrderedAttributes all_instance_attributes = gather_generic_instance_attributes_to_propagate(
       geometry_set, options, varied_depth_option);
 
@@ -2017,6 +2467,7 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
   GatherTasksInfo gather_info = {all_pointclouds_info,
                                  all_meshes_info,
                                  all_curves_info,
+                                 all_grease_pencils_info,
                                  all_instance_attributes,
                                  create_id_attribute,
                                  varied_depth_option.selection,
@@ -2025,13 +2476,15 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
 
   if (not_to_realize_set.has_instances()) {
     gather_info.instances.instances_components_to_merge.append(
-        (not_to_realize_set.get_component_for_write<bke::InstancesComponent>()).copy());
+        not_to_realize_set.get_component_for_write<bke::InstancesComponent>().copy());
     gather_info.instances.instances_components_transforms.append(float4x4::identity());
-    gather_info.instances.attribute_fallback.append((gather_info.instances_attriubutes.size()));
+    gather_info.instances.attribute_fallback.append(gather_info.instances_attriubutes.size());
   }
 
   const float4x4 transform = float4x4::identity();
   InstanceContext attribute_fallbacks(gather_info);
+
+  initialize_curves_builtin_attribute_defaults(all_curves_info, attribute_fallbacks);
 
   gather_realize_tasks_recursive(
       gather_info, 0, VariedDepthOptions::MAX_DEPTH, geometry_set, transform, attribute_fallbacks);
@@ -2044,7 +2497,7 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
                           new_geometry_set);
 
   const int64_t total_points_num = get_final_points_num(gather_info.r_tasks);
-  /* This doesn't have to be exact at all, it's just a rough estimate ot make decisions about
+  /* This doesn't have to be exact at all, it's just a rough estimate to make decisions about
    * multi-threading (overhead). */
   const int64_t approximate_used_bytes_num = total_points_num * 32;
   threading::memory_bandwidth_bound_task(approximate_used_bytes_num, [&]() {
@@ -2064,12 +2517,14 @@ bke::GeometrySet realize_instances(bke::GeometrySet geometry_set,
                                 gather_info.r_tasks.curve_tasks,
                                 all_curves_info.attributes,
                                 new_geometry_set);
+    execute_realize_grease_pencil_tasks(all_grease_pencils_info,
+                                        gather_info.r_tasks.grease_pencil_tasks,
+                                        all_grease_pencils_info.attributes,
+                                        new_geometry_set);
+    execute_realize_edit_data_tasks(gather_info.r_tasks.edit_data_tasks, new_geometry_set);
   });
   if (gather_info.r_tasks.first_volume) {
     new_geometry_set.add(*gather_info.r_tasks.first_volume);
-  }
-  if (gather_info.r_tasks.first_edit_data) {
-    new_geometry_set.add(*gather_info.r_tasks.first_edit_data);
   }
 
   return new_geometry_set;

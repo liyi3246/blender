@@ -1,10 +1,10 @@
 
 msgid ""
 msgstr ""
-"Project-Id-Version: Blender 4.2.0 Alpha (b'9a3c7290a9c1')\n"
+"Project-Id-Version: Blender 5.0.0 Alpha (b'7089def6cbcb')\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2024-05-06 10:38+0000\n"
-"PO-Revision-Date: 2024-04-29 13:46+0000\n"
+"POT-Creation-Date: 2025-09-29 09:33+0000\n"
+"PO-Revision-Date: 2025-09-08 15:59+0000\n"
 "Last-Translator: william sélifet <williamselifet@live.be>\n"
 "Language-Team: Esperanto <https://translate.blender.org/projects/blender-ui/ui/eo/>\n"
 "Language: eo\n"
@@ -12,27 +12,27 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.0.1"
+"X-Generator: Weblate 5.12.1"
 
 
 msgid "Name"
 msgstr "Nomo"
 
 
+msgid "F-Curves"
+msgstr "F-Kurbecoj"
+
+
 msgid "Select"
 msgstr "Elektu"
 
 
+msgid "Intersection only"
+msgstr "Interago"
+
+
 msgid "Add"
 msgstr "Aldonia"
-
-
-msgid "New"
-msgstr "Nova"
-
-
-msgid "F-Curves"
-msgstr "F-Kurbecoj"
 
 
 msgid "Cache Files"
@@ -41,6 +41,10 @@ msgstr "Kaŝdosiero"
 
 msgid "Deflectors"
 msgstr "Deflekta"
+
+
+msgid "B-Bone"
+msgstr "B-osto"
 
 
 msgid "Angular"
@@ -59,12 +63,8 @@ msgid "Window"
 msgstr "Fenestro"
 
 
-msgid "Edit Mode"
-msgstr "Prilaborado Modo"
-
-
-msgid "B-Bone"
-msgstr "B-osto"
+msgid "Attribute"
+msgstr "Atributo"
 
 
 msgid "Links"
@@ -75,12 +75,12 @@ msgid "Object Mode"
 msgstr "Objekto Modo"
 
 
+msgid "Edit Mode"
+msgstr "Prilaborado Modo"
+
+
 msgid "Sculpt Mode"
 msgstr "Skulptaĵo Modo"
-
-
-msgid "Attribute"
-msgstr "Atributo"
 
 
 msgid "File"
@@ -89,6 +89,10 @@ msgstr "Dosiero"
 
 msgid "Help"
 msgstr "Helpo"
+
+
+msgid "New"
+msgstr "Nova"
 
 
 msgctxt "Operator"

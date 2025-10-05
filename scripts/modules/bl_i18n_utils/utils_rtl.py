@@ -58,7 +58,7 @@ FRIBIDI_FLAGS_ARABIC = FRIBIDI_FLAG_SHAPE_ARAB_PRES | FRIBIDI_FLAG_SHAPE_ARAB_LI
 MENU_DETECT_REGEX = re.compile("%x\\d+\\|")
 
 
-##### Kernel processing funcs. #####
+##### Kernel processing functions. #####
 def protect_format_seq(msg):
     """
     Find some specific escaping/formatting sequences (like \", %s, etc.,
@@ -149,9 +149,11 @@ def log2vis(msgs, settings):
 
 #        print(*btypes)
 
-        fbd.fribidi_get_par_embedding_levels(btypes, ln,
-                                             ctypes.byref(pbase_dir),
-                                             embed_lvl)
+        fbd.fribidi_get_par_embedding_levels(
+            btypes, ln,
+            ctypes.byref(pbase_dir),
+            embed_lvl,
+        )
 
 #        print(*embed_lvl)
 

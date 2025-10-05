@@ -43,6 +43,11 @@ struct wmHomeFileRead_Params {
    */
   unsigned int use_empty_data : 1;
   /**
+   * When true, this is the first time the home file is read.
+   * In this case resetting the previous state can be skipped.
+   */
+  unsigned int is_first_time : 1;
+  /**
    * Optional path pointing to an alternative blend file (may be NULL).
    */
   const char *filepath_startup_override;
@@ -122,6 +127,11 @@ void WM_OT_clear_recent_files(wmOperatorType *ot);
 
 void WM_OT_link(wmOperatorType *ot);
 void WM_OT_append(wmOperatorType *ot);
+void WM_OT_id_linked_relocate(wmOperatorType *ot);
 
 void WM_OT_lib_relocate(wmOperatorType *ot);
 void WM_OT_lib_reload(wmOperatorType *ot);
+
+/* `wm_files_colorspace.cc` */
+
+void WM_OT_set_working_color_space(wmOperatorType *ot);

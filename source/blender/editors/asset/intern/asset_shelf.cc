@@ -9,11 +9,14 @@
  */
 
 #include <algorithm>
+#include <cfloat>
 
 #include "AS_asset_catalog_path.hh"
 #include "AS_asset_library.hh"
 
-#include "BLI_string.h"
+#include "BLI_function_ref.hh"
+#include "BLI_listbase.h"
+#include "BLI_string_utf8.h"
 
 #include "BKE_context.hh"
 #include "BKE_main.hh"
@@ -26,14 +29,17 @@
 #include "ED_asset_list.hh"
 #include "ED_screen.hh"
 
-#include "RNA_prototypes.h"
+#include "RNA_access.hh"
+#include "RNA_prototypes.hh"
 
 #include "UI_interface.hh"
+#include "UI_interface_layout.hh"
 #include "UI_resources.hh"
 #include "UI_tree_view.hh"
 #include "UI_view2d.hh"
 
 #include "WM_api.hh"
+#include "WM_message.hh"
 
 #include "ED_asset_shelf.hh"
 #include "asset_shelf.hh"
@@ -76,12 +82,9 @@ void type_unregister(const AssetShelfType &shelf_type)
   shelf_types.remove(it - shelf_types.begin());
 }
 
-bool type_poll(const bContext &C, const AssetShelfType *shelf_type, const int space_type)
+static bool type_poll_no_spacetype_check(const bContext &C, const AssetShelfType *shelf_type)
 {
   if (!shelf_type) {
-    return false;
-  }
-  if (shelf_type->space_type && (space_type != shelf_type->space_type)) {
     return false;
   }
 
@@ -96,6 +99,31 @@ bool type_poll(const bContext &C, const AssetShelfType *shelf_type, const int sp
 #endif
 
   return !shelf_type->poll || shelf_type->poll(&C, shelf_type);
+}
+
+bool type_poll_for_popup(const bContext &C, const AssetShelfType *shelf_type)
+{
+  return type_poll_no_spacetype_check(C, shelf_type);
+}
+
+/**
+ * Poll an asset shelf type for display as a permanent region in a space of a given type (the
+ * type's #bl_space_type).
+ *
+ * Popup asset shelves should use #type_poll_for_popup() instead.
+ */
+static bool type_poll_for_non_popup(const bContext &C,
+                                    const AssetShelfType *shelf_type,
+                                    const int space_type)
+{
+  if (!shelf_type) {
+    return false;
+  }
+  if (shelf_type->space_type && (space_type != shelf_type->space_type)) {
+    return false;
+  }
+
+  return type_poll_no_spacetype_check(C, shelf_type);
 }
 
 AssetShelfType *type_find_from_idname(const StringRef idname)
@@ -129,11 +157,11 @@ AssetShelf *create_shelf_from_type(AssetShelfType &type)
   AssetShelf *shelf = MEM_new<AssetShelf>(__func__);
   *shelf = dna::shallow_zero_initialize();
   shelf->settings.preview_size = type.default_preview_size ? type.default_preview_size :
-                                                             DEFAULT_TILE_SIZE;
+                                                             ASSET_SHELF_PREVIEW_SIZE_DEFAULT;
   shelf->settings.asset_library_reference = asset_system::all_library_reference();
   shelf->type = &type;
   shelf->preferred_row_count = 1;
-  STRNCPY(shelf->idname, type.idname);
+  STRNCPY_UTF8(shelf->idname, type.idname);
   return shelf;
 }
 
@@ -180,13 +208,15 @@ static void activate_shelf(RegionAssetShelf &shelf_regiondata, AssetShelf &shelf
 static AssetShelf *update_active_shelf(const bContext &C,
                                        const eSpace_Type space_type,
                                        RegionAssetShelf &shelf_regiondata,
-                                       FunctionRef<void(AssetShelf &new_shelf)> on_create)
+                                       FunctionRef<void(AssetShelf &new_shelf)> on_create,
+                                       FunctionRef<void(AssetShelf &shelf)> on_reactivate)
 {
   /* NOTE: Don't access #AssetShelf.type directly, use #type_ensure(). */
 
   /* Case 1: */
   if (shelf_regiondata.active_shelf &&
-      type_poll(C, ensure_shelf_has_type(*shelf_regiondata.active_shelf), space_type))
+      type_poll_for_non_popup(
+          C, ensure_shelf_has_type(*shelf_regiondata.active_shelf), space_type))
   {
     /* Not a strong precondition, but if this is wrong something weird might be going on. */
     BLI_assert(shelf_regiondata.active_shelf == shelf_regiondata.shelves.first);
@@ -200,16 +230,19 @@ static AssetShelf *update_active_shelf(const bContext &C,
       continue;
     }
 
-    if (type_poll(C, ensure_shelf_has_type(*shelf), space_type)) {
+    if (type_poll_for_non_popup(C, ensure_shelf_has_type(*shelf), space_type)) {
       /* Found a valid previously activated shelf, reactivate it. */
       activate_shelf(shelf_regiondata, *shelf);
+      if (on_reactivate) {
+        on_reactivate(*shelf);
+      }
       return shelf;
     }
   }
 
   /* Case 3: */
   for (const std::unique_ptr<AssetShelfType> &shelf_type : static_shelf_types()) {
-    if (type_poll(C, shelf_type.get(), space_type)) {
+    if (type_poll_for_non_popup(C, shelf_type.get(), space_type)) {
       AssetShelf *new_shelf = create_shelf_from_type(*shelf_type);
       BLI_addhead(&shelf_regiondata.shelves, new_shelf);
       /* Moves ownership to the regiondata. */
@@ -258,7 +291,7 @@ static bool asset_shelf_space_poll(const bContext *C, const SpaceLink *space_lin
 {
   /* Is there any asset shelf type registered that returns true for it's poll? */
   for (const std::unique_ptr<AssetShelfType> &shelf_type : static_shelf_types()) {
-    if (type_poll(*C, shelf_type.get(), space_link->spacetype)) {
+    if (type_poll_for_non_popup(*C, shelf_type.get(), space_link->spacetype)) {
       return true;
     }
   }
@@ -306,21 +339,35 @@ void region_listen(const wmRegionListenerParams *params)
   }
 }
 
+void region_message_subscribe(const wmRegionMessageSubscribeParams *params)
+{
+  wmMsgBus *mbus = params->message_bus;
+  WorkSpace *workspace = params->workspace;
+  ARegion *region = params->region;
+
+  wmMsgSubscribeValue msg_sub_value_region_tag_redraw{};
+  msg_sub_value_region_tag_redraw.owner = region;
+  msg_sub_value_region_tag_redraw.user_data = region;
+  msg_sub_value_region_tag_redraw.notify = ED_region_do_msg_notify_tag_redraw;
+  WM_msg_subscribe_rna_prop(
+      mbus, &workspace->id, workspace, WorkSpace, tools, &msg_sub_value_region_tag_redraw);
+}
+
 void region_init(wmWindowManager *wm, ARegion *region)
 {
-  /* Region-data should've been created by a previously called #region_before_redraw(). */
+  /* Region-data should've been created by a previously called #region_on_poll_success(). */
   RegionAssetShelf *shelf_regiondata = RegionAssetShelf::get_from_asset_shelf_region(*region);
   BLI_assert_msg(
       shelf_regiondata,
-      "Region-data should've been created by a previously called `region_before_redraw()`.");
+      "Region-data should've been created by a previously called `region_on_poll_success()`.");
 
   AssetShelf *active_shelf = shelf_regiondata->active_shelf;
 
   UI_view2d_region_reinit(&region->v2d, V2D_COMMONVIEW_PANELS_UI, region->winx, region->winy);
 
   wmKeyMap *keymap = WM_keymap_ensure(
-      wm->defaultconf, "View2D Buttons List", SPACE_EMPTY, RGN_TYPE_WINDOW);
-  WM_event_add_keymap_handler(&region->handlers, keymap);
+      wm->runtime->defaultconf, "View2D Buttons List", SPACE_EMPTY, RGN_TYPE_WINDOW);
+  WM_event_add_keymap_handler(&region->runtime->handlers, keymap);
 
   region->v2d.scroll = V2D_SCROLL_RIGHT | V2D_SCROLL_VERTICAL_HIDE;
   region->v2d.keepzoom |= V2D_LOCKZOOM_X | V2D_LOCKZOOM_Y;
@@ -396,9 +443,9 @@ int region_snap(const ARegion *region, const int size, const int axis)
 }
 
 /**
- * Ensure the region height matches the preferred row count (see #AssetShelf.preferred_row_count).
- * In any case, this will ensure the region height is snapped to a multiple of the row count (plus
- * region padding).
+ * Ensure the region height matches the preferred row count (see #AssetShelf.preferred_row_count)
+ * as closely as possible while still fitting within the area. In any case, this will ensure the
+ * region height is snapped to a multiple of the row count (plus region padding).
  */
 static void region_resize_to_preferred(ScrArea *area, ARegion *region)
 {
@@ -407,10 +454,17 @@ static void region_resize_to_preferred(ScrArea *area, ARegion *region)
   const AssetShelf *active_shelf = shelf_regiondata->active_shelf;
 
   BLI_assert(active_shelf->preferred_row_count > 0);
-
   const int tile_height = current_tile_draw_height(region);
+
+  /* Prevent the AssetShelf from getting too high (and thus being hidden) in case many rows are
+   * used and preview size is increased. */
+  const int size_y_avail = ED_area_max_regionsize(area, region, AE_TOP_TO_BOTTOMRIGHT);
+  const short int max_row_count = calculate_row_count_from_tile_draw_height(
+      size_y_avail * UI_SCALE_FAC, tile_height);
+
   const int new_size_y = calculate_scaled_region_height_from_row_count(
-                             active_shelf->preferred_row_count, tile_height) /
+                             std::min(max_row_count, active_shelf->preferred_row_count),
+                             tile_height) /
                          UI_SCALE_FAC;
 
   if (region->sizey != new_size_y) {
@@ -447,7 +501,7 @@ int tile_height(const AssetShelfSettings &settings)
 
 static int asset_shelf_default_tile_height()
 {
-  return UI_preview_tile_size_x(DEFAULT_TILE_SIZE);
+  return UI_preview_tile_size_x(ASSET_SHELF_PREVIEW_SIZE_DEFAULT);
 }
 
 int region_prefsizey()
@@ -461,38 +515,44 @@ void region_layout(const bContext *C, ARegion *region)
   RegionAssetShelf *shelf_regiondata = RegionAssetShelf::get_from_asset_shelf_region(*region);
   BLI_assert_msg(
       shelf_regiondata,
-      "Region-data should've been created by a previously called `region_before_redraw()`.");
+      "Region-data should've been created by a previously called `region_on_poll_success()`.");
 
   const AssetShelf *active_shelf = shelf_regiondata->active_shelf;
   if (!active_shelf) {
     return;
   }
 
-  uiBlock *block = UI_block_begin(C, region, __func__, UI_EMBOSS);
+  uiBlock *block = UI_block_begin(C, region, __func__, ui::EmbossType::Emboss);
 
   const uiStyle *style = UI_style_get_dpi();
   const int padding_y = main_region_padding_y();
   const int padding_x = main_region_padding_x();
-  uiLayout *layout = UI_block_layout(block,
-                                     UI_LAYOUT_VERTICAL,
-                                     UI_LAYOUT_PANEL,
-                                     padding_x,
-                                     -padding_y,
-                                     region->winx - 2 * padding_x,
-                                     0,
-                                     0,
-                                     style);
+  uiLayout &layout = ui::block_layout(block,
+                                      ui::LayoutDirection::Vertical,
+                                      ui::LayoutType::Panel,
+                                      padding_x,
+                                      -padding_y,
+                                      region->winx - 2 * padding_x,
+                                      0,
+                                      0,
+                                      style);
 
-  build_asset_view(
-      *layout, active_shelf->settings.asset_library_reference, *active_shelf, *C, *region);
+  build_asset_view(layout, active_shelf->settings.asset_library_reference, *active_shelf, *C);
 
-  int layout_height;
-  UI_block_layout_resolve(block, nullptr, &layout_height);
+  int layout_height = ui::block_layout_resolve(block).y;
   BLI_assert(layout_height <= 0);
   UI_view2d_totRect_set(&region->v2d, region->winx - 1, layout_height - padding_y);
   UI_view2d_curRect_validate(&region->v2d);
 
   region_resize_to_preferred(CTX_wm_area(C), region);
+
+  /* View2D matrix might have changed due to dynamic sized regions.
+   * Without this, tooltips jump around, see #129347. Reason is that #UI_but_tooltip_refresh() is
+   * called as part of #UI_block_end(), so the block's window matrix needs to be up-to-date. */
+  {
+    UI_view2d_view_ortho(&region->v2d);
+    UI_blocklist_update_window_matrix(C, &region->runtime->uiblocks);
+  }
 
   UI_block_end(C, block);
 }
@@ -505,9 +565,9 @@ void region_draw(const bContext *C, ARegion *region)
   UI_view2d_view_ortho(&region->v2d);
 
   /* View2D matrix might have changed due to dynamic sized regions. */
-  UI_blocklist_update_window_matrix(C, &region->uiblocks);
+  UI_blocklist_update_window_matrix(C, &region->runtime->uiblocks);
 
-  UI_blocklist_draw(C, &region->uiblocks);
+  UI_blocklist_draw(C, &region->runtime->uiblocks);
 
   /* Restore view matrix. */
   UI_view2d_view_restore(C);
@@ -523,21 +583,38 @@ void region_on_poll_success(const bContext *C, ARegion *region)
     return;
   }
 
+  const int old_region_flag = region->flag;
+
   ScrArea *area = CTX_wm_area(C);
   update_active_shelf(
       *C,
       eSpace_Type(area->spacetype),
       *shelf_regiondata,
-      /*on_create=*/[&](AssetShelf &new_shelf) {
-        /* Update region visibility (`'DEFAULT_VISIBLE'` option). */
-        const int old_flag = region->flag;
+      /*on_create=*/
+      [&](AssetShelf &new_shelf) {
+        /* Set region visibility for first time shelf is created (`'DEFAULT_VISIBLE'` option). */
         SET_FLAG_FROM_TEST(region->flag,
                            (new_shelf.type->flag & ASSET_SHELF_TYPE_FLAG_DEFAULT_VISIBLE) == 0,
                            RGN_FLAG_HIDDEN);
-        if (old_flag != region->flag) {
-          ED_region_visibility_change_update(const_cast<bContext *>(C), area, region);
-        }
+      },
+      /*on_reactivate=*/
+      [&](AssetShelf &shelf) {
+        /* Restore region visibility from previous asset shelf instantiation when reactivating. */
+        SET_FLAG_FROM_TEST(
+            region->flag, shelf.instance_flag & ASSETSHELF_REGION_IS_HIDDEN, RGN_FLAG_HIDDEN);
       });
+
+  if (old_region_flag != region->flag) {
+    ED_region_visibility_change_update(const_cast<bContext *>(C), area, region);
+  }
+
+  if (shelf_regiondata->active_shelf) {
+    /* Remember current visibility state of the region in the shelf, so we can restore it on
+     * reactivation. */
+    SET_FLAG_FROM_TEST(shelf_regiondata->active_shelf->instance_flag,
+                       region->flag & (RGN_FLAG_HIDDEN | RGN_FLAG_HIDDEN_BY_USER),
+                       ASSETSHELF_REGION_IS_HIDDEN);
+  }
 }
 
 void header_region_listen(const wmRegionListenerParams *params)
@@ -619,7 +696,7 @@ int context(const bContext *C, const char *member, bContextDataResult *result)
   static const char *context_dir[] = {
       "asset_shelf",
       "asset_library_reference",
-      "active_file", /* XXX yuk... */
+      "asset",
       nullptr,
   };
 
@@ -653,8 +730,7 @@ int context(const bContext *C, const char *member, bContextDataResult *result)
     return CTX_RESULT_OK;
   }
 
-  /* XXX hack. Get the asset from the active item, but needs to be the file... */
-  if (CTX_data_equals(member, "active_file")) {
+  if (CTX_data_equals(member, "asset")) {
     const ARegion *region = CTX_wm_region(C);
     const uiBut *but = UI_region_views_find_active_item_but(region);
     if (!but) {
@@ -666,13 +742,13 @@ int context(const bContext *C, const char *member, bContextDataResult *result)
       return CTX_RESULT_NO_DATA;
     }
 
-    const PointerRNA *file_ptr = CTX_store_ptr_lookup(
-        but_context, "active_file", &RNA_FileSelectEntry);
-    if (!file_ptr) {
+    const PointerRNA *asset_ptr = CTX_store_ptr_lookup(
+        but_context, "asset", &RNA_AssetRepresentation);
+    if (!asset_ptr) {
       return CTX_RESULT_NO_DATA;
     }
 
-    CTX_data_pointer_set_ptr(result, file_ptr);
+    CTX_data_pointer_set_ptr(result, asset_ptr);
     return CTX_RESULT_OK;
   }
 
@@ -705,7 +781,7 @@ static uiBut *add_tab_button(uiBlock &block, StringRefNull name)
 
   uiBut *but = uiDefBut(
       &block,
-      UI_BTYPE_TAB,
+      ButType::Tab,
       0,
       name,
       0,
@@ -725,7 +801,7 @@ static uiBut *add_tab_button(uiBlock &block, StringRefNull name)
 
 static void add_catalog_tabs(AssetShelf &shelf, uiLayout &layout)
 {
-  uiBlock *block = uiLayoutGetBlock(&layout);
+  uiBlock *block = layout.block();
   AssetShelfSettings &shelf_settings = shelf.settings;
 
   /* "All" tab. */
@@ -740,7 +816,7 @@ static void add_catalog_tabs(AssetShelf &shelf, uiLayout &layout)
     });
   }
 
-  uiItemS(&layout);
+  layout.separator();
 
   /* Regular catalog tabs. */
   settings_foreach_enabled_catalog_path(shelf, [&](const asset_system::AssetCatalogPath &path) {
@@ -767,35 +843,35 @@ static void add_catalog_tabs(AssetShelf &shelf, uiLayout &layout)
 static void asset_shelf_header_draw(const bContext *C, Header *header)
 {
   uiLayout *layout = header->layout;
-  uiBlock *block = uiLayoutGetBlock(layout);
+  uiBlock *block = layout->block();
   const AssetLibraryReference *library_ref = CTX_wm_asset_library_ref(C);
 
   list::storage_fetch(library_ref, C);
 
-  UI_block_emboss_set(block, UI_EMBOSS_NONE);
-  uiItemPopoverPanel(layout, C, "ASSETSHELF_PT_catalog_selector", "", ICON_COLLAPSEMENU);
-  UI_block_emboss_set(block, UI_EMBOSS);
+  UI_block_emboss_set(block, ui::EmbossType::None);
+  layout->popover(C, "ASSETSHELF_PT_catalog_selector", "", ICON_COLLAPSEMENU);
+  UI_block_emboss_set(block, ui::EmbossType::Emboss);
 
-  uiItemS(layout);
+  layout->separator();
 
   PointerRNA shelf_ptr = active_shelf_ptr_from_context(C);
   if (AssetShelf *shelf = static_cast<AssetShelf *>(shelf_ptr.data)) {
     add_catalog_tabs(*shelf, *layout);
   }
 
-  uiItemSpacer(layout);
+  layout->separator_spacer();
 
-  uiItemPopoverPanel(layout, C, "ASSETSHELF_PT_display", "", ICON_IMGDISPLAY);
-  uiLayout *sub = uiLayoutRow(layout, false);
+  layout->popover(C, "ASSETSHELF_PT_display", "", ICON_IMGDISPLAY);
+  uiLayout *sub = &layout->row(false);
   /* Same as file/asset browser header. */
-  uiLayoutSetUnitsX(sub, 8);
-  uiItemR(sub, &shelf_ptr, "search_filter", UI_ITEM_NONE, "", ICON_VIEWZOOM);
+  sub->ui_units_x_set(8);
+  sub->prop(&shelf_ptr, "search_filter", UI_ITEM_NONE, "", ICON_VIEWZOOM);
 }
 
-void header_regiontype_register(ARegionType *region_type, const int space_type)
+static void header_regiontype_register(ARegionType *region_type, const int space_type)
 {
-  HeaderType *ht = MEM_cnew<HeaderType>(__func__);
-  STRNCPY(ht->idname, "ASSETSHELF_HT_settings");
+  HeaderType *ht = MEM_callocN<HeaderType>(__func__);
+  STRNCPY_UTF8(ht->idname, "ASSETSHELF_HT_settings");
   ht->space_type = space_type;
   ht->region_type = RGN_TYPE_ASSET_SHELF_HEADER;
   ht->draw = asset_shelf_header_draw;
@@ -804,8 +880,13 @@ void header_regiontype_register(ARegionType *region_type, const int space_type)
   };
 
   BLI_addtail(&region_type->headertypes, ht);
+}
 
+void types_register(ARegionType *region_type, const int space_type)
+{
+  header_regiontype_register(region_type, space_type);
   catalog_selector_panel_register(region_type);
+  popover_panel_register(region_type);
 }
 
 /** \} */
@@ -839,6 +920,27 @@ void type_unlink(const Main &bmain, const AssetShelfType &shelf_type)
           BLI_assert((shelf_regiondata->active_shelf == nullptr) ||
                      (shelf_regiondata->active_shelf->type != &shelf_type));
         }
+      }
+    }
+  }
+
+  type_popup_unlink(shelf_type);
+}
+
+/** \} */
+
+/* -------------------------------------------------------------------- */
+/** \name External helpers
+ * \{ */
+
+void show_catalog_in_visible_shelves(const bContext &C, const StringRefNull catalog_path)
+{
+  wmWindowManager *wm = CTX_wm_manager(&C);
+  LISTBASE_FOREACH (wmWindow *, win, &wm->windows) {
+    const bScreen *screen = WM_window_get_active_screen(win);
+    LISTBASE_FOREACH (ScrArea *, area, &screen->areabase) {
+      if (AssetShelf *shelf = asset::shelf::active_shelf_from_area(area)) {
+        settings_set_catalog_path_enabled(*shelf, catalog_path.c_str());
       }
     }
   }
