@@ -210,10 +210,9 @@ static void node_geo_exec(GeoNodeExecParams params)
   }
 
   const Operation operation = params.extract_input<Operation>("Operation");
-  const int iterations = params.extract_input<int>("Iterations");
   const Connectivity connectivity = params.extract_input<Connectivity>("Connectivity");
   const TilePolicy tile_policy = params.extract_input<TilePolicy>("Tiles");
-
+  const int iterations = params.extract_input<int>("Iterations");
   if (iterations <= 0) {
     params.set_output("Grid", std::move(grid));
     return;
