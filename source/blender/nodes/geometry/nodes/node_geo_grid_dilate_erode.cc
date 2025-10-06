@@ -21,11 +21,6 @@
 
 namespace blender::nodes::node_geo_grid_dilate_erode {
 
-enum class Operation : int8_t {
-  Dilate = 0,
-  Erode = 1,
-};
-
 enum class Connectivity : int8_t {
   Face = 0,
   FaceEdge = 1,
@@ -50,12 +45,6 @@ static void node_declare(NodeDeclarationBuilder &b)
   const eNodeSocketDatatype data_type = eNodeSocketDatatype(node->custom1);
   b.add_input(data_type, "Grid").hide_value().structure_type(StructureType::Grid);
   b.add_output(data_type, "Grid").structure_type(StructureType::Grid).align_with_previous();
-
-  static EnumPropertyItem operation_items[] = {
-      {int(Operation::Dilate), "DILATE", 0, "Dilate", "Expand active regions"},
-      {int(Operation::Erode), "ERODE", 0, "Erode", "Shrink active regions"},
-      {0, nullptr, 0, nullptr, nullptr},
-  };
 
   static EnumPropertyItem connectivity_items[] = {
       {int(Connectivity::Face),
@@ -95,12 +84,6 @@ static void node_declare(NodeDeclarationBuilder &b)
       {0, nullptr, 0, nullptr, nullptr},
   };
 
-  b.add_input<decl::Menu>("Operation")
-      .static_items(operation_items)
-      .default_value(MenuValue(Operation::Dilate))
-      .structure_type(StructureType::Single)
-      .optional_label();
-
   b.add_input<decl::Menu>("Connectivity")
       .static_items(connectivity_items)
       .default_value(MenuValue(Connectivity::Face))
@@ -113,12 +96,12 @@ static void node_declare(NodeDeclarationBuilder &b)
       .structure_type(StructureType::Single)
       .optional_label();
 
-  b.add_input<decl::Int>("Iterations")
+  b.add_input<decl::Int>("Steps")
       .default_value(1)
-      .min(0)
+      .min(-100)
       .max(100)
       .structure_type(StructureType::Single)
-      .description("Number of times to apply dilate or erode");
+      .description("Number of times to dilate or erode the active voxels");
 }
 
 static void node_layout(uiLayout *layout, bContext * /*C*/, PointerRNA *ptr)
@@ -160,7 +143,7 @@ static void node_gather_link_search_ops(GatherLinkSearchOpParams &params)
     {
       params.add_item(IFACE_("Grid"), [](LinkSearchOpParams &params) {
         bNode &node = params.add_node("GeometryNodeGridDilateAndErode");
-        params.update_and_connect_available_socket(node, "Iterations");
+        params.update_and_connect_available_socket(node, "Steps");
       });
     }
   }
@@ -219,11 +202,10 @@ static void node_geo_exec(GeoNodeExecParams params)
     return;
   }
 
-  const Operation operation = params.extract_input<Operation>("Operation");
   const Connectivity connectivity = params.extract_input<Connectivity>("Connectivity");
   const TilePolicy tile_policy = params.extract_input<TilePolicy>("Tiles");
-  const int iterations = params.extract_input<int>("Iterations");
-  if (iterations <= 0) {
+  const int steps = params.extract_input<int>("Steps");
+  if (steps == 0) {
     params.set_output("Grid", std::move(grid));
     return;
   }
@@ -234,13 +216,11 @@ static void node_geo_exec(GeoNodeExecParams params)
   bke::VolumeTreeAccessToken tree_token;
   openvdb::GridBase &grid_base = grid.get_for_write().grid_for_write(tree_token);
   bke::volume_grid::to_typed_grid(grid_base, [&](auto &grid) {
-    switch (operation) {
-      case Operation::Dilate:
-        openvdb::tools::dilateActiveValues(grid.tree(), iterations, nn, policy);
-        break;
-      case Operation::Erode:
-        openvdb::tools::erodeActiveValues(grid.tree(), iterations, nn, policy);
-        break;
+    if (steps > 0) {
+      openvdb::tools::dilateActiveValues(grid.tree(), steps, nn, policy);
+    }
+    else {
+      openvdb::tools::erodeActiveValues(grid.tree(), -steps, nn, policy);
     }
   });
 
@@ -275,7 +255,7 @@ static void node_register()
   ntype.ui_name = "Grid Dilate & Erode";
   ntype.ui_description =
       "Dilate or erode the active regions of a grid. This changes which voxels are "
-      "active and nodes not change their values.";
+      "active but nodes not change their values.";
   ntype.nclass = NODE_CLASS_GEOMETRY;
   ntype.initfunc = node_init;
   ntype.gather_link_search_ops = node_gather_link_search_ops;
