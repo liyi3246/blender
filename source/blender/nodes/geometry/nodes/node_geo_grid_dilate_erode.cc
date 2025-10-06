@@ -223,23 +223,14 @@ static void node_geo_exec(GeoNodeExecParams params)
 
   bke::VolumeTreeAccessToken tree_token;
   openvdb::GridBase &grid_base = grid.get_for_write().grid_for_write(tree_token);
-  const VolumeGridType grid_type = bke::volume_grid::get_type(grid_base);
-
-  BKE_volume_grid_type_to_static_type(grid_type, [&](auto type_tag) {
-    using GridT = typename decltype(type_tag)::type;
-    if constexpr (bke::volume_grid::is_supported_grid_type<GridT>) {
-      GridT &typed_grid = static_cast<GridT &>(grid_base);
-      switch (operation) {
-        case Operation::Dilate:
-          openvdb::tools::dilateActiveValues(typed_grid.tree(), iterations, nn, policy);
-          break;
-        case Operation::Erode:
-          openvdb::tools::erodeActiveValues(typed_grid.tree(), iterations, nn, policy);
-          break;
-      }
-    }
-    else {
-      BLI_assert_unreachable();
+  bke::volume_grid::to_typed_grid(grid_base, [&](auto &grid) {
+    switch (operation) {
+      case Operation::Dilate:
+        openvdb::tools::dilateActiveValues(grid.tree(), iterations, nn, policy);
+        break;
+      case Operation::Erode:
+        openvdb::tools::erodeActiveValues(grid.tree(), iterations, nn, policy);
+        break;
     }
   });
 
