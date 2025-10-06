@@ -147,15 +147,14 @@ static void node_gather_link_search_ops(GatherLinkSearchOpParams &params)
 {
   const bNodeSocket &other_socket = params.other_socket();
   const StructureType structure_type = other_socket.runtime->inferred_structure_type;
-  const bool is_grid = structure_type == StructureType::Grid;
-  const bool is_dynamic = structure_type == StructureType::Dynamic;
+  const bool supports_grid = ELEM(structure_type, StructureType::Grid, StructureType::Dynamic);
 
   const std::optional<eNodeSocketDatatype> data_type = node_type_for_socket_type(other_socket);
   if (!data_type) {
     return;
   }
 
-  if (params.in_out() == SOCK_IN && (is_grid || is_dynamic)) {
+  if (params.in_out() == SOCK_IN && supports_grid) {
     params.add_item(IFACE_("Grid"), [data_type](LinkSearchOpParams &params) {
       bNode &node = params.add_node("GeometryNodeGridDilateAndErode");
       node.custom1 = *data_type;
