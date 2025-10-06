@@ -38,50 +38,6 @@ enum class TilePolicy : int8_t {
   Preserve = 2,
 };
 
-static EnumPropertyItem operation_items[] = {
-    {int(Operation::Dilate), "DILATE", 0, "Dilate", "Expand active regions"},
-    {int(Operation::Erode), "ERODE", 0, "Erode", "Shrink active regions"},
-    {0, nullptr, 0, nullptr, nullptr},
-};
-
-static EnumPropertyItem connectivity_items[] = {
-    {int(Connectivity::Face),
-     "FACE",
-     0,
-     "Face",
-     "6-connectivity: affect voxels connected by faces only"},
-    {int(Connectivity::FaceEdge),
-     "FACE_EDGE",
-     0,
-     "Edge",
-     "18-connectivity: affect voxels connected by faces or edges only"},
-    {int(Connectivity::FaceEdgeVertex),
-     "FACE_EDGE_VERTEX",
-     0,
-     "Vertex",
-     "26-connectivity: affect voxels connected by faces, edges, or vertices"},
-    {0, nullptr, 0, nullptr, nullptr},
-};
-
-static EnumPropertyItem tile_policy_items[] = {
-    {int(TilePolicy::Ignore),
-     "IGNORE",
-     0,
-     "Ignore",
-     "Ignore active tiles; they are neither dilated/eroded nor contribute to the operation"},
-    {int(TilePolicy::Expand),
-     "EXPAND",
-     0,
-     "Expand",
-     "Voxelize active tiles, apply operation, and leave in voxelized state"},
-    {int(TilePolicy::Preserve),
-     "PRESERVE",
-     0,
-     "Preserve",
-     "Keep tiles unchanged when possible, only voxelizing if necessary. More memory efficient"},
-    {0, nullptr, 0, nullptr, nullptr},
-};
-
 static void node_declare(NodeDeclarationBuilder &b)
 {
   b.use_custom_socket_order();
@@ -94,6 +50,50 @@ static void node_declare(NodeDeclarationBuilder &b)
   const eNodeSocketDatatype data_type = eNodeSocketDatatype(node->custom1);
   b.add_input(data_type, "Grid").hide_value().structure_type(StructureType::Grid);
   b.add_output(data_type, "Grid").structure_type(StructureType::Grid).align_with_previous();
+
+  static EnumPropertyItem operation_items[] = {
+      {int(Operation::Dilate), "DILATE", 0, "Dilate", "Expand active regions"},
+      {int(Operation::Erode), "ERODE", 0, "Erode", "Shrink active regions"},
+      {0, nullptr, 0, nullptr, nullptr},
+  };
+
+  static EnumPropertyItem connectivity_items[] = {
+      {int(Connectivity::Face),
+       "FACE",
+       0,
+       "Face",
+       "6-connectivity: affect voxels connected by faces only"},
+      {int(Connectivity::FaceEdge),
+       "FACE_EDGE",
+       0,
+       "Edge",
+       "18-connectivity: affect voxels connected by faces or edges only"},
+      {int(Connectivity::FaceEdgeVertex),
+       "FACE_EDGE_VERTEX",
+       0,
+       "Vertex",
+       "26-connectivity: affect voxels connected by faces, edges, or vertices"},
+      {0, nullptr, 0, nullptr, nullptr},
+  };
+
+  static EnumPropertyItem tile_policy_items[] = {
+      {int(TilePolicy::Ignore),
+       "IGNORE",
+       0,
+       "Ignore",
+       "Ignore active tiles; they are neither dilated/eroded nor contribute to the operation"},
+      {int(TilePolicy::Expand),
+       "EXPAND",
+       0,
+       "Expand",
+       "Voxelize active tiles, apply operation, and leave in voxelized state"},
+      {int(TilePolicy::Preserve),
+       "PRESERVE",
+       0,
+       "Preserve",
+       "Keep tiles unchanged when possible, only voxelizing if necessary. More memory efficient"},
+      {0, nullptr, 0, nullptr, nullptr},
+  };
 
   b.add_input<decl::Menu>("Operation")
       .static_items(operation_items)
