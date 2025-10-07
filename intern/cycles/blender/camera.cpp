@@ -12,6 +12,8 @@
 
 #include "util/log.h"
 
+#include "BKE_camera.h"
+
 CCL_NAMESPACE_BEGIN
 
 /* Blender Camera Intermediate: we first convert both the offline and 3d view
@@ -159,8 +161,33 @@ static PanoramaType blender_panorama_type_to_cycles(const BL::Camera::panorama_t
   return PANORAMA_FISHEYE_EQUISOLID;
 }
 
+static bool is_viewport_stereo3d_active(BL::RenderSettings &b_render,
+                                        BL::SpaceView3D &b_v3d,
+                                        BL::RegionView3D &b_rv3d)
+{
+  if (!b_render.use_multiview()) {
+    return false;
+  }
+
+  if (!b_v3d || !b_rv3d) {
+    return false;
+  }
+
+  if (!b_v3d.camera() || (b_v3d.camera().type() != BL::Object::type_CAMERA) ||
+      b_rv3d.view_perspective() != BL::RegionView3D::view_perspective_CAMERA)
+  {
+    return false;
+  }
+
+  return b_v3d.stereo_3d_camera() == BL::SpaceView3D::stereo_3d_camera_LEFT ||
+         b_v3d.stereo_3d_camera() == BL::SpaceView3D::stereo_3d_camera_RIGHT;
+}
+
 static void blender_camera_from_object(BlenderCamera *bcam,
                                        BL::RenderEngine &b_engine,
+                                       BL::RenderSettings &b_render,
+                                       BL::SpaceView3D &b_v3d,
+                                       BL::RegionView3D &b_rv3d,
                                        BL::Object &b_ob,
                                        BL::BlendData &b_data,
                                        bool skip_panorama = false)
@@ -255,7 +282,16 @@ static void blender_camera_from_object(BlenderCamera *bcam,
       bcam->aperture_ratio = 1.0f;
     }
 
-    bcam->shift.x = b_engine.camera_shift_x(b_ob, bcam->use_spherical_stereo);
+    if (is_viewport_stereo3d_active(b_render, b_v3d, b_rv3d)) {
+      const ::RenderData *rd = static_cast<const ::RenderData *>(b_render.ptr.data);
+      const ::Object *camera = static_cast<const ::Object *>(b_ob.ptr.data);
+      const bool is_left = b_v3d.stereo_3d_camera() == BL::SpaceView3D::stereo_3d_camera_LEFT;
+      const char *viewname = is_left ? STEREO_LEFT_NAME : STEREO_RIGHT_NAME;
+      bcam->shift.x = BKE_camera_multiview_shift_x(rd, camera, viewname);
+    }
+    else {
+      bcam->shift.x = b_engine.camera_shift_x(b_ob, bcam->use_spherical_stereo);
+    }
     bcam->shift.y = b_camera.shift_y();
 
     bcam->sensor_width = b_camera.sensor_width();
@@ -694,8 +730,10 @@ void BlenderSync::sync_camera(BL::RenderSettings &b_render,
   BL::Object b_ob = get_camera_object(PointerRNA_NULL, PointerRNA_NULL);
 
   if (b_ob) {
+    BL::SpaceView3D b_v3d(PointerRNA_NULL);
+    BL::RegionView3D b_rv3d(PointerRNA_NULL);
     BL::Array<float, 16> b_ob_matrix;
-    blender_camera_from_object(&bcam, b_engine, b_ob, b_data);
+    blender_camera_from_object(&bcam, b_engine, b_render, b_v3d, b_rv3d, b_ob, b_data);
     b_engine.camera_model_matrix(b_ob, bcam.use_spherical_stereo, b_ob_matrix);
     bcam.matrix = get_transform(b_ob_matrix);
     scene->bake_manager->set_use_camera(b_render.bake().view_from() ==
@@ -712,8 +750,10 @@ void BlenderSync::sync_camera(BL::RenderSettings &b_render,
   /* dicing camera */
   b_ob = BL::Object(RNA_pointer_get(&cscene, "dicing_camera"));
   if (b_ob) {
+    BL::SpaceView3D b_v3d(PointerRNA_NULL);
+    BL::RegionView3D b_rv3d(PointerRNA_NULL);
     BL::Array<float, 16> b_ob_matrix;
-    blender_camera_from_object(&bcam, b_engine, b_ob, b_data);
+    blender_camera_from_object(&bcam, b_engine, b_render, b_v3d, b_rv3d, b_ob, b_data);
     b_engine.camera_model_matrix(b_ob, bcam.use_spherical_stereo, b_ob_matrix);
     bcam.matrix = get_transform(b_ob_matrix);
 
@@ -787,7 +827,9 @@ void BlenderSync::sync_camera_motion(BL::RenderSettings &b_render,
     bcam.pixelaspect.x = b_render.pixel_aspect_x();
     bcam.pixelaspect.y = b_render.pixel_aspect_y();
 
-    blender_camera_from_object(&bcam, b_engine, b_ob, b_data);
+    BL::SpaceView3D b_v3d(PointerRNA_NULL);
+    BL::RegionView3D b_rv3d(PointerRNA_NULL);
+    blender_camera_from_object(&bcam, b_engine, b_render, b_v3d, b_rv3d, b_ob, b_data);
 
     BoundBox2D viewplane;
     float aspectratio;
@@ -829,6 +871,7 @@ static void blender_camera_view_subset(BL::RenderEngine &b_engine,
 
 static void blender_camera_from_view(BlenderCamera *bcam,
                                      BL::RenderEngine &b_engine,
+                                     BL::RenderSettings &b_render,
                                      BL::Scene &b_scene,
                                      BL::BlendData &b_data,
                                      BL::SpaceView3D &b_v3d,
@@ -851,7 +894,8 @@ static void blender_camera_from_view(BlenderCamera *bcam,
     BL::Object b_ob = (b_v3d.use_local_camera()) ? b_v3d.camera() : b_scene.camera();
 
     if (b_ob) {
-      blender_camera_from_object(bcam, b_engine, b_ob, b_data, skip_panorama);
+      blender_camera_from_object(
+          bcam, b_engine, b_render, b_v3d, b_rv3d, b_ob, b_data, skip_panorama);
 
       if (!skip_panorama && (bcam->type == CAMERA_PANORAMA || bcam->type == CAMERA_CUSTOM)) {
         /* in panorama or custom camera view, we map viewplane to camera border */
@@ -936,13 +980,13 @@ static void blender_camera_view_subset(BL::RenderEngine &b_engine,
   /* Get viewport viewplane. */
   BlenderCamera view_bcam(b_render);
   blender_camera_from_view(
-      &view_bcam, b_engine, b_scene, b_data, b_v3d, b_rv3d, width, height, true);
+      &view_bcam, b_engine, b_render, b_scene, b_data, b_v3d, b_rv3d, width, height, true);
 
   blender_camera_viewplane(&view_bcam, width, height, view, view_aspect, sensor_size);
 
   /* Get camera viewplane. */
   BlenderCamera cam_bcam(b_render);
-  blender_camera_from_object(&cam_bcam, b_engine, b_ob, b_data, true);
+  blender_camera_from_object(&cam_bcam, b_engine, b_render, b_v3d, b_rv3d, b_ob, b_data, true);
 
   /* Camera border is affect by aspect, viewport is not. */
   cam_bcam.pixelaspect.x = b_render.pixel_aspect_x();
@@ -1074,7 +1118,8 @@ void BlenderSync::sync_view(BL::SpaceView3D &b_v3d,
 {
   BL::RenderSettings b_render_settings(b_scene.render());
   BlenderCamera bcam(b_render_settings);
-  blender_camera_from_view(&bcam, b_engine, b_scene, b_data, b_v3d, b_rv3d, width, height);
+  blender_camera_from_view(
+      &bcam, b_engine, b_render_settings, b_scene, b_data, b_v3d, b_rv3d, width, height);
   blender_camera_border(
       &bcam, b_engine, b_render_settings, b_scene, b_data, b_v3d, b_rv3d, width, height);
   PointerRNA cscene = RNA_pointer_get(&b_scene.ptr, "cycles");
@@ -1084,7 +1129,7 @@ void BlenderSync::sync_view(BL::SpaceView3D &b_v3d,
   BL::Object b_ob = BL::Object(RNA_pointer_get(&cscene, "dicing_camera"));
   if (b_ob) {
     BL::Array<float, 16> b_ob_matrix;
-    blender_camera_from_object(&bcam, b_engine, b_ob, b_data);
+    blender_camera_from_object(&bcam, b_engine, b_render_settings, b_v3d, b_rv3d, b_ob, b_data);
     b_engine.camera_model_matrix(b_ob, bcam.use_spherical_stereo, b_ob_matrix);
     bcam.matrix = get_transform(b_ob_matrix);
 
