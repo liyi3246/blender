@@ -2647,25 +2647,7 @@ void do_versions_after_linking_500(FileData *fd, Main *bmain)
     }
     FOREACH_NODETREE_END;
   }
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 42)) {
-    FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
-      blender::bke::node_tree_set_type(*ntree);
-      LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
-        if (node->type_legacy == NODE_GROUP) {
-          continue; /* Unsafe while group->id might be null. */
-        }
-        if (ELEM(node->type_legacy,
-                 SH_NODE_MATH,
-                 SH_NODE_COMBINE_COLOR,
-                 SH_NODE_SEPARATE_COLOR,
-                 SH_NODE_MIX))
-        {
-          blender::bke::node_declaration_ensure(*ntree, *node);
-        }
-      }
-    }
-    FOREACH_NODETREE_END;
-  }
+
 
   if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 54)) {
     LISTBASE_FOREACH (Object *, object, &bmain->objects) {
@@ -4009,8 +3991,8 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
       }
     }
   }
-
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 105)) {
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 109)) {
+    /* Legacy Math Node migration and declaration ensure for selected nodes. */
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
       /* Make sure typeinfo is valid if you really must touch socket declarations here. */
       blender::bke::node_tree_set_type(*ntree);
@@ -4018,17 +4000,29 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
         continue;
       }
       LISTBASE_FOREACH (bNode *, node, &ntree->nodes) {
+        /* Initialize storage for legacy-migrated Math nodes that might be missing it. */
         if (node->type_legacy == SH_NODE_MATH && node->storage == nullptr) {
           NodeShaderMath *storage = MEM_callocN<NodeShaderMath>(__func__);
           storage->operation = node->custom1;
           storage->use_clamp = (node->custom2 & SHD_MATH_CLAMP) ? 1 : 0;
           node->storage = storage;
         }
+        /* Ensure declarations for nodes that rely on them (avoiding groups with possibly null id). */
+        if (node->type_legacy == NODE_GROUP) {
+          continue; /* Unsafe while group->id might be null. */
+        }
+        if (ELEM(node->type_legacy,
+                 SH_NODE_MATH,
+                 SH_NODE_COMBINE_COLOR,
+                 SH_NODE_SEPARATE_COLOR,
+                 SH_NODE_MIX))
+        {
+          blender::bke::node_declaration_ensure(*ntree, *node);
+        }
       }
     }
     FOREACH_NODETREE_END;
   }
-
   /**
    * Always bump subversion in BKE_blender_version.h when adding versioning
    * code here, and wrap it inside a MAIN_VERSION_FILE_ATLEAST check.
