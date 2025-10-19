@@ -287,6 +287,12 @@ class USERPREF_PT_interface_accessibility(InterfacePanel, CenterAlignMixIn, Pane
 
         flow.prop(view, "use_reduce_motion")
 
+        col = layout.column(heading="Mouse Cursors", align=True)
+        col.prop(view, "use_internal_cursors")
+        col.prop(view, "scale_cursors")
+        col.prop(view, "invert_cursors")
+        col.prop(view, "flip_cursors")
+
 
 class USERPREF_PT_interface_editors(InterfacePanel, CenterAlignMixIn, Panel):
     bl_label = "Editors"

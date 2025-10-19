@@ -824,6 +824,10 @@ typedef enum eUserpref_UI_Flag2 {
   USER_REGION_OVERLAP = (1 << 1),
   USER_UIFLAG2_UNUSED_2 = (1 << 2),
   USER_UIFLAG2_UNUSED_3 = (1 << 3), /* dirty */
+  USER_CURSOR_USE_INTERNAL = (1 << 4),
+  USER_CURSOR_UI_SCALE = (1 << 5),
+  USER_CURSOR_INVERT = (1 << 6),
+  USER_CURSOR_FLIP = (1 << 7),
 } eUserpref_UI_Flag2;
 
 /** #UserDef.gpu_flag */
