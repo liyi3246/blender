@@ -279,10 +279,10 @@ void AssetCatalogTreeViewItem::on_activate(bContext & /*C*/)
 
 void AssetCatalogTreeViewItem::build_row(uiLayout &row)
 {
+  const std::string label_override = CTX_IFACE_(BLT_I18NCONTEXT_ASSET, label_);
   /* Show "*" to the left for consistency with unsaved files in the title bar. */
-  const std::string label_override = catalog_item_.has_unsaved_changes() ? ("* " + label_) :
-                                                                           label_;
-  this->add_label(row, label_override);
+  this->add_label(row,
+                  catalog_item_.has_unsaved_changes() ? "* " + label_override : label_override);
 
   if (!is_hovered()) {
     return;
