@@ -870,7 +870,7 @@ static std::string run_node_group_get_description(bContext *C,
   if (!asset->get_metadata().description) {
     return "";
   }
-  return asset->get_metadata().description;
+  return TIP_(asset->get_metadata().description);
 }
 
 static void run_node_group_ui(bContext *C, wmOperator *op)
