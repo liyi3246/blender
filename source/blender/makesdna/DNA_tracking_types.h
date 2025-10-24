@@ -267,7 +267,7 @@ typedef struct MovieTrackingSettings {
   float default_weight;
 
   /** Flags describes motion type. */
-  short motion_flag;
+  short solver;
 
   /* ** common tracker settings ** */
   /** Speed of tracking. */
@@ -520,11 +520,11 @@ typedef enum eTrackFrameMatch {
   TRACK_MATCH_PREVIOUS_FRAME = 1,
 } eTrackFrameMatch;
 
-/** #MovieTrackingSettings.motion_flag */
+/** #MovieTrackingSettings.solver */
 enum {
-  TRACKING_MOTION_TRIPOD = (1 << 0),
-
-  TRACKING_MOTION_MODAL = (TRACKING_MOTION_TRIPOD),
+  TRACKING_MOTION_INCREMENTAL = 0,
+  TRACKING_MOTION_MODAL = 1,
+  TRACKING_MOTION_GLOBAL = 2,
 };
 
 /** #MovieTrackingSettings.speed */
