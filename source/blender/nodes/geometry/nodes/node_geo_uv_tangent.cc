@@ -20,22 +20,22 @@ static EnumPropertyItem method_items[] = {
     {int(Method::Exact),
      "EXACT",
      0,
-     "Exact",
-     "Calculation using the MikkTSpace library, consistent with tangents used elsewhere in "
-     "Blender"},
+     N_("Exact"),
+     N_("Calculation using the MikkTSpace library, consistent with tangents used elsewhere in "
+        "Blender")},
     {int(Method::Fast),
      "FAST",
      0,
-     "Fast",
-     "Significantly faster method that approximates tangents interpolated across face corners "
-     "with matching UVs. For a value actually tangential to the surface, use the cross product "
-     "with the normal."},
+     N_("Fast"),
+     N_("Significantly faster method that approximates tangents interpolated across face corners "
+        "with matching UVs. For a value actually tangential to the surface, use the cross product "
+        "with the normal.")},
     {0, nullptr, 0, nullptr, nullptr},
 };
 
 static void node_declare(NodeDeclarationBuilder &b)
 {
-  b.add_input<decl::Menu>("Method").static_items(method_items);
+  b.add_input<decl::Menu>("Method").static_items(method_items).optional_label();
   b.add_input<decl::Vector>("UV").dimensions(2).subtype(PROP_XYZ).supports_field();
   b.add_output<decl::Vector>("Tangent").field_source_reference_all();
 }
