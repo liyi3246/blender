@@ -298,6 +298,20 @@ typedef struct MovieTrackingSettings {
   /* set object scale */
   /** Distance between two bundles used for object scaling. */
   float object_distance;
+
+  /** Minimum features per-frame, will detect features if there aren't enough. */
+  short default_detect_min_features;
+  /** Margin from frame boundaries. */
+  short default_detect_margin;
+  /** Minimal distance accepted between two features. */
+  short default_detect_min_distance;
+
+  char _pad1[2];
+
+  /** Threshold level to consider feature good enough for tracking. */
+  float default_detect_threshold;
+
+  char _pad2[4];
 } MovieTrackingSettings;
 
 typedef struct MovieTrackingStabilization {

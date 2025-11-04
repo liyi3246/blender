@@ -589,6 +589,8 @@ void BKE_tracking_refine_marker(struct MovieClip *clip,
  * 2D tracking using auto-track pipeline.
  */
 
+typedef bool (* DetectAndTrackStepCallback)(void* user_data, int frame);
+
 struct AutoTrackContext *BKE_autotrack_context_new(struct MovieClip *clip,
                                                    struct MovieClipUser *user,
                                                    bool is_backwards);
@@ -598,6 +600,13 @@ void BKE_autotrack_context_sync(struct AutoTrackContext *context);
 void BKE_autotrack_context_sync_user(struct AutoTrackContext *context, struct MovieClipUser *user);
 void BKE_autotrack_context_finish(struct AutoTrackContext *context);
 void BKE_autotrack_context_free(struct AutoTrackContext *context);
+void BKE_autotrack_context_detect_and_track(struct AutoTrackContext *context,
+                                            int min_features,
+                                            int margin,
+                                            int min_distance,
+                                            double threshold,
+                                            void* user_data,
+                                            DetectAndTrackStepCallback callback);
 
 /* --------------------------------------------------------------------
  * Plane tracking.
