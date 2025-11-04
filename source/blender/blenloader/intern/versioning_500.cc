@@ -4137,6 +4137,18 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
       });
     }
   }
+
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 500, 115)) {
+    FOREACH_NODETREE_BEGIN (bmain, node_tree, id) {
+      if (ELEM(GS(id->name), ID_MA, ID_LA, ID_WO, ID_TE, ID_SCE, ID_LS)) {
+        /* These node trees should not have interface sockets. However, in some files they were
+         * added through the Python API. Remove these interface sockets here before they cause
+         * problems further down the line. */
+        version_node_tree_clear_interface(*node_tree);
+      }
+    }
+    FOREACH_NODETREE_END;
+  }
   if (!MAIN_VERSION_FILE_ATLEAST(bmain, 501, 5)) {
     /* Legacy Math Node migration and declaration ensure for selected nodes. */
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
