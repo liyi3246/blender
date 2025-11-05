@@ -1196,8 +1196,8 @@ static std::unique_ptr<uiTooltipData> ui_tooltip_data_from_button_or_extra_icon(
         if ((RNA_property_flag(rnaprop) & PROP_PATH_SUPPORTS_BLEND_RELATIVE) == 0) {
           if (BLI_path_is_rel(but->drawstr.c_str())) {
             UI_tooltip_text_field_add(*data,
-                                      "Warning: the blend-file relative path prefix \"//\" "
-                                      "is not supported for this property.",
+                                      TIP_("Warning: the blend-file relative path prefix \"//\" "
+                                           "is not supported for this property."),
                                       {},
                                       UI_TIP_STYLE_NORMAL,
                                       UI_TIP_LC_ALERT);
@@ -1784,8 +1784,11 @@ static void ui_tooltip_from_image(Image &ima, uiTooltipData &data)
     MovieReader *anim = static_cast<ImageAnim *>(ima.anims.first)->anim;
     if (anim) {
       int duration = MOV_get_duration_frames(anim, IMB_TC_RECORD_RUN);
-      UI_tooltip_text_field_add(
-          data, fmt::format("Frames: {}", duration), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_NORMAL);
+      UI_tooltip_text_field_add(data,
+                                fmt::format(TIP_("Frames: {}"), duration),
+                                {},
+                                UI_TIP_STYLE_NORMAL,
+                                UI_TIP_LC_NORMAL);
     }
   }
 
@@ -1844,7 +1847,7 @@ static void ui_tooltip_from_clip(MovieClip &clip, uiTooltipData &data)
 
     UI_tooltip_text_field_add(
         data,
-        fmt::format("Frames: {}", MOV_get_duration_frames(anim, IMB_TC_RECORD_RUN)),
+        fmt::format(TIP_("Frames: {}"), MOV_get_duration_frames(anim, IMB_TC_RECORD_RUN)),
         {},
         UI_TIP_STYLE_NORMAL,
         UI_TIP_LC_NORMAL);

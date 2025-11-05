@@ -48,7 +48,8 @@ static void uiTemplateRecentFiles_tooltip_func(bContext & /*C*/,
   UI_tooltip_text_field_add(tip, {}, {}, UI_TIP_STYLE_SPACER, UI_TIP_LC_NORMAL);
 
   if (!BLI_exists(path)) {
-    UI_tooltip_text_field_add(tip, N_("File Not Found"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
+    UI_tooltip_text_field_add(
+        tip, TIP_("File Not Found"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
     return;
   }
 
@@ -85,11 +86,11 @@ static void uiTemplateRecentFiles_tooltip_func(bContext & /*C*/,
     BLI_filelist_entry_datetime_to_string(
         nullptr, int64_t(status.st_mtime), false, time_st, date_str, &is_today, &is_yesterday);
     if (is_today || is_yesterday) {
-      day_string = (is_today ? N_("Today") : N_("Yesterday")) + std::string(" ");
+      day_string = (is_today ? TIP_("Today") : TIP_("Yesterday")) + std::string(" ");
     }
     UI_tooltip_text_field_add(tip,
                               fmt::format("{}: {}{}{}",
-                                          N_("Modified"),
+                                          TIP_("Modified"),
                                           day_string,
                                           (is_today || is_yesterday) ? "" : date_str,
                                           (is_today || is_yesterday) ? time_st : ""),
@@ -100,8 +101,11 @@ static void uiTemplateRecentFiles_tooltip_func(bContext & /*C*/,
     if (status.st_size > 0) {
       char size[16];
       BLI_filelist_entry_size_to_string(nullptr, status.st_size, false, size);
-      UI_tooltip_text_field_add(
-          tip, fmt::format("{}: {}", N_("Size"), size), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_NORMAL);
+      UI_tooltip_text_field_add(tip,
+                                fmt::format("{}: {}", TIP_("Size"), size),
+                                {},
+                                UI_TIP_STYLE_NORMAL,
+                                UI_TIP_LC_NORMAL);
     }
   }
 

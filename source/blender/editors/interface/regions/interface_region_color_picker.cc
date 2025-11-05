@@ -683,7 +683,7 @@ static void ui_block_colorpicker(const bContext * /*C*/,
     auto colorspace_tip_func = [](bContext & /*C*/, uiTooltipData &tip, uiBut *but, void *space) {
       UI_tooltip_text_field_add(tip, but->tip, {}, UI_TIP_STYLE_HEADER, UI_TIP_LC_NORMAL, false);
       UI_tooltip_text_field_add(tip,
-                                IFACE_("Color Space: ") +
+                                TIP_("Color Space: ") +
                                     std::string(static_cast<const char *>(space)),
                                 {},
                                 UI_TIP_STYLE_NORMAL,
@@ -998,7 +998,7 @@ static void ui_block_colorpicker(const bContext * /*C*/,
         const bool *has_alpha = static_cast<bool *>(has_alpha_ptr);
         if (*has_alpha) {
           UI_tooltip_text_field_add(tip,
-                                    "Hex triplet for color with alpha (#RRGGBBAA).",
+                                    TIP_("Hex triplet for color with alpha (#RRGGBBAA)."),
                                     {},
                                     UI_TIP_STYLE_HEADER,
                                     UI_TIP_LC_NORMAL,
@@ -1006,14 +1006,14 @@ static void ui_block_colorpicker(const bContext * /*C*/,
         }
         else {
           UI_tooltip_text_field_add(tip,
-                                    "Hex triplet for color (#RRGGBB).",
+                                    TIP_("Hex triplet for color (#RRGGBB)."),
                                     {},
                                     UI_TIP_STYLE_HEADER,
                                     UI_TIP_LC_NORMAL,
                                     false);
         }
         UI_tooltip_text_field_add(
-            tip, "Gamma corrected", {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_NORMAL, false);
+            tip, TIP_("Gamma corrected"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_NORMAL, false);
       };
   UI_but_func_tooltip_custom_set(
       bt, bt_tooltip_func, static_cast<void *>(&cpicker->has_alpha), nullptr);

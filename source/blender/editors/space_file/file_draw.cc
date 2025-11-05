@@ -169,22 +169,22 @@ static void file_draw_tooltip_custom_func(bContext & /*C*/,
 
     if (file->redirection_path) {
       UI_tooltip_text_field_add(tip,
-                                fmt::format("{}: {}", N_("Link target"), file->redirection_path),
+                                fmt::format("{}: {}", TIP_("Link target"), file->redirection_path),
                                 {},
                                 UI_TIP_STYLE_NORMAL,
                                 UI_TIP_LC_NORMAL);
     }
     if (file->attributes & FILE_ATTR_OFFLINE) {
       UI_tooltip_text_field_add(
-          tip, N_("This file is offline"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
+          tip, TIP_("This file is offline"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
     }
     if (file->attributes & FILE_ATTR_READONLY) {
       UI_tooltip_text_field_add(
-          tip, N_("This file is read-only"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
+          tip, TIP_("This file is read-only"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
     }
     if (file->attributes & (FILE_ATTR_SYSTEM | FILE_ATTR_RESTRICTED)) {
       UI_tooltip_text_field_add(
-          tip, N_("This is a restricted system file"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
+          tip, TIP_("This is a restricted system file"), {}, UI_TIP_STYLE_NORMAL, UI_TIP_LC_ALERT);
     }
 
     if (file->typeflag & (FILE_TYPE_BLENDER | FILE_TYPE_BLENDER_BACKUP)) {
@@ -266,12 +266,12 @@ static void file_draw_tooltip_custom_func(bContext & /*C*/,
         {
           UI_tooltip_text_field_add(
               tip,
-              fmt::format("{} {} @ {} {}", value1, N_("Frames"), value2, N_("FPS")),
+              fmt::format("{} {} @ {} {}", value1, TIP_("Frames"), value2, TIP_("FPS")),
               {},
               UI_TIP_STYLE_NORMAL,
               UI_TIP_LC_NORMAL);
           UI_tooltip_text_field_add(tip,
-                                    fmt::format("{} {}", value3, N_("seconds")),
+                                    fmt::format("{} {}", value3, TIP_("seconds")),
                                     {},
                                     UI_TIP_STYLE_NORMAL,
                                     UI_TIP_LC_NORMAL);
@@ -296,11 +296,11 @@ static void file_draw_tooltip_custom_func(bContext & /*C*/,
     BLI_filelist_entry_datetime_to_string(
         nullptr, file->time, false, time_str, date_str, &is_today, &is_yesterday);
     if (is_today || is_yesterday) {
-      day_string = (is_today ? N_("Today") : N_("Yesterday")) + std::string(" ");
+      day_string = (is_today ? TIP_("Today") : TIP_("Yesterday")) + std::string(" ");
     }
     UI_tooltip_text_field_add(tip,
                               fmt::format("{}: {}{}{}",
-                                          N_("Modified"),
+                                          TIP_("Modified"),
                                           day_string,
                                           (is_today || is_yesterday) ? "" : date_str,
                                           (is_today || is_yesterday) ? time_str : ""),
@@ -316,14 +316,14 @@ static void file_draw_tooltip_custom_func(bContext & /*C*/,
         BLI_str_format_uint64_grouped(size_full, file->size);
         UI_tooltip_text_field_add(
             tip,
-            fmt::format("{}: {} ({} {})", N_("Size"), size, size_full, N_("bytes")),
+            fmt::format("{}: {} ({} {})", TIP_("Size"), size, size_full, TIP_("bytes")),
             {},
             UI_TIP_STYLE_NORMAL,
             UI_TIP_LC_NORMAL);
       }
       else {
         UI_tooltip_text_field_add(tip,
-                                  fmt::format("{}: {}", N_("Size"), size),
+                                  fmt::format("{}: {}", TIP_("Size"), size),
                                   {},
                                   UI_TIP_STYLE_NORMAL,
                                   UI_TIP_LC_NORMAL);
