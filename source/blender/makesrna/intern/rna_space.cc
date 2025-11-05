@@ -814,7 +814,8 @@ static void rna_Space_bool_from_region_flag_update_by_type(bContext *C,
   if (region) {
     /* Only support animation when the area is in the current context. */
     if (region->overlap && (area == CTX_wm_area(C))) {
-      bool animated = region->overlap && (area == CTX_wm_area(C));
+      bool animated = region->overlap && (area == CTX_wm_area(C)) &&
+                      !(U.uiflag & USER_REDUCE_MOTION);
       if (region->regiontype == RGN_TYPE_TOOL_HEADER && (region->flag & RGN_FLAG_HIDDEN)) {
         ARegion *header = BKE_area_find_region_type(area, RGN_TYPE_HEADER);
         if (header->runtime->regiontimer) {
@@ -826,6 +827,9 @@ static void rna_Space_bool_from_region_flag_update_by_type(bContext *C,
       }
       if (animated) {
         ED_region_visibility_change_update_animated(C, area, region);
+      }
+      else {
+        ED_region_visibility_change_update(C, area, region);
       }
     }
     else if (region_flag == RGN_FLAG_HIDDEN_BY_USER) {
