@@ -2672,8 +2672,9 @@ static int arg_handle_python_exit_code_set(int argc, const char **argv, void * /
 }
 
 static const char arg_handle_python_use_system_env_set_doc[] =
-    "\n\t"
-    "Allow Python to use system environment variables such as 'PYTHONPATH'.";
+    "\n"
+    "\tAllow Python to use system environment variables such as 'PYTHONPATH'.\n"
+    "\tThis also enables user environment, see: '--python-use-user-env'.";
 static int arg_handle_python_use_system_env_set(int /*argc*/,
                                                 const char ** /*argv*/,
                                                 void * /*data*/)

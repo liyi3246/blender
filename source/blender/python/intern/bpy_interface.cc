@@ -707,6 +707,16 @@ void BPY_python_use_system_env()
 {
   BLI_assert(!Py_IsInitialized());
   py_use_system_env = true;
+
+  /* NOTE: it's debatable if enabling the system-environment should enable the user-environment.
+   *
+   * While in principle it's possible a developer wants to access user site-packages
+   * in an otherwise isolated environment. The intent with the system-environment was
+   * to disable all isolation, so Python developers have a convenient way to access
+   * the full Python environment.
+   *
+   * Having to pass in multiple arguments to achieve this goes against the original intention. */
+  py_use_user_env = true;
 }
 
 void BPY_python_use_user_env()
