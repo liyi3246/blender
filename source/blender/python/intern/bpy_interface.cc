@@ -350,7 +350,10 @@ void BPY_python_start(bContext *C, int argc, const char **argv)
 
   /* It's necessary to disable isolation so `user-site-packages` can be used.
    * Leave everything else disabled (mainly environment variables). */
-  const int isolated_override = (py_use_system_env == false) && (py_use_user_env == true) ? 0 : -1;
+  const std::optional<bool> isolated_override = ((py_use_system_env == false) &&
+                                                 (py_use_user_env == true)) ?
+                                                    std::optional(false) :
+                                                    std::nullopt;
 
   /* #PyPreConfig (early-configuration). */
   {
@@ -374,8 +377,8 @@ void BPY_python_start(bContext *C, int argc, const char **argv)
       PyPreConfig_InitIsolatedConfig(&preconfig);
     }
 
-    if (isolated_override != -1) {
-      preconfig.isolated = isolated_override;
+    if (isolated_override) {
+      preconfig.isolated = isolated_override.value();
     }
 
     /* Force UTF8 on all platforms, since this is what's used for Blender's internal strings,
@@ -423,8 +426,8 @@ void BPY_python_start(bContext *C, int argc, const char **argv)
       config.install_signal_handlers = 1;
     }
 
-    if (isolated_override != -1) {
-      config.isolated = isolated_override;
+    if (isolated_override) {
+      config.isolated = isolated_override.value();
     }
 
     /* Suppress error messages when calculating the module search path.
