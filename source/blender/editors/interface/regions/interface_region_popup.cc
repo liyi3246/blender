@@ -1142,4 +1142,128 @@ void UI_alert(bContext *C,
   UI_popup_block_ex(C, ui_alert_create, ui_alert_ok, ui_alert_cancel, data, nullptr);
 }
 
+/************************/
+
+#define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
+#define UI_NOTIFICATION_SHADOW_WIDTH (10.0f * UI_SCALE_FAC)
+
+struct uiNotificationData {
+  bScreen *screen;
+  std::string message;
+  int icon;
+  float bg_color[4];
+  float text_color[4];
+};
+
+static void ui_notification_region_draw(const bContext *C,
+                                        uiNotificationData *data,
+                                        ARegion *region)
+{
+  const float corner_radius = 4.0f * UI_SCALE_FAC;
+  const float outline_width = U.pixelsize;
+  rctf rect = {0.0f, region->winx, 0.0f, region->winy};
+  BLI_rctf_pad(&rect, -UI_NOTIFICATION_SHADOW_WIDTH, -UI_NOTIFICATION_SHADOW_WIDTH);
+  UI_draw_roundbox_corner_set(UI_CNR_ALL);
+  UI_draw_roundbox_4fv_ex(
+      &rect, data->bg_color, nullptr, 1.0f, nullptr, outline_width, corner_radius);
+  ui_draw_dropshadow(&rect, corner_radius, UI_NOTIFICATION_SHADOW_WIDTH, 1.0f, 0.5f);
+  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f};
+  UI_draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline, outline_width, corner_radius);
+
+  UI_icon_draw_ex(rect.xmin + (7.0f * UI_SCALE_FAC),
+                  rect.ymin + (5.0f * UI_SCALE_FAC),
+                  data->icon,
+                  1.0f / UI_SCALE_FAC,
+                  1.0f,
+                  0.0f,
+                  nullptr,
+                  true,
+                  nullptr);
+
+  const uiStyle *style = UI_style_get_dpi();
+  UI_fontstyle_set(&style->widget);
+  BLF_color4fv(style->widget.uifont_id, data->text_color);
+  BLF_position(style->widget.uifont_id,
+               rect.xmin + (28 * UI_SCALE_FAC),
+               rect.ymin + (10 * UI_SCALE_FAC),
+               0.0f);
+  BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
+}
+
+static void ui_notification_region_draw_fn(const bContext *C, ARegion *region)
+{
+  /* Draw entire region here when not animating. */
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  ui_notification_region_draw(C, data, region);
+}
+
+static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *region)
+{
+  /* Draw entire region here every draw loop onlywhile animating. */
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  ui_notification_region_draw(C, data, region);
+}
+
+static void ui_notification_region_free_fn(ARegion *region)
+{
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  MEM_delete(data);
+  region->regiondata = nullptr;
+}
+
+static void ui_notification_region_listen_fn(const wmRegionListenerParams *params)
+{
+  uiNotificationData *data = static_cast<uiNotificationData *>(params->region->regiondata);
+}
+
+static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
+{
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+
+  const uiStyle *style = UI_style_get_dpi();
+  UI_fontstyle_set(&style->widget);
+  int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
+  const int width = text_width + (38 * UI_SCALE_FAC);
+
+  wmWindow *win = CTX_wm_window(C);
+  region->winrct.xmin = (win->sizex - width) / 2;
+  region->winrct.xmax = region->winrct.xmin + width;
+  region->winrct.ymin = 0;
+  region->winrct.ymax = region->winrct.ymin + UI_NOTIFICATION_HEIGHT;
+  BLI_rcti_pad(&region->winrct, UI_NOTIFICATION_SHADOW_WIDTH, UI_NOTIFICATION_SHADOW_WIDTH);
+  ED_region_update_rect(region);
+}
+
+void UI_notification(bScreen *screen,
+                     blender::StringRef message,
+                     int icon,
+                     eReportType report_type)
+{
+  uiNotificationData *data = MEM_new<uiNotificationData>(__func__);
+  data->message = message;
+  data->icon = icon;
+  data->screen = screen;
+  UI_GetThemeColor4fv(TH_INFO, data->bg_color);
+  UI_GetThemeColorType4fv(TH_INFO_SELECTED_TEXT, SPACE_INFO, data->text_color);
+
+  ARegion *region = ui_region_temp_add(screen);
+  region->regiondata = data;
+  region->flag |= RGN_FLAG_NOTIFICATION;
+
+  static ARegionType type;
+  memset(&type, 0, sizeof(ARegionType));
+  region->runtime->type = &type;
+  region->runtime->visible = true;
+  type.layout = ui_notification_region_layout_fn;
+  type.free = ui_notification_region_free_fn;
+  type.listener = ui_notification_region_listen_fn;
+  type.regionid = RGN_TYPE_TEMPORARY;
+
+  /* This is called...*/
+  type.draw = ui_notification_region_draw_fn;
+
+  /* But can't figure out how to trigger this: */
+  type.draw_overlay = ui_notification_region_draw_overlay_fn;
+}
+
 /** \} */

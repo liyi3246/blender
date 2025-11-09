@@ -301,3 +301,8 @@ void UI_alert(bContext *C,
               blender::StringRef message,
               eAlertIcon icon,
               bool compact);
+
+void UI_notification(bScreen *screen,
+                     blender::StringRef message,
+                     int icon = ICON_INFO,
+                     eReportType report_type = RPT_INFO);

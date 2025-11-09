@@ -555,55 +555,37 @@ uiLayout *UI_popup_menu_layout(uiPopupMenu *pup)
 
 void UI_popup_menu_reports(bContext *C, ReportList *reports)
 {
-  uiPopupMenu *pup = nullptr;
-  uiLayout *layout;
-
   if (!CTX_wm_window(C)) {
     return;
   }
 
   BKE_reports_lock(reports);
 
+  std::string title;
+  std::string message;
   LISTBASE_FOREACH (Report *, report, &reports->list) {
-    int icon;
-    const char *msg, *msg_next;
-
-    if (report->type < reports->printlevel) {
-      continue;
-    }
-
-    if (pup == nullptr) {
-      char title[UI_MAX_DRAW_STR];
-      SNPRINTF_UTF8(title, "%s: %s", RPT_("Report"), report->typestr);
-      /* popup_menu stuff does just what we need (but pass meaningful block name) */
-      pup = UI_popup_menu_begin_ex(C, title, __func__, ICON_NONE);
-      layout = UI_popup_menu_layout(pup);
+    if (report->type >= reports->printlevel) {
+      if (title.empty()) {
+        title + report->typestr;
+      }
+      if (!message.empty()) {
+        message += " ";
+      }
+      message += report->message;
     }
     else {
-      layout->separator();
+      UI_notification(CTX_wm_screen(C),
+                      report->message,
+                      UI_icon_from_report_type(report->type),
+                      eReportType(report->type));
     }
+  }
 
-    /* split each newline into a label */
-    msg = report->message;
-    icon = UI_icon_from_report_type(report->type);
-    do {
-      char buf[UI_MAX_DRAW_STR];
-      msg_next = strchr(msg, '\n');
-      if (msg_next) {
-        msg_next++;
-        BLI_strncpy_utf8(buf, msg, std::min(sizeof(buf), size_t(msg_next - msg)));
-        msg = buf;
-      }
-      layout->label(msg, icon);
-      icon = ICON_NONE;
-    } while ((msg = msg_next) && *msg);
+  if (!message.empty()) {
+    UI_alert(C, title, message, eAlertIcon::ALERT_ICON_ERROR, false);
   }
 
   BKE_reports_unlock(reports);
-
-  if (pup) {
-    UI_popup_menu_end(C, pup);
-  }
 }
 
 static void ui_popup_menu_create_from_menutype(bContext *C,
