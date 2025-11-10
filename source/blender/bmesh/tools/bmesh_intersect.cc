@@ -26,12 +26,13 @@
 #include "BLI_math_geom.h"
 #include "BLI_math_vector.h"
 #include "BLI_memarena.h"
+#include "BLI_set.hh"
 #include "BLI_sort_utils.h"
 #include "BLI_utildefines.h"
+#include "BLI_vector.hh"
 
 #include "BLI_utildefines_stack.h"
 
-#include "BLI_buffer.h"
 #include "BLI_kdopbvh.hh"
 
 #include "bmesh.hh"
@@ -155,7 +156,7 @@ static bool ghash_insert_link(GHash *gh, void *key, void *val, bool use_test, Me
   return true;
 }
 
-struct vert_sort_t {
+struct VertSort {
   float val;
   BMVert *v;
 };
@@ -165,7 +166,7 @@ static void edge_verts_sort(const float co[3], LinkBase *v_ls_base)
 {
   /* not optimal but list will be typically < 5 */
   uint i;
-  vert_sort_t *vert_sort = BLI_array_alloca(vert_sort, v_ls_base->list_len);
+  VertSort *vert_sort = BLI_array_alloca(vert_sort, v_ls_base->list_len);
   LinkNode *node;
 
   BLI_assert(v_ls_base->list_len > 1);
@@ -844,7 +845,7 @@ finally:
 
 struct RaycastData {
   const float **looptris;
-  BLI_Buffer *z_buffer;
+  blender::Vector<float, 64> *z_buffer;
 };
 
 #  ifdef USE_KDOPBVH_WATERTIGHT
@@ -886,14 +887,14 @@ static void raycast_callback(void *userdata,
 #  ifdef USE_DUMP
       printf("%s: Adding depth %f\n", __func__, dist);
 #  endif
-      BLI_buffer_append(raycast_data->z_buffer, float, dist);
+      raycast_data->z_buffer->append(dist);
     }
   }
 }
 
 static int isect_bvhtree_point_v3(BVHTree *tree, const float **looptris, const float co[3])
 {
-  BLI_buffer_declare_static(float, z_buffer, BLI_BUFFER_NOP, 64);
+  blender::Vector<float, 64> z_buffer;
 
   RaycastData raycast_data = {
       looptris,
@@ -917,10 +918,10 @@ static int isect_bvhtree_point_v3(BVHTree *tree, const float **looptris, const f
 
   int num_isect;
 
-  if (z_buffer.count == 0) {
+  if (z_buffer.is_empty()) {
     num_isect = 0;
   }
-  else if (z_buffer.count == 1) {
+  else if (z_buffer.size() == 1) {
     num_isect = 1;
   }
   else {
@@ -928,19 +929,17 @@ static int isect_bvhtree_point_v3(BVHTree *tree, const float **looptris, const f
     const float eps = FLT_EPSILON * 10;
     num_isect = 1; /* always count first */
 
-    qsort(z_buffer.data, z_buffer.count, sizeof(float), BLI_sortutil_cmp_float);
+    std::sort(z_buffer.begin(), z_buffer.end());
 
-    const float *depth_arr = static_cast<const float *>(z_buffer.data);
+    const float *depth_arr = z_buffer.data();
     float depth_last = depth_arr[0];
 
-    for (uint i = 1; i < z_buffer.count; i++) {
+    for (uint i = 1; i < z_buffer.size(); i++) {
       if (depth_arr[i] - depth_last > eps) {
         depth_last = depth_arr[i];
         num_isect++;
       }
     }
-
-    BLI_buffer_free(&z_buffer);
   }
 
   //  return (num_isect & 1) == 1;
@@ -1410,14 +1409,14 @@ bool BM_mesh_intersect(BMesh *bm,
 
     /* Remove verts! */
     {
-      GSet *verts_invalid = BLI_gset_ptr_new(__func__);
+      blender::Set<BMVert *> verts_invalid;
 
       for (node = s.vert_dissolve; node; node = node->next) {
         /* arena allocated, don't free */
         BMVert *v = static_cast<BMVert *>(node->link);
         if (BM_elem_flag_test(v, BM_ELEM_TAG)) {
           if (!v->e) {
-            BLI_gset_add(verts_invalid, v);
+            verts_invalid.add(v);
             BM_vert_kill(bm, v);
           }
         }
@@ -1426,8 +1425,7 @@ bool BM_mesh_intersect(BMesh *bm,
       {
         uint i;
         for (i = 0; i < STACK_SIZE(splice_ls); i++) {
-          if (!BLI_gset_haskey(verts_invalid, splice_ls[i][0]) &&
-              !BLI_gset_haskey(verts_invalid, splice_ls[i][1]))
+          if (!verts_invalid.contains(splice_ls[i][0]) && !verts_invalid.contains(splice_ls[i][1]))
           {
             if (!BM_edge_exists(UNPACK2(splice_ls[i])) &&
                 !BM_vert_splice_check_double(UNPACK2(splice_ls[i])))
@@ -1437,8 +1435,6 @@ bool BM_mesh_intersect(BMesh *bm,
           }
         }
       }
-
-      BLI_gset_free(verts_invalid, nullptr);
     }
 
     MEM_freeN(splice_ls);
@@ -1514,7 +1510,7 @@ bool BM_mesh_intersect(BMesh *bm,
 
     /* group vars */
     int *groups_array;
-    int(*group_index)[2];
+    int (*group_index)[2];
     int group_tot;
     int i;
     BMFace **ftable;

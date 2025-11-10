@@ -8,51 +8,62 @@
 
 #include <cmath>
 
-#include "BKE_node.hh"
 #include "BLI_math_base.hh"
 #include "BLI_math_matrix_types.hh"
 #include "BLI_math_vector_types.hh"
 
-#include "UI_interface.hh"
-#include "UI_resources.hh"
-
 #include "GPU_shader.hh"
+
+#include "BKE_node.hh"
 
 #include "COM_node_operation.hh"
 #include "COM_utilities.hh"
 
 #include "node_composite_util.hh"
 
-/* **************** SCALAR MATH ******************** */
-
 namespace blender::nodes::node_composite_boxmask_cc {
+
+static const EnumPropertyItem operation_items[] = {
+    {CMP_NODE_MASKTYPE_ADD, "ADD", 0, N_("Add"), ""},
+    {CMP_NODE_MASKTYPE_SUBTRACT, "SUBTRACT", 0, N_("Subtract"), ""},
+    {CMP_NODE_MASKTYPE_MULTIPLY, "MULTIPLY", 0, N_("Multiply"), ""},
+    {CMP_NODE_MASKTYPE_NOT, "NOT", 0, N_("Not"), ""},
+    {0, nullptr, 0, nullptr, nullptr},
+};
 
 static void cmp_node_boxmask_declare(NodeDeclarationBuilder &b)
 {
-  b.add_input<decl::Float>("Mask").subtype(PROP_FACTOR).default_value(0.0f).min(0.0f).max(1.0f);
-  b.add_input<decl::Float>("Value").subtype(PROP_FACTOR).default_value(1.0f).min(0.0f).max(1.0f);
+  b.add_input<decl::Menu>("Operation")
+      .default_value(CMP_NODE_MASKTYPE_ADD)
+      .static_items(operation_items)
+      .optional_label();
+  b.add_input<decl::Float>("Mask")
+      .subtype(PROP_FACTOR)
+      .default_value(0.0f)
+      .min(0.0f)
+      .max(1.0f)
+      .structure_type(StructureType::Dynamic);
+  b.add_input<decl::Float>("Value")
+      .subtype(PROP_FACTOR)
+      .default_value(1.0f)
+      .min(0.0f)
+      .max(1.0f)
+      .structure_type(StructureType::Dynamic);
   b.add_input<decl::Vector>("Position")
       .subtype(PROP_FACTOR)
       .dimensions(2)
       .default_value({0.5f, 0.5f})
       .min(-0.5f)
-      .max(1.5f)
-      .compositor_expects_single_value();
+      .max(1.5f);
   b.add_input<decl::Vector>("Size")
       .subtype(PROP_FACTOR)
       .dimensions(2)
       .default_value({0.2f, 0.1f})
       .min(0.0f)
-      .max(1.0f)
-      .compositor_expects_single_value();
-  b.add_input<decl::Float>("Rotation").subtype(PROP_ANGLE).compositor_expects_single_value();
+      .max(1.0f);
+  b.add_input<decl::Float>("Rotation").subtype(PROP_ANGLE);
 
-  b.add_output<decl::Float>("Mask");
-}
-
-static void node_composit_buts_boxmask(uiLayout *layout, bContext * /*C*/, PointerRNA *ptr)
-{
-  layout->prop(ptr, "mask_type", UI_ITEM_R_SPLIT_EMPTY_NAME, std::nullopt, ICON_NONE);
+  b.add_output<decl::Float>("Mask").structure_type(StructureType::Dynamic);
 }
 
 using namespace blender::compositor;
@@ -101,15 +112,6 @@ class BoxMaskOperation : public NodeOperation {
 
   void execute() override
   {
-    const Result &input_mask = get_input("Mask");
-    Result &output_mask = get_result("Mask");
-    /* For single value masks, the output will assume the compositing region, so ensure it is valid
-     * first. See the compute_domain method. */
-    if (input_mask.is_single_value() && !context().is_valid_compositing_region()) {
-      output_mask.allocate_invalid();
-      return;
-    }
-
     if (this->context().use_gpu()) {
       this->execute_gpu();
     }
@@ -120,7 +122,7 @@ class BoxMaskOperation : public NodeOperation {
 
   void execute_gpu()
   {
-    GPUShader *shader = context().get_shader(get_shader_name());
+    gpu::Shader *shader = context().get_shader(get_shader_name());
     GPU_shader_bind(shader);
 
     const Domain domain = compute_domain();
@@ -152,8 +154,7 @@ class BoxMaskOperation : public NodeOperation {
 
   const char *get_shader_name()
   {
-    switch (get_mask_type()) {
-      default:
+    switch (this->get_operation()) {
       case CMP_NODE_MASKTYPE_ADD:
         return "compositor_box_mask_add";
       case CMP_NODE_MASKTYPE_SUBTRACT:
@@ -163,6 +164,8 @@ class BoxMaskOperation : public NodeOperation {
       case CMP_NODE_MASKTYPE_NOT:
         return "compositor_box_mask_not";
     }
+
+    return "compositor_box_mask_add";
   }
 
   void execute_cpu()
@@ -180,7 +183,7 @@ class BoxMaskOperation : public NodeOperation {
     const float cos_angle = math::cos(this->get_angle());
     const float sin_angle = math::sin(this->get_angle());
 
-    switch (this->get_mask_type()) {
+    switch (this->get_operation()) {
       case CMP_NODE_MASKTYPE_ADD:
         parallel_for(domain_size, [&](const int2 texel) {
           box_mask<CMP_NODE_MASKTYPE_ADD>(base_mask,
@@ -193,7 +196,7 @@ class BoxMaskOperation : public NodeOperation {
                                           cos_angle,
                                           sin_angle);
         });
-        break;
+        return;
       case CMP_NODE_MASKTYPE_SUBTRACT:
         parallel_for(domain_size, [&](const int2 texel) {
           box_mask<CMP_NODE_MASKTYPE_SUBTRACT>(base_mask,
@@ -206,7 +209,7 @@ class BoxMaskOperation : public NodeOperation {
                                                cos_angle,
                                                sin_angle);
         });
-        break;
+        return;
       case CMP_NODE_MASKTYPE_MULTIPLY:
         parallel_for(domain_size, [&](const int2 texel) {
           box_mask<CMP_NODE_MASKTYPE_MULTIPLY>(base_mask,
@@ -219,7 +222,7 @@ class BoxMaskOperation : public NodeOperation {
                                                cos_angle,
                                                sin_angle);
         });
-        break;
+        return;
       case CMP_NODE_MASKTYPE_NOT:
         parallel_for(domain_size, [&](const int2 texel) {
           box_mask<CMP_NODE_MASKTYPE_NOT>(base_mask,
@@ -232,8 +235,20 @@ class BoxMaskOperation : public NodeOperation {
                                           cos_angle,
                                           sin_angle);
         });
-        break;
+        return;
     }
+
+    parallel_for(domain_size, [&](const int2 texel) {
+      box_mask<CMP_NODE_MASKTYPE_ADD>(base_mask,
+                                      value_mask,
+                                      output_mask,
+                                      texel,
+                                      domain_size,
+                                      location,
+                                      size,
+                                      cos_angle,
+                                      sin_angle);
+    });
   }
 
   Domain compute_domain() override
@@ -244,26 +259,28 @@ class BoxMaskOperation : public NodeOperation {
     return get_input("Mask").domain();
   }
 
-  CMPNodeMaskType get_mask_type()
-  {
-    return CMPNodeMaskType(bnode().custom1);
-  }
-
   float2 get_location()
   {
-    return this->get_input("Position").get_single_value_default(float3(0.5f, 0.5f, 0.0f)).xy();
+    return this->get_input("Position").get_single_value_default(float2(0.5f));
   }
 
   float2 get_size()
   {
-    return math::max(
-        float2(0.0f),
-        this->get_input("Size").get_single_value_default(float3(0.2f, 0.1f, 0.0f)).xy());
+    return math::max(float2(0.0f),
+                     this->get_input("Size").get_single_value_default(float2(0.2f, 0.1f)));
   }
 
   float get_angle()
   {
     return this->get_input("Rotation").get_single_value_default(0.0f);
+  }
+
+  CMPNodeMaskType get_operation()
+  {
+    const Result &input = this->get_input("Operation");
+    const MenuValue default_menu_value = MenuValue(CMP_NODE_MASKTYPE_ADD);
+    const MenuValue menu_value = input.get_single_value_default(default_menu_value);
+    return static_cast<CMPNodeMaskType>(menu_value.value);
   }
 };
 
@@ -286,7 +303,6 @@ static void register_node_type_cmp_boxmask()
   ntype.enum_name_legacy = "BOXMASK";
   ntype.nclass = NODE_CLASS_MATTE;
   ntype.declare = file_ns::cmp_node_boxmask_declare;
-  ntype.draw_buttons = file_ns::node_composit_buts_boxmask;
   ntype.get_compositor_operation = file_ns::get_compositor_operation;
 
   blender::bke::node_register_type(ntype);
