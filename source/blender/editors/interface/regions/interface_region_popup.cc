@@ -1250,20 +1250,23 @@ void UI_notification(bScreen *screen,
   region->regiondata = data;
   region->flag |= RGN_FLAG_NOTIFICATION;
 
-  static ARegionType type;
-  memset(&type, 0, sizeof(ARegionType));
+  static ARegionType type = []() {
+    ARegionType type = {};
+    type.layout = ui_notification_region_layout_fn;
+    type.free = ui_notification_region_free_fn;
+    type.listener = ui_notification_region_listen_fn;
+    type.regionid = RGN_TYPE_TEMPORARY;
+
+    /* This is called...*/
+    type.draw = ui_notification_region_draw_fn;
+    /* But can't figure out how to trigger this: */
+    type.draw_overlay = ui_notification_region_draw_overlay_fn;
+
+    return type;
+  }();
+
   region->runtime->type = &type;
   region->runtime->visible = true;
-  type.layout = ui_notification_region_layout_fn;
-  type.free = ui_notification_region_free_fn;
-  type.listener = ui_notification_region_listen_fn;
-  type.regionid = RGN_TYPE_TEMPORARY;
-
-  /* This is called...*/
-  type.draw = ui_notification_region_draw_fn;
-
-  /* But can't figure out how to trigger this: */
-  type.draw_overlay = ui_notification_region_draw_overlay_fn;
 }
 
 /** \} */
