@@ -22,6 +22,7 @@
 #include "BLI_listbase.h"
 #include "BLI_math_vector.h"
 #include "BLI_rect.h"
+#include "BLI_time.h"
 #include "BLI_utildefines.h"
 
 #include "BKE_context.hh"
@@ -1145,36 +1146,65 @@ void UI_alert(bContext *C,
 /************************/
 
 #define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
-#define UI_NOTIFICATION_SHADOW_WIDTH (10.0f * UI_SCALE_FAC)
+#define UI_NOTIFICATION_SCROLL_IN (0.4f)
+#define UI_NOTIFICATION_DISPLAY (2.5f)
+#define UI_NOTIFICATION_FADE_OUT (0.4f)
 
 struct uiNotificationData {
   bScreen *screen;
   std::string message;
   int icon;
+  float opacity;
+  int pos;
   float bg_color[4];
   float text_color[4];
+  double start_time;
 };
 
-static void ui_notification_region_draw(const bContext *C,
-                                        uiNotificationData *data,
-                                        ARegion *region)
+static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *region)
 {
+  /* Will need to look for any earlier peer to find their state
+   * as this could affect our location and timing . */
+
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+
+  const double now = BLI_time_now_seconds();
+  const double elapsed = now - data->start_time;
+
+  if (elapsed > (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY + UI_NOTIFICATION_FADE_OUT)) {
+    region->flag |= RGN_FLAG_HIDDEN;
+    return;
+  }
+  else if (elapsed > (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY)) {
+    const float prop = (elapsed - (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY)) /
+                       UI_NOTIFICATION_FADE_OUT;
+    data->pos = UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
+    data->opacity = 1.0f - prop;
+  }
+  else if (elapsed < UI_NOTIFICATION_SCROLL_IN) {
+    const float prop = ((UI_NOTIFICATION_SCROLL_IN - elapsed) / UI_NOTIFICATION_SCROLL_IN);
+    data->pos = (1.0f - prop) * UI_NOTIFICATION_HEIGHT;
+    data->opacity = 1.0f - prop;
+  }
+
+  data->bg_color[3] = data->opacity;
+  data->text_color[3] = data->opacity;
+
   const float corner_radius = 4.0f * UI_SCALE_FAC;
   const float outline_width = U.pixelsize;
-  rctf rect = {0.0f, region->winx, 0.0f, region->winy};
-  BLI_rctf_pad(&rect, -UI_NOTIFICATION_SHADOW_WIDTH, -UI_NOTIFICATION_SHADOW_WIDTH);
+  rctf rect = {0.0f, region->winx, data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
+
   UI_draw_roundbox_corner_set(UI_CNR_ALL);
   UI_draw_roundbox_4fv_ex(
       &rect, data->bg_color, nullptr, 1.0f, nullptr, outline_width, corner_radius);
-  ui_draw_dropshadow(&rect, corner_radius, UI_NOTIFICATION_SHADOW_WIDTH, 1.0f, 0.5f);
-  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f};
+  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f * data->opacity};
   UI_draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline, outline_width, corner_radius);
 
   UI_icon_draw_ex(rect.xmin + (7.0f * UI_SCALE_FAC),
                   rect.ymin + (5.0f * UI_SCALE_FAC),
                   data->icon,
                   1.0f / UI_SCALE_FAC,
-                  1.0f,
+                  data->opacity,
                   0.0f,
                   nullptr,
                   true,
@@ -1188,20 +1218,8 @@ static void ui_notification_region_draw(const bContext *C,
                rect.ymin + (10 * UI_SCALE_FAC),
                0.0f);
   BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
-}
 
-static void ui_notification_region_draw_fn(const bContext *C, ARegion *region)
-{
-  /* Draw entire region here when not animating. */
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
-  ui_notification_region_draw(C, data, region);
-}
-
-static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *region)
-{
-  /* Draw entire region here every draw loop onlywhile animating. */
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
-  ui_notification_region_draw(C, data, region);
+  region->runtime->do_draw = true;
 }
 
 static void ui_notification_region_free_fn(ARegion *region)
@@ -1228,9 +1246,8 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   wmWindow *win = CTX_wm_window(C);
   region->winrct.xmin = (win->sizex - width) / 2;
   region->winrct.xmax = region->winrct.xmin + width;
-  region->winrct.ymin = 0;
-  region->winrct.ymax = region->winrct.ymin + UI_NOTIFICATION_HEIGHT;
-  BLI_rcti_pad(&region->winrct, UI_NOTIFICATION_SHADOW_WIDTH, UI_NOTIFICATION_SHADOW_WIDTH);
+  region->winrct.ymin = -UI_NOTIFICATION_HEIGHT;
+  region->winrct.ymax = region->winrct.ymin + (UI_NOTIFICATION_HEIGHT * 3);
   ED_region_update_rect(region);
 }
 
@@ -1243,6 +1260,9 @@ void UI_notification(bScreen *screen,
   data->message = message;
   data->icon = icon;
   data->screen = screen;
+  data->opacity = 0.0f;
+  data->pos = 0;
+  data->start_time = BLI_time_now_seconds();
   UI_GetThemeColor4fv(TH_INFO, data->bg_color);
   UI_GetThemeColorType4fv(TH_INFO_SELECTED_TEXT, SPACE_INFO, data->text_color);
 
@@ -1256,12 +1276,7 @@ void UI_notification(bScreen *screen,
     type.free = ui_notification_region_free_fn;
     type.listener = ui_notification_region_listen_fn;
     type.regionid = RGN_TYPE_TEMPORARY;
-
-    /* This is called...*/
-    type.draw = ui_notification_region_draw_fn;
-    /* But can't figure out how to trigger this: */
     type.draw_overlay = ui_notification_region_draw_overlay_fn;
-
     return type;
   }();
 

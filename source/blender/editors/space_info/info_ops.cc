@@ -599,6 +599,8 @@ static wmOperatorStatus update_reports_display_invoke(bContext *C,
                                                       wmOperator * /*op*/,
                                                       const wmEvent *event)
 {
+  return OPERATOR_FINISHED;
+
   ReportList *reports = CTX_wm_reports(C);
   Report *report;
 
