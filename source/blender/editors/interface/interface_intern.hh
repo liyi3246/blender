@@ -73,7 +73,7 @@ struct wmTimer;
 #define UI_POPOVER_WIDTH_UNITS 10
 
 /** #uiBut.flag */
-enum {
+enum uiButFlagInternal {
   /** Use when the button is pressed. */
   UI_SELECT = (1 << 0),
   /** Temporarily hidden (scrolled out of the view). */
@@ -100,6 +100,16 @@ enum {
 
   /* WARNING: rest of #uiBut.flag in `UI_interface_c.hh`. */
 };
+
+/** These two enums can be combined. */
+inline int operator|(const uiButFlag a, const uiButFlagInternal b)
+{
+  return int(a) | int(b);
+}
+inline int operator|(const uiButFlagInternal b, const uiButFlag a)
+{
+  return int(a) | int(b);
+}
 
 /** #uiBut.pie_dir */
 enum RadialDirection : int8_t {

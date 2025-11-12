@@ -210,7 +210,7 @@ enum {
 };
 
 /** #uiBut.flag general state flags. */
-enum {
+enum uiButFlag {
   /* WARNING: the first 8 flags are internal (see #UI_SELECT definition). */
 
   UI_BUT_ICON_SUBMENU = 1 << 8,
