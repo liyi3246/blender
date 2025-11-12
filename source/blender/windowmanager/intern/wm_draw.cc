@@ -1178,9 +1178,9 @@ static void wm_draw_window_onscreen(bContext *C, wmWindow *win, int view)
   wm_draw_callbacks(win);
   wmWindowViewport(win);
 
-  /* Draw toast notifications. */
-  LISTBASE_FOREACH_BACKWARD_MUTABLE (ARegion *, region, &screen->regionbase) {
-    if (!(region->flag && RGN_FLAG_NOTIFICATION)) {
+  /* Draw toast notifications oldest to newest. */
+  LISTBASE_FOREACH_MUTABLE (ARegion *, region, &screen->regionbase) {
+    if (!(region->flag & RGN_FLAG_NOTIFICATION)) {
       continue;
     }
     if (region->flag & RGN_FLAG_HIDDEN) {

@@ -1146,16 +1146,19 @@ void UI_alert(bContext *C,
 /************************/
 
 #define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
-#define UI_NOTIFICATION_SCROLL_IN (0.4f)
-#define UI_NOTIFICATION_DISPLAY (2.5f)
-#define UI_NOTIFICATION_FADE_OUT (0.4f)
+
+#define UI_NOTIFICATION_IN (0.35f)
+#define UI_NOTIFICATION_OUT (2.85f)
+#define UI_NOTIFICATION_END (3.25f)
+
+#define UI_NOTICATION_FADE_DURATION (UI_NOTIFICATION_END - UI_NOTIFICATION_OUT)
 
 struct uiNotificationData {
   bScreen *screen;
   std::string message;
   int icon;
   float opacity;
-  int pos;
+  float pos;
   float bg_color[4];
   float text_color[4];
   double start_time;
@@ -1163,28 +1166,38 @@ struct uiNotificationData {
 
 static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *region)
 {
-  /* Will need to look for any earlier peer to find their state
-   * as this could affect our location and timing . */
-
   uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
-
   const double now = BLI_time_now_seconds();
   const double elapsed = now - data->start_time;
+  int newer = 0;
 
-  if (elapsed > (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY + UI_NOTIFICATION_FADE_OUT)) {
+  ARegion *region_iter = region;
+  while (region_iter->next) {
+    region_iter = region_iter->next;
+    if (region_iter->flag & RGN_FLAG_NOTIFICATION) {
+      newer++;
+    }
+  }
+
+  float base_pos = newer * UI_NOTIFICATION_HEIGHT;
+
+  if (elapsed > (UI_NOTIFICATION_END) || newer > 4) {
     region->flag |= RGN_FLAG_HIDDEN;
     return;
   }
-  else if (elapsed > (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY)) {
-    const float prop = (elapsed - (UI_NOTIFICATION_SCROLL_IN + UI_NOTIFICATION_DISPLAY)) /
-                       UI_NOTIFICATION_FADE_OUT;
-    data->pos = UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
+  else if (elapsed > (UI_NOTIFICATION_OUT)) {
+    const float prop = (elapsed - (UI_NOTIFICATION_OUT)) / UI_NOTICATION_FADE_DURATION;
+    data->pos = base_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
     data->opacity = 1.0f - prop;
   }
-  else if (elapsed < UI_NOTIFICATION_SCROLL_IN) {
-    const float prop = ((UI_NOTIFICATION_SCROLL_IN - elapsed) / UI_NOTIFICATION_SCROLL_IN);
-    data->pos = (1.0f - prop) * UI_NOTIFICATION_HEIGHT;
+  else if (elapsed < UI_NOTIFICATION_IN) {
+    const float prop = ((UI_NOTIFICATION_IN - elapsed) / UI_NOTIFICATION_IN);
+    data->pos = base_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
     data->opacity = 1.0f - prop;
+  }
+  else if (newer) {
+    const float prop = ((UI_NOTIFICATION_END - elapsed) / UI_NOTIFICATION_IN);
+    data->pos = base_pos + UI_NOTIFICATION_HEIGHT;
   }
 
   data->bg_color[3] = data->opacity;
@@ -1247,7 +1260,7 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   region->winrct.xmin = (win->sizex - width) / 2;
   region->winrct.xmax = region->winrct.xmin + width;
   region->winrct.ymin = -UI_NOTIFICATION_HEIGHT;
-  region->winrct.ymax = region->winrct.ymin + (UI_NOTIFICATION_HEIGHT * 3);
+  region->winrct.ymax = region->winrct.ymin + (UI_NOTIFICATION_HEIGHT * 5);
   ED_region_update_rect(region);
 }
 
@@ -1261,7 +1274,7 @@ void UI_notification(bScreen *screen,
   data->icon = icon;
   data->screen = screen;
   data->opacity = 0.0f;
-  data->pos = 0;
+  data->pos = 0.0f;
   data->start_time = BLI_time_now_seconds();
   UI_GetThemeColor4fv(TH_INFO, data->bg_color);
   UI_GetThemeColorType4fv(TH_INFO_SELECTED_TEXT, SPACE_INFO, data->text_color);
