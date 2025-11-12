@@ -1146,11 +1146,9 @@ void UI_alert(bContext *C,
 /************************/
 
 #define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
-
 #define UI_NOTIFICATION_IN (0.35f)
-#define UI_NOTIFICATION_OUT (2.85f)
-#define UI_NOTIFICATION_END (3.25f)
-
+#define UI_NOTIFICATION_OUT (1.85f)
+#define UI_NOTIFICATION_END (2.25f)
 #define UI_NOTICATION_FADE_DURATION (UI_NOTIFICATION_END - UI_NOTIFICATION_OUT)
 
 struct uiNotificationData {
