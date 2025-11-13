@@ -20,6 +20,7 @@
 #include "BLF_api.hh"
 
 #include "BLI_listbase.h"
+#include "BLI_math_color.h"
 #include "BLI_math_vector.h"
 #include "BLI_rect.h"
 #include "BLI_time.h"
@@ -1105,7 +1106,7 @@ static uiBlock *ui_alert_create(bContext *C, ARegion *region, void *user_data)
 
     uiBlock *buttons_block = layout->block();
     uiBut *okay_but = uiDefBut(
-        buttons_block, ButType::But, 0, "OK", 0, 0, 0, UI_UNIT_Y, nullptr, 0, 0, "");
+        buttons_block, ButType::But, "OK", 0, 0, 0, UI_UNIT_Y, nullptr, 0, 0, "");
     UI_but_func_set(okay_but, ui_alert_ok_cb, user_data, block);
     UI_but_flag_enable(okay_but, UI_BUT_ACTIVE_DEFAULT);
   }
@@ -1145,7 +1146,10 @@ void UI_alert(bContext *C,
 
 /************************/
 
+#define UI_NOTIFICATION_MAX_SHOWN 3
 #define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
+#define UI_NOTIFICATION_PADDING (0.7f * UI_UNIT_X)
+
 #define UI_NOTIFICATION_IN (0.35f)
 #define UI_NOTIFICATION_OUT (1.85f)
 #define UI_NOTIFICATION_END (2.25f)
@@ -1158,6 +1162,7 @@ struct uiNotificationData {
   float opacity;
   float pos;
   float bg_color[4];
+  float bg_color2[4];
   float text_color[4];
   double start_time;
 };
@@ -1179,7 +1184,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
 
   float base_pos = newer * UI_NOTIFICATION_HEIGHT;
 
-  if (elapsed > (UI_NOTIFICATION_END) || newer > 4) {
+  if (elapsed > (UI_NOTIFICATION_END) || newer > UI_NOTIFICATION_MAX_SHOWN) {
     region->flag |= RGN_FLAG_HIDDEN;
     return;
   }
@@ -1199,19 +1204,21 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   }
 
   data->bg_color[3] = data->opacity;
+  data->bg_color2[3] = data->opacity;
   data->text_color[3] = data->opacity;
 
-  const float corner_radius = 4.0f * UI_SCALE_FAC;
+  const float corner_radius = UI_NOTIFICATION_HEIGHT / 2;
   const float outline_width = U.pixelsize;
   rctf rect = {0.0f, region->winx, data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
 
   UI_draw_roundbox_corner_set(UI_CNR_ALL);
   UI_draw_roundbox_4fv_ex(
-      &rect, data->bg_color, nullptr, 1.0f, nullptr, outline_width, corner_radius);
-  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f * data->opacity};
+      &rect, data->bg_color, data->bg_color2, 1.0f, nullptr, outline_width, corner_radius);
+
+  float outline[4] = {1.0f, 1.0f, 1.0f, 0.2f * data->opacity};
   UI_draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline, outline_width, corner_radius);
 
-  UI_icon_draw_ex(rect.xmin + (7.0f * UI_SCALE_FAC),
+  UI_icon_draw_ex(rect.xmin + UI_NOTIFICATION_PADDING,
                   rect.ymin + (5.0f * UI_SCALE_FAC),
                   data->icon,
                   1.0f / UI_SCALE_FAC,
@@ -1225,7 +1232,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   UI_fontstyle_set(&style->widget);
   BLF_color4fv(style->widget.uifont_id, data->text_color);
   BLF_position(style->widget.uifont_id,
-               rect.xmin + (28 * UI_SCALE_FAC),
+               rect.xmin + UI_NOTIFICATION_PADDING + UI_UNIT_X,
                rect.ymin + (10 * UI_SCALE_FAC),
                0.0f);
   BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
@@ -1252,13 +1259,14 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   const uiStyle *style = UI_style_get_dpi();
   UI_fontstyle_set(&style->widget);
   int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
-  const int width = text_width + (38 * UI_SCALE_FAC);
+  const int width = UI_NOTIFICATION_PADDING + text_width + UI_UNIT_X + UI_NOTIFICATION_PADDING;
 
   wmWindow *win = CTX_wm_window(C);
   region->winrct.xmin = (win->sizex - width) / 2;
   region->winrct.xmax = region->winrct.xmin + width;
   region->winrct.ymin = -UI_NOTIFICATION_HEIGHT;
-  region->winrct.ymax = region->winrct.ymin + (UI_NOTIFICATION_HEIGHT * 5);
+  region->winrct.ymax = region->winrct.ymin +
+                        (UI_NOTIFICATION_HEIGHT * (UI_NOTIFICATION_MAX_SHOWN + 1));
   ED_region_update_rect(region);
 }
 
@@ -1274,8 +1282,10 @@ void UI_notification(bScreen *screen,
   data->opacity = 0.0f;
   data->pos = 0.0f;
   data->start_time = BLI_time_now_seconds();
-  UI_GetThemeColor4fv(TH_INFO, data->bg_color);
+
   UI_GetThemeColorType4fv(TH_INFO_SELECTED_TEXT, SPACE_INFO, data->text_color);
+  UI_GetThemeColorShade4fv(TH_INFO, 20, data->bg_color);
+  UI_GetThemeColorShade4fv(TH_INFO, -20, data->bg_color2);
 
   ARegion *region = ui_region_temp_add(screen);
   region->regiondata = data;
