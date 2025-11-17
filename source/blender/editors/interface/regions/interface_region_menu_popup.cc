@@ -573,12 +573,6 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
       }
       message += report->message;
     }
-    else {
-      UI_notification(CTX_wm_screen(C),
-                      report->message,
-                      UI_icon_from_report_type(report->type),
-                      eReportType(report->type));
-    }
   }
 
   if (!message.empty()) {
