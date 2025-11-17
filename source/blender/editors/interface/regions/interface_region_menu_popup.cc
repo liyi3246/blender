@@ -567,9 +567,11 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
   LISTBASE_FOREACH (Report *, report, &reports->list) {
     int icon;
     const char *msg, *msg_next;
+
     if (report->type < reports->printlevel) {
       continue;
     }
+
     if (pup == nullptr) {
       char title[UI_MAX_DRAW_STR];
       SNPRINTF_UTF8(title, "%s: %s", RPT_("Report"), report->typestr);
@@ -580,6 +582,7 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
     else {
       layout->separator();
     }
+
     /* split each newline into a label */
     msg = report->message;
     icon = UI_icon_from_report_type(report->type);
@@ -597,6 +600,10 @@ void UI_popup_menu_reports(bContext *C, ReportList *reports)
   }
 
   BKE_reports_unlock(reports);
+
+  if (pup) {
+    UI_popup_menu_end(C, pup);
+  }
 }
 
 static void ui_popup_menu_create_from_menutype(bContext *C,
