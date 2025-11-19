@@ -1177,35 +1177,36 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
 {
   uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
   const double now = BLI_time_now_seconds();
-  int newer = 0;
+  int num_visible = 0;
+  float prior_pos = 0.0f;
 
   ARegion *region_iter = region;
   while (region_iter->next) {
     region_iter = region_iter->next;
     if (region_iter->flag & RGN_FLAG_NOTIFICATION) {
-      newer++;
+      uiNotificationData *previous = static_cast<uiNotificationData *>(region_iter->regiondata);
+      num_visible++;
+      prior_pos = std::max(prior_pos, previous->pos);
     }
   }
 
-  float base_pos = newer * UI_NOTIFICATION_HEIGHT;
-
-  if (now > (data->time_end) || newer > UI_NOTIFICATION_MAX_SHOWN) {
+  if (now > (data->time_end) || num_visible > UI_NOTIFICATION_MAX_SHOWN) {
     region->flag |= RGN_FLAG_HIDDEN;
     return;
   }
   else if (now > data->time_hide) {
     const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
-    data->pos = base_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
     data->opacity = 1.0f - prop;
   }
   else if (now < data->time_display) {
     const float prop = ((data->time_display - now) / UI_NOTIFICATION_FADE_IN);
-    data->pos = base_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
+    data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
     data->opacity = 1.0f - prop;
   }
-  else if (newer > 0) {
+  else if (prior_pos > 0.0f) {
     const float prop = ((data->time_end - now) / UI_NOTIFICATION_FADE_IN);
-    data->pos = base_pos + UI_NOTIFICATION_HEIGHT;
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
   }
 
   data->bg_color[3] = data->opacity;
