@@ -4381,7 +4381,7 @@ void blo_do_versions_500(FileData *fd, Library * /*lib*/, Main *bmain)
     }
     FOREACH_NODETREE_END;
   }
-  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 501, 5)) {
+  if (!MAIN_VERSION_FILE_ATLEAST(bmain, 501, 7)) {
     /* Legacy Math Node migration and declaration ensure for selected nodes. */
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
       /* Make sure typeinfo is valid if you really must touch socket declarations here. */
