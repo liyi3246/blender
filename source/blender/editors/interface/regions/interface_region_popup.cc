@@ -1152,8 +1152,8 @@ void UI_alert(bContext *C,
 #define UI_NOTIFICATION_SECONDS_PER_CHAR 0.05f
 #define UI_NOTIFICATION_MIN_SECONDS 1.2f
 
-#define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
-#define UI_NOTIFICATION_PADDING (0.7f * UI_UNIT_X)
+#define UI_NOTIFICATION_HEIGHT (1.3f * UI_UNIT_Y)
+#define UI_NOTIFICATION_PADDING (0.4f * UI_UNIT_X)
 
 #define UI_NOTIFICATION_FADE_IN (0.35f)
 #define UI_NOTIFICATION_FADE_OUT (0.45f)
@@ -1196,12 +1196,12 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   }
   else if (now > data->time_hide) {
     const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.5f);
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.25f);
     data->opacity = 1.0f - prop;
   }
   else if (now < data->time_display) {
     const float prop = ((data->time_display - now) / UI_NOTIFICATION_FADE_IN);
-    data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
+    data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT) + U.pixelsize;
     data->opacity = 1.0f - prop;
   }
   else if (prior_pos > 0.0f) {
@@ -1213,7 +1213,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   data->bg_color2[3] = data->opacity;
   data->text_color[3] = data->opacity;
 
-  const float corner_radius = UI_NOTIFICATION_HEIGHT / 2;
+  const float corner_radius = 4.0f * UI_SCALE_FAC;
   const float outline_width = U.pixelsize;
   rctf rect = {0.0f, region->winx, data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
 
@@ -1221,11 +1221,11 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   UI_draw_roundbox_4fv_ex(
       &rect, data->bg_color, data->bg_color2, 1.0f, nullptr, outline_width, corner_radius);
 
-  float outline[4] = {1.0f, 1.0f, 1.0f, 0.2f * data->opacity};
+  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f * data->opacity};
   UI_draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline, outline_width, corner_radius);
 
   UI_icon_draw_ex(rect.xmin + UI_NOTIFICATION_PADDING,
-                  rect.ymin + (5.0f * UI_SCALE_FAC),
+                  rect.ymin + (4.0f * UI_SCALE_FAC),
                   data->icon,
                   1.0f / UI_SCALE_FAC,
                   data->opacity,
@@ -1238,8 +1238,8 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
   UI_fontstyle_set(&style->widget);
   BLF_color4fv(style->widget.uifont_id, data->text_color);
   BLF_position(style->widget.uifont_id,
-               rect.xmin + UI_NOTIFICATION_PADDING + UI_UNIT_X,
-               rect.ymin + (10 * UI_SCALE_FAC),
+               rect.xmin + UI_NOTIFICATION_PADDING + (22.0f * UI_SCALE_FAC),
+               rect.ymin + (9 * UI_SCALE_FAC),
                0.0f);
   BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
 
@@ -1265,7 +1265,8 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   const uiStyle *style = UI_style_get_dpi();
   UI_fontstyle_set(&style->widget);
   int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
-  const int width = UI_NOTIFICATION_PADDING + text_width + UI_UNIT_X + UI_NOTIFICATION_PADDING;
+  const int width = UI_NOTIFICATION_PADDING + text_width + (22.0f * UI_SCALE_FAC) +
+                    UI_NOTIFICATION_PADDING;
 
   wmWindow *win = CTX_wm_window(C);
   region->winrct.xmin = (win->sizex - width) / 2;
