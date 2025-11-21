@@ -1007,7 +1007,7 @@ void ui_popup_block_free(bContext *C, uiPopupBlockHandle *handle)
 }
 
 struct uiAlertData {
-  eAlertIcon icon;
+  blender::ui::AlertIcon icon;
   std::string title;
   std::string message;
   bool compact;
@@ -1130,7 +1130,7 @@ static uiBlock *ui_alert_create(bContext *C, ARegion *region, void *user_data)
 void UI_alert(bContext *C,
               const StringRef title,
               const StringRef message,
-              const eAlertIcon icon,
+              const blender::ui::AlertIcon icon,
               const bool compact)
 {
   uiAlertData *data = MEM_new<uiAlertData>(__func__);
@@ -1173,7 +1173,7 @@ struct uiNotificationData {
   double time_end;
 };
 
-static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *region)
+static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegion *region)
 {
   uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
   const double now = BLI_time_now_seconds();
@@ -1205,7 +1205,6 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
     data->opacity = 1.0f - prop;
   }
   else if (prior_pos > 0.0f) {
-    const float prop = ((data->time_end - now) / UI_NOTIFICATION_FADE_IN);
     data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
   }
 
@@ -1215,7 +1214,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext *C, ARegion *r
 
   const float corner_radius = 4.0f * UI_SCALE_FAC;
   const float outline_width = U.pixelsize;
-  rctf rect = {0.0f, region->winx, data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
+  rctf rect = {0.0f, float(region->winx), data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
 
   UI_draw_roundbox_corner_set(UI_CNR_ALL);
   UI_draw_roundbox_4fv_ex(
@@ -1253,11 +1252,6 @@ static void ui_notification_region_free_fn(ARegion *region)
   region->regiondata = nullptr;
 }
 
-static void ui_notification_region_listen_fn(const wmRegionListenerParams *params)
-{
-  uiNotificationData *data = static_cast<uiNotificationData *>(params->region->regiondata);
-}
-
 static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
 {
   uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
@@ -1280,7 +1274,7 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
 void UI_notification(bScreen *screen,
                      blender::StringRef message,
                      int icon,
-                     eReportType report_type)
+                     eReportType /*report_type*/)
 {
   uiNotificationData *data = MEM_new<uiNotificationData>(__func__);
   data->icon = icon;
@@ -1314,7 +1308,6 @@ void UI_notification(bScreen *screen,
     ARegionType type = {};
     type.layout = ui_notification_region_layout_fn;
     type.free = ui_notification_region_free_fn;
-    type.listener = ui_notification_region_listen_fn;
     type.regionid = RGN_TYPE_TEMPORARY;
     type.draw_overlay = ui_notification_region_draw_overlay_fn;
     return type;
