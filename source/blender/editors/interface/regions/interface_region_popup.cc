@@ -1147,16 +1147,20 @@ void UI_alert(bContext *C,
 /************************/
 
 #define UI_NOTIFICATION_MAX_SHOWN 3
-#define UI_NOTIFICATION_MAX_LENGTH 60
+#define UI_NOTIFICATION_MAX_LENGTH 80
 
 #define UI_NOTIFICATION_SECONDS_PER_CHAR 0.05f
 #define UI_NOTIFICATION_MIN_SECONDS 1.2f
 
 #define UI_NOTIFICATION_HEIGHT (1.3f * UI_UNIT_Y)
-#define UI_NOTIFICATION_PADDING (0.4f * UI_UNIT_X)
+#define UI_NOTIFICATION_MARGIN (0.5f * UI_UNIT_X)
+#define UI_NOTIFICATION_INITIAL_Y (0.2f * UI_UNIT_X)
 
-#define UI_NOTIFICATION_FADE_IN (0.35f)
+#define UI_NOTIFICATION_FADE_IN (0.1f)
 #define UI_NOTIFICATION_FADE_OUT (0.45f)
+
+#define UI_NOTIFICATION_LINE_WIDTH (0.2f * UI_UNIT_X)
+#define UI_NOTIFICATION_LINE_PADDING (0.1f * UI_UNIT_X)
 
 struct uiNotificationData {
   bScreen *screen;
@@ -1165,7 +1169,7 @@ struct uiNotificationData {
   float opacity;
   float pos;
   float bg_color[4];
-  float bg_color2[4];
+  float line_color[4];
   float text_color[4];
   double time_start;
   double time_display;
@@ -1209,27 +1213,44 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   }
 
   data->bg_color[3] = data->opacity;
-  data->bg_color2[3] = data->opacity;
+  data->line_color[3] = data->opacity;
   data->text_color[3] = data->opacity;
 
   const float corner_radius = 4.0f * UI_SCALE_FAC;
-  const float outline_width = U.pixelsize;
   rctf rect = {0.0f, float(region->winx), data->pos, data->pos + UI_NOTIFICATION_HEIGHT};
 
   UI_draw_roundbox_corner_set(UI_CNR_ALL);
+
+  /* Background. */
+  UI_draw_roundbox_4fv(&rect, true, corner_radius, data->bg_color);
+
+  /* Indicator line. */
+  rctf rect_line = {UI_NOTIFICATION_LINE_PADDING,
+                    UI_NOTIFICATION_LINE_WIDTH + UI_NOTIFICATION_LINE_PADDING,
+                    data->pos + UI_NOTIFICATION_LINE_PADDING,
+                    data->pos - UI_NOTIFICATION_LINE_PADDING + UI_NOTIFICATION_HEIGHT};
+  UI_draw_roundbox_4fv(&rect_line, true, 3.0f, data->line_color);
+
+  /* Outline. */
+  bTheme *btheme = UI_GetTheme();
+  const uchar *outline_color_uchar = btheme->tui.wcol_menu_back.outline;
+  float outline_color[4];
+  rgba_uchar_to_float(outline_color, outline_color_uchar);
+  outline_color[3] = outline_color[3] * data->opacity;
+  const float outline_width = U.pixelsize;
   UI_draw_roundbox_4fv_ex(
-      &rect, data->bg_color, data->bg_color2, 1.0f, nullptr, outline_width, corner_radius);
+      &rect, nullptr, nullptr, 1.0f, outline_color, outline_width, corner_radius);
 
-  float outline[4] = {1.0f, 1.0f, 1.0f, 0.1f * data->opacity};
-  UI_draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline, outline_width, corner_radius);
-
-  UI_icon_draw_ex(rect.xmin + UI_NOTIFICATION_PADDING,
+  /* Icon. */
+  uchar icon_color[4];
+  rgba_float_to_uchar(icon_color, data->line_color);
+  UI_icon_draw_ex(rect.xmin + UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_LINE_WIDTH,
                   rect.ymin + (4.0f * UI_SCALE_FAC),
                   data->icon,
                   1.0f / UI_SCALE_FAC,
                   data->opacity,
                   0.0f,
-                  nullptr,
+                  icon_color,
                   true,
                   nullptr);
 
@@ -1237,7 +1258,8 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   UI_fontstyle_set(&style->widget);
   BLF_color4fv(style->widget.uifont_id, data->text_color);
   BLF_position(style->widget.uifont_id,
-               rect.xmin + UI_NOTIFICATION_PADDING + (22.0f * UI_SCALE_FAC),
+               rect.xmin + UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_LINE_PADDING +
+                   (22.0f * UI_SCALE_FAC),
                rect.ymin + (9 * UI_SCALE_FAC),
                0.0f);
   BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
@@ -1259,14 +1281,15 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   const uiStyle *style = UI_style_get_dpi();
   UI_fontstyle_set(&style->widget);
   int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
-  const int width = UI_NOTIFICATION_PADDING + text_width + (22.0f * UI_SCALE_FAC) +
-                    UI_NOTIFICATION_PADDING;
+  const int width = UI_NOTIFICATION_MARGIN + text_width + (22.0f * UI_SCALE_FAC) +
+                    UI_NOTIFICATION_MARGIN;
 
   wmWindow *win = CTX_wm_window(C);
-  region->winrct.xmin = (win->sizex - width) / 2;
+  region->winrct.xmin = win->sizex - width - UI_NOTIFICATION_MARGIN;
   region->winrct.xmax = region->winrct.xmin + width;
   region->winrct.ymin = -UI_NOTIFICATION_HEIGHT;
-  region->winrct.ymax = region->winrct.ymin +
+  region->winrct.ymin = -UI_NOTIFICATION_HEIGHT + UI_NOTIFICATION_INITIAL_Y;
+  region->winrct.ymax = region->winrct.ymin + UI_NOTIFICATION_MARGIN +
                         (UI_NOTIFICATION_HEIGHT * (UI_NOTIFICATION_MAX_SHOWN + 1));
   ED_region_update_rect(region);
 }
@@ -1274,7 +1297,7 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
 void UI_notification(bScreen *screen,
                      blender::StringRef message,
                      int icon,
-                     eReportType /*report_type*/)
+                     eReportType report_type)
 {
   uiNotificationData *data = MEM_new<uiNotificationData>(__func__);
   data->icon = icon;
@@ -1296,9 +1319,11 @@ void UI_notification(bScreen *screen,
   data->time_hide = data->time_display + display_seconds;
   data->time_end = data->time_hide + UI_NOTIFICATION_FADE_OUT;
 
-  UI_GetThemeColorType4fv(TH_INFO_SELECTED_TEXT, SPACE_INFO, data->text_color);
-  UI_GetThemeColorShade4fv(TH_INFO, 20, data->bg_color);
-  UI_GetThemeColorShade4fv(TH_INFO, -20, data->bg_color2);
+  bTheme *btheme = UI_GetTheme();
+  rgba_uchar_to_float(data->text_color, btheme->tui.wcol_menu_back.text);
+  rgba_uchar_to_float(data->bg_color, btheme->tui.wcol_menu_back.inner);
+
+  UI_GetThemeColorShade4fv(UI_icon_colorid_from_report_type(report_type), 20, data->line_color);
 
   ARegion *region = ui_region_temp_add(screen);
   region->regiondata = data;
