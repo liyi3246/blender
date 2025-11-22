@@ -1216,10 +1216,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   }
   else {
     /* Display the notification. */
-    if (prior_pos > 0.0f) {
-      /* Move up if there are priors still showing. */
-      data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
-    }
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
     data->opacity = 1.0f;
   }
 
