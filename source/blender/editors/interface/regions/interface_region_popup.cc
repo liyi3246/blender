@@ -1195,21 +1195,30 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   }
 
   if (now > (data->time_end) || num_visible > UI_NOTIFICATION_MAX_SHOWN) {
+    /* Hide. This will cause removal. */
     region->flag |= RGN_FLAG_HIDDEN;
     return;
   }
-  else if (now > data->time_hide) {
-    const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.25f);
-    data->opacity = 1.0f - prop;
-  }
-  else if (now < data->time_display) {
+
+  if (now < data->time_display) {
+    /* Scroll up and fade in. */
     const float prop = ((data->time_display - now) / UI_NOTIFICATION_FADE_IN);
     data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT) + U.pixelsize;
     data->opacity = 1.0f - prop;
   }
-  else if (prior_pos > 0.0f) {
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
+  else if (now > data->time_hide) {
+    /* Scroll up and fade out. */
+    const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.25f);
+    data->opacity = 1.0f - prop;
+  }
+  else {
+    /* Display the notification. */
+    if (prior_pos > 0.0f) {
+      /* Move up if there are priors still showing. */
+      data->pos = prior_pos + UI_NOTIFICATION_HEIGHT;
+    }
+    data->opacity = 1.0f;
   }
 
   data->bg_color[3] = data->opacity;
