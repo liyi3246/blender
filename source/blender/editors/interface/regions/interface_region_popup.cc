@@ -1154,7 +1154,9 @@ void UI_alert(bContext *C,
 
 #define UI_NOTIFICATION_HEIGHT (1.3f * UI_UNIT_Y)
 #define UI_NOTIFICATION_MARGIN (0.5f * UI_UNIT_X)
+
 #define UI_NOTIFICATION_INITIAL_Y (0.2f * UI_UNIT_X)
+#define UI_NOTIFICATION_EXIT_SCROLL (UI_NOTIFICATION_HEIGHT * 0.3f)
 
 #define UI_NOTIFICATION_FADE_IN (0.1f)
 #define UI_NOTIFICATION_FADE_OUT (0.45f)
@@ -1203,13 +1205,13 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   if (now < data->time_display) {
     /* Scroll up and fade in. */
     const float prop = ((data->time_display - now) / UI_NOTIFICATION_FADE_IN);
-    data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT) + U.pixelsize;
+    data->pos = prior_pos + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
     data->opacity = 1.0f - prop;
   }
   else if (now > data->time_hide) {
     /* Scroll up and fade out. */
     const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_HEIGHT * 0.25f);
+    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + (prop * UI_NOTIFICATION_EXIT_SCROLL);
     data->opacity = 1.0f - prop;
   }
   else {
