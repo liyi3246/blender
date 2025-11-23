@@ -196,6 +196,7 @@ const UserDef U_default = {
     .filebrowser_display_type = USER_TEMP_SPACE_DISPLAY_WINDOW,
     .preferences_display_type = USER_TEMP_SPACE_DISPLAY_WINDOW,
     .viewport_aa = 8,
+    .notification_position = USER_NOTIFICATION_POS_RIGHT,
 
     .walk_navigation =
         {

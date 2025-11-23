@@ -336,7 +336,10 @@ typedef struct UserDef {
   /** #eUserpref_UI_Flag2. */
   char uiflag2;
   char gpu_flag;
-  char _pad8[6];
+
+  char notification_position;
+  char _pad8[5];
+
   /* Experimental flag for app-templates to make changes to behavior
    * which are outside the scope of typical preferences. */
   char app_flag;
@@ -825,6 +828,13 @@ typedef enum eUserpref_UI_Flag2 {
   USER_UIFLAG2_UNUSED_2 = (1 << 2),
   USER_UIFLAG2_UNUSED_3 = (1 << 3), /* dirty */
 } eUserpref_UI_Flag2;
+
+/** #eUserpref_UI_Flag2.notification_position */
+typedef enum eUserpref_NotificationPosition {
+  USER_NOTIFICATION_POS_LEFT = 0,
+  USER_NOTIFICATION_POS_CENTER = 1,
+  USER_NOTIFICATION_POS_RIGHT = 2,
+} eUserpref_NotificationPosition;
 
 /** #UserDef.gpu_flag */
 typedef enum eUserpref_GPU_Flag {

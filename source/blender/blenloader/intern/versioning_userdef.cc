@@ -418,6 +418,10 @@ static void do_versions_theme(const UserDef *userdef, bTheme *btheme)
     FROM_DEFAULT_V4_UCHAR(space_action.anim_interpolation_linear);
   }
 
+  if (!USER_VERSION_ATLEAST(501, 100)) {
+    btheme->tui.notification_blend = U_theme_default.tui.notification_blend;
+  }
+
   /**
    * Always bump subversion in BKE_blender_version.h when adding versioning
    * code here, and wrap it inside a USER_VERSION_ATLEAST check.
@@ -1739,6 +1743,10 @@ void blo_do_versions_userdef(UserDef *userdef)
         userdef, "NODE_AST_compositor", "Creative");
     BKE_preferences_asset_shelf_settings_ensure_catalog_path_enabled(
         userdef, "NODE_AST_compositor", "Utilities");
+  }
+
+  if (!USER_VERSION_ATLEAST(501, 100)) {
+    userdef->notification_position = USER_NOTIFICATION_POS_RIGHT;
   }
 
   /**
