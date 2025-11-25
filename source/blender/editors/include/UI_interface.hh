@@ -306,3 +306,5 @@ void UI_notification(bScreen *screen,
                      blender::StringRef message,
                      int icon = ICON_INFO,
                      eReportType report_type = RPT_INFO);
+
+int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event);

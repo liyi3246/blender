@@ -29,6 +29,8 @@
 #include "BKE_context.hh"
 #include "BKE_screen.hh"
 
+#include "BLT_translation.hh"
+
 #include "WM_api.hh"
 #include "WM_types.hh"
 
@@ -1333,6 +1335,23 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
   ED_region_update_rect(region);
 }
 
+int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
+{
+  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+
+  if (event->type == MOUSEMOVE) {
+    data->time_hide = BLI_time_now_seconds() + 5;
+    data->time_end = data->time_hide + UI_NOTIFICATION_FADE_OUT;
+  }
+
+  if (event->type == LEFTMOUSE && event->val == KM_RELEASE) {
+    region->flag |= RGN_FLAG_HIDDEN;
+    WM_window_open_temp(C, IFACE_("Blender Info Log"), SPACE_INFO, false);
+  }
+
+  return WM_UI_HANDLER_BREAK;
+}
+
 void UI_notification(bScreen *screen,
                      blender::StringRef message,
                      int icon,
@@ -1370,8 +1389,6 @@ void UI_notification(bScreen *screen,
   ARegion *region = ui_region_temp_add(screen);
   region->regiondata = data;
   region->flag |= RGN_FLAG_NOTIFICATION;
-
-  UI_region_handlers_add(&region->runtime->handlers);
 
   static ARegionType type = []() {
     ARegionType type = {};
