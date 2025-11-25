@@ -1371,6 +1371,8 @@ void UI_notification(bScreen *screen,
   region->regiondata = data;
   region->flag |= RGN_FLAG_NOTIFICATION;
 
+  UI_region_handlers_add(&region->runtime->handlers);
+
   static ARegionType type = []() {
     ARegionType type = {};
     type.layout = ui_notification_region_layout_fn;

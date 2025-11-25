@@ -11967,6 +11967,19 @@ void UI_popup_menu_retval_set(const uiBlock *block, const int retval, const bool
 
 static int ui_region_handler(bContext *C, const wmEvent *event, void * /*userdata*/)
 {
+  /* Check non-modal temporary screen regions. */
+  bScreen *screen = CTX_wm_screen(C);
+  LISTBASE_FOREACH (ARegion *, region, &screen->regionbase) {
+    if (region->flag & RGN_FLAG_NOTIFICATION) {
+      if (event->type == LEFTMOUSE && event->val == KM_CLICK &&
+          BLI_rcti_isect_pt_v(&region->winrct, event->xy))
+      {
+        WM_window_open_temp(C, IFACE_("Blender Info Log"), SPACE_INFO, false);
+        return WM_UI_HANDLER_BREAK;
+      }
+    }
+  }
+
   /* here we handle buttons at the region level, non-modal */
   ARegion *region = CTX_wm_region(C);
   int retval = WM_UI_HANDLER_CONTINUE;
