@@ -484,6 +484,7 @@ void VKBackend::detect_workarounds(VKDevice &device)
     workarounds.not_aligned_pixel_formats = true;
   }
 
+#if 0
   /* During testing graphics pipeline library feature it was detected that it would crash on
    * official AMD drivers.
    */
@@ -493,6 +494,7 @@ void VKBackend::detect_workarounds(VKDevice &device)
     extensions.graphics_pipeline_library = false;
     extensions.vertex_input_dynamic_state = false;
   }
+#endif
 
   /* Only enable by default dynamic rendering local read on Qualcomm devices. NVIDIA, AMD and Intel
    * performance is better when disabled (20%). On Qualcomm devices the improvement can be
