@@ -1359,13 +1359,16 @@ int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
   if (event->type == LEFTMOUSE && event->val == KM_RELEASE) {
     region->flag |= RGN_FLAG_HIDDEN;
     blender::ui::AlertIcon alert_icon = blender::ui::AlertIcon::Info;
+    std::string title = "Notification";
     if (data->icon == ICON_CANCEL) {
       alert_icon = blender::ui::AlertIcon::Error;
+      title = "Error";
     }
     else if (data->icon == ICON_ERROR) {
       alert_icon = blender::ui::AlertIcon::Warning;
+      title = "Warning";
     }
-    UI_alert(C, "Notification", data->message, alert_icon, false);
+    UI_alert(C, title, data->message, alert_icon, false);
   }
 
   return WM_UI_HANDLER_BREAK;
