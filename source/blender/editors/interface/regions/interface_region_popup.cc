@@ -1277,6 +1277,12 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
                   false,
                   nullptr);
 
+  /* Text. */
+  std::string message = data->message;
+  if (message.size() > UI_NOTIFICATION_MAX_LENGTH) {
+    message = message.substr(0, UI_NOTIFICATION_MAX_LENGTH) + BLI_STR_UTF8_HORIZONTAL_ELLIPSIS;
+  }
+
   const uiStyle *style = UI_style_get_dpi();
   UI_fontstyle_set(&style->widget);
   BLF_color4fv(style->widget.uifont_id, data->text_color);
@@ -1285,7 +1291,7 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
                    (22.0f * UI_SCALE_FAC),
                rect.ymin + (10 * UI_SCALE_FAC),
                0.0f);
-  BLF_draw(style->widget.uifont_id, data->message.c_str(), data->message.size());
+  BLF_draw(style->widget.uifont_id, message.c_str(), message.size());
 
   region->runtime->do_draw = true;
 }
@@ -1303,7 +1309,13 @@ static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
 
   const uiStyle *style = UI_style_get_dpi();
   UI_fontstyle_set(&style->widget);
-  int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
+
+  std::string message = data->message;
+  if (message.size() > UI_NOTIFICATION_MAX_LENGTH) {
+    message = message.substr(0, UI_NOTIFICATION_MAX_LENGTH) + BLI_STR_UTF8_HORIZONTAL_ELLIPSIS;
+  }
+
+  int text_width = BLF_width(style->widget.uifont_id, message.c_str(), message.size());
   const int width = UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_PADDING + text_width +
                     (22.0f * UI_SCALE_FAC) + UI_NOTIFICATION_PADDING + UI_NOTIFICATION_MARGIN;
 
@@ -1346,7 +1358,14 @@ int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
 
   if (event->type == LEFTMOUSE && event->val == KM_RELEASE) {
     region->flag |= RGN_FLAG_HIDDEN;
-    WM_window_open_temp(C, IFACE_("Blender Info Log"), SPACE_INFO, false);
+    blender::ui::AlertIcon alert_icon = blender::ui::AlertIcon::Info;
+    if (data->icon == ICON_CANCEL) {
+      alert_icon = blender::ui::AlertIcon::Error;
+    }
+    else if (data->icon == ICON_ERROR) {
+      alert_icon = blender::ui::AlertIcon::Warning;
+    }
+    UI_alert(C, "Notification", data->message, alert_icon, false);
   }
 
   return WM_UI_HANDLER_BREAK;
@@ -1364,13 +1383,9 @@ void UI_notification(bScreen *screen,
   data->pos = 0.0f;
 
   data->message = message;
-  if (data->message.size() > UI_NOTIFICATION_MAX_LENGTH) {
-    data->message = data->message.substr(0, UI_NOTIFICATION_MAX_LENGTH) +
-                    BLI_STR_UTF8_HORIZONTAL_ELLIPSIS;
-  }
-
+  const size_t display_length = std::min(data->message.size(), size_t(UI_NOTIFICATION_MAX_LENGTH));
   const float display_seconds = std::max(UI_NOTIFICATION_MIN_SECONDS,
-                                         message.size() * UI_NOTIFICATION_SECONDS_PER_CHAR);
+                                         display_length * UI_NOTIFICATION_SECONDS_PER_CHAR);
 
   data->time_start = BLI_time_now_seconds();
   data->time_display = data->time_start + UI_NOTIFICATION_FADE_IN;
