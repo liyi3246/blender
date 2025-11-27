@@ -1083,6 +1083,11 @@ const ColorManagedDisplay *UI_but_cm_display_get(uiBut &but);
 void UI_but_placeholder_set(uiBut *but, blender::StringRef placeholder_text);
 
 /**
+ * Unselect any text selection in the button's text field.
+ */
+void UI_but_clear_selection(uiBut *but);
+
+/**
  * Special button case, only draw it when used actively, for outliner etc.
  *
  * Needed for temporarily rename buttons, such as in outliner or file-select,

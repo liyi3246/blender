@@ -6045,6 +6045,12 @@ const char *ui_but_placeholder_get(uiBut *but)
   return placeholder;
 }
 
+void UI_but_clear_selection(uiBut *but)
+{
+  but->selsta = 0;
+  but->selend = 0;
+}
+
 void UI_but_type_set_menu_from_pulldown(uiBut *but)
 {
   BLI_assert(but->type == ButType::Pulldown);
