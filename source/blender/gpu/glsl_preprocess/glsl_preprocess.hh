@@ -470,9 +470,11 @@ class Preprocessor {
       return "";
     }
     str = remove_comments(str, report_error);
-    str = remove_whitespace(str, report_error);
     if (language == BLENDER_GLSL || language == CPP) {
       str = disabled_code_mutation(str, report_error);
+    }
+    else {
+      str = remove_whitespace(str, report_error);
     }
     str = threadgroup_variables_parse_and_remove(str, report_error);
     parse_builtins(str, filename);
@@ -492,10 +494,8 @@ class Preprocessor {
       str = enum_macro_injection(str, language == CPP, report_error);
       {
         Parser parser(str, report_error);
-        resource_table_parsing(parser, report_error);
 
         if (language == BLENDER_GLSL) {
-          entry_point_mutation(parser, report_error);
           srt_member_access_mutation(parser, report_error);
           using_mutation(parser, report_error);
 
@@ -503,42 +503,42 @@ class Preprocessor {
           namespace_mutation(parser, report_error);
           template_struct_mutation(parser, report_error);
           struct_method_mutation(parser, report_error);
+          template_definition_mutation(parser, report_error);
           empty_struct_mutation(parser, report_error);
           method_call_mutation(parser, report_error);
+          template_call_mutation(parser, report_error);
+          entry_point_mutation(parser, report_error);
           stage_function_mutation(parser, report_error);
+          pipeline_parse_and_remove(parser, report_error);
+          resource_table_parsing(parser, report_error);
           resource_guard_mutation(parser, report_error);
           loop_unroll(parser, report_error);
           assert_processing(parser, filename, report_error);
           static_strings_merging(parser, report_error);
           static_strings_parsing_and_mutation(parser, report_error);
           printf_processing(parser, report_error);
-          str = parser.result_get();
-          quote_linting(str, report_error);
+          quote_linting(parser, report_error);
         }
-      }
-      {
-        Parser parser(str, report_error);
+
+        default_argument_mutation(parser, report_error);
         global_scope_constant_linting(parser, report_error);
         if (do_small_type_linting) {
           small_type_linting(parser, report_error);
         }
         remove_quotes(parser, report_error);
-        default_argument_mutation(parser, report_error);
         srt_guard_mutation(parser, report_error);
         argument_reference_mutation(parser, report_error);
+        remove_whitespace(parser, report_error);
         str = parser.result_get();
-        str = remove_whitespace(str, report_error);
       }
       str = variable_reference_mutation(str, report_error);
-      str = template_definition_mutation(str, report_error);
       if (language == BLENDER_GLSL) {
         str = namespace_separator_mutation(str);
       }
-      str = template_call_mutation(str, report_error);
-      /* Do another whitespace pass to remove the one introduced by mutations. */
-      str = remove_whitespace(str, report_error);
       {
         Parser parser(str, report_error);
+        /* Do another whitespace pass to remove the one introduced by mutations. */
+        remove_whitespace(parser, report_error);
         cleanup_empty_lines(parser, report_error);
         cleanup_line_directives(parser, report_error);
         str = parser.result_get();
@@ -647,6 +647,26 @@ class Preprocessor {
     return out_str;
   }
 
+  /* Remove trailing white spaces. */
+  void remove_whitespace(Parser &parser, report_callback /*report_error*/)
+  {
+    using namespace std;
+    using namespace shader::parser;
+
+    const string &str = parser.data_get().str;
+
+    size_t last_whitespace = -1;
+    while ((last_whitespace = str.find(" \n", last_whitespace + 1)) != string::npos) {
+      size_t first_not_whitespace = str.find_last_not_of(" ", last_whitespace);
+      if (first_not_whitespace == string::npos) {
+        return;
+      }
+      parser.replace(first_not_whitespace + 1, last_whitespace, "");
+    }
+    parser.apply_mutations();
+  }
+
+  /* Safer version without Parser. */
   std::string remove_whitespace(const std::string &str, const report_callback & /*report_error*/)
   {
     /* Remove trailing white space as they make the subsequent regex much slower. */
@@ -788,18 +808,14 @@ class Preprocessor {
     }
   }
 
-  std::string template_definition_mutation(const std::string &str, report_callback &report_error)
+  void template_definition_mutation(Parser &parser, report_callback &report_error)
   {
-    if (str.find("template") == std::string::npos) {
-      return str;
+    if (parser.data_get().str.find("template") == std::string::npos) {
+      return;
     }
 
     using namespace std;
     using namespace shader::parser;
-
-    std::string out_str = str;
-
-    Parser parser(out_str, report_error);
 
     auto process_specialization = [&](const Token specialization_start,
                                       const Scope template_args) {
@@ -945,9 +961,10 @@ class Preprocessor {
       process_template(tokens[5], fn_name, tokens[10].scope(), tokens[1].scope(), tokens[19]);
     });
 
-    out_str = parser.result_get();
+    parser.apply_mutations();
 
     {
+      const string &out_str = parser.data_get().str;
       /* Check if there is no remaining declaration and instantiation that were not processed. */
       size_t error_pos;
       if ((error_pos = out_str.find("template<")) != std::string::npos) {
@@ -963,19 +980,17 @@ class Preprocessor {
                      "Template instantiation unsupported syntax");
       }
     }
-    return out_str;
   }
 
-  std::string template_call_mutation(const std::string &str, report_callback &report_error)
+  void template_call_mutation(Parser &parser, report_callback & /*report_error*/)
   {
     using namespace std;
     using namespace shader::parser;
 
-    Parser parser(str, report_error);
     parser.foreach_match("w<..>", [&](const std::vector<Token> &tokens) {
       parser.replace(tokens[1].scope(), template_arguments_mangle(tokens[1].scope()), true);
     });
-    return parser.result_get();
+    parser.apply_mutations();
   }
 
   /* Remove remaining quotes that can be found in some unsupported C++ macros. */
@@ -1589,6 +1604,15 @@ class Preprocessor {
       });
       scope.foreach_struct([&](Token, Token struct_name, Scope) { process_symbol(struct_name); });
 
+      /* Pipeline declarations. */
+      scope.foreach_match("ww(w", [&](vector<Token> toks) {
+        if (toks[0].scope().type() != ScopeType::Namespace || toks[0].str().find("Pipeline") != 0)
+        {
+          return;
+        }
+        process_symbol(toks[1]);
+      });
+
       Token namespace_tok = scope.start().prev().namespace_start().prev();
       if (namespace_tok == Namespace) {
         parser.erase(namespace_tok, scope.start());
@@ -1920,63 +1944,6 @@ class Preprocessor {
       parser.replace(tokens.front(), tokens.back(), unrolled);
     });
     parser.apply_mutations();
-#if 0
-    std::string out_str = str;
-    {
-      /* Example: `printf(2, b, f(c, d));` > `printf(2@ b@ f(c@ d))$` */
-      size_t start, end = 0;
-      while ((start = out_str.find("printf(", end)) != std::string::npos) {
-        end = out_str.find(';', start);
-        if (end == std::string::npos) {
-          break;
-        }
-        out_str[end] = '$';
-        int bracket_depth = 0;
-        int arg_len = 0;
-        for (size_t i = start; i < end; ++i) {
-          if (out_str[i] == '(') {
-            bracket_depth++;
-          }
-          else if (out_str[i] == ')') {
-            bracket_depth--;
-          }
-          else if (bracket_depth == 1 && out_str[i] == ',') {
-            out_str[i] = '@';
-            arg_len++;
-          }
-        }
-        if (arg_len > 99) {
-          report_error(line_number(out_str, start),
-                       char_number(out_str, start),
-                       line_str(out_str, start),
-                       "Too many parameters in printf. Max is 99.");
-          break;
-        }
-        /* Encode number of arg in the `ntf` of `printf`. */
-        out_str[start + sizeof("printf") - 4] = '$';
-        out_str[start + sizeof("printf") - 3] = ((arg_len / 10) > 0) ? ('0' + arg_len / 10) : '$';
-        out_str[start + sizeof("printf") - 2] = '0' + arg_len % 10;
-      }
-      if (end == 0) {
-        /* No printf in source. */
-        return str;
-      }
-    }
-    /* Example: `pri$$1(2@ b)$` > `{int c_ = print_header(1, 2); c_ = print_data(c_, b); }` */
-    {
-      std::regex regex(R"(pri\$\$?(\d{1,2})\()");
-      out_str = std::regex_replace(out_str, regex, "{uint c_ = print_header($1u, ");
-    }
-    {
-      std::regex regex(R"(\@)");
-      out_str = std::regex_replace(out_str, regex, "); c_ = print_data(c_,");
-    }
-    {
-      std::regex regex(R"(\$)");
-      out_str = std::regex_replace(out_str, regex, "; }");
-    }
-        return out_str;
-#endif
   }
 
   void assert_processing(Parser &parser, const std::string &filepath, report_callback report_error)
@@ -2249,7 +2216,7 @@ class Preprocessor {
           decl_type = SrtType::fragment_output;
         }
         else {
-          report_error(ERROR_TOK(attributes[1]), "Unrecognize attribute");
+          report_error(ERROR_TOK(attributes[1]), "Unrecognized attribute");
           return;
         }
 
@@ -2747,6 +2714,55 @@ class Preprocessor {
     } while (parser.apply_mutations());
   }
 
+  void pipeline_parse_and_remove(Parser &parser, report_callback /*report_error*/)
+  {
+    using namespace std;
+    using namespace shader::parser;
+    using namespace metadata;
+
+    auto process_graphic_pipeline =
+        [&](Token pipeline_type, Token pipeline_name, Token vertex_fn, Token fragment_fn) {
+          if (pipeline_type.str() != "PipelineGraphic") {
+            return;
+          }
+          /* For now, just emit good old create info macros. */
+          string create_info_decl;
+          create_info_decl += "GPU_SHADER_CREATE_INFO(" + pipeline_name.str() + ")\n";
+          create_info_decl += "VERTEX_FUNCTION(" + vertex_fn.str() + ")\n";
+          create_info_decl += "FRAGMENT_FUNCTION(" + fragment_fn.str() + ")\n";
+          create_info_decl += "ADDITIONAL_INFO(" + vertex_fn.str() + "_infos_)\n";
+          create_info_decl += "ADDITIONAL_INFO(" + fragment_fn.str() + "_infos_)\n";
+          create_info_decl += "GPU_SHADER_CREATE_END()\n";
+
+          metadata.create_infos_declarations.emplace_back(create_info_decl);
+        };
+
+    auto process_compute_pipeline =
+        [&](Token pipeline_type, Token pipeline_name, Token compute_fn) {
+          if (pipeline_type.str() != "PipelineCompute") {
+            return;
+          }
+          /* For now, just emit good old create info macros. */
+          string create_info_decl;
+          create_info_decl += "GPU_SHADER_CREATE_INFO(" + pipeline_name.str() + ")\n";
+          create_info_decl += "VERTEX_FUNCTION(" + compute_fn.str() + ")\n";
+          create_info_decl += "ADDITIONAL_INFO(" + compute_fn.str() + "_infos_)\n";
+          create_info_decl += "GPU_SHADER_CREATE_END()\n";
+
+          metadata.create_infos_declarations.emplace_back(create_info_decl);
+        };
+
+    parser.foreach_match("ww(w,w);", [&](const std::vector<Token> &tokens) {
+      process_graphic_pipeline(tokens[0], tokens[1], tokens[3], tokens[5]);
+      parser.erase(tokens.front(), tokens.back());
+    });
+
+    parser.foreach_match("ww(w);", [&](const std::vector<Token> &tokens) {
+      process_compute_pipeline(tokens[0], tokens[1], tokens[3]);
+      parser.erase(tokens.front(), tokens.back());
+    });
+  }
+
   void stage_function_mutation(Parser &parser, report_callback /*report_error*/)
   {
     using namespace std;
@@ -3070,7 +3086,7 @@ class Preprocessor {
     parser.apply_mutations();
   }
 
-  /* Successive mutations can introduce a lot of uneeded line directives. */
+  /* Successive mutations can introduce a lot of unneeded line directives. */
   void cleanup_line_directives(Parser &parser, report_callback /*report_error*/)
   {
     using namespace std;
@@ -3095,7 +3111,7 @@ class Preprocessor {
     parser.apply_mutations();
   }
 
-  /* Successive mutations can introduce a lot of uneeded blank lines. */
+  /* Successive mutations can introduce a lot of unneeded blank lines. */
   void cleanup_empty_lines(Parser &parser, report_callback /*report_error*/)
   {
     using namespace std;
@@ -3332,37 +3348,36 @@ class Preprocessor {
           }
           replace_word(srt_var, "gl_Position");
         }
-        else if (srt_attr == "vertex_in") {
-          if (!is_vertex_func) {
-            report_error(ERROR_TOK(attribute),
-                         "[[vertex_in]] is only supported in vertex functions.");
-          }
-          replace_word_and_accessor(srt_var, "");
-        }
-        else if (srt_attr == "fragment_out") {
-          if (!is_fragment_func) {
-            report_error(ERROR_TOK(attribute),
-                         "[[fragment_out]] is only supported in fragment functions.");
-          }
-          else if (is_vertex_func && is_const) {
-            report_error(ERROR_TOK(type),
-                         "[[fragment_out]] must be declared as non-const reference.");
-          }
-          replace_word_and_accessor(srt_var, srt_type + "_");
-        }
-        else if (srt_attr == "vertex_out") {
+        else if (srt_attr == "stage_in") {
           if (is_compute_func) {
             report_error(ERROR_TOK(attribute),
-                         "[[vertex_out]] is only supported in vertex or fragment functions.");
+                         "[[stage_in]] is only supported in vertex and fragment functions.");
           }
-          else if (is_vertex_func && is_const) {
+          else if (!is_const) {
+            report_error(ERROR_TOK(type), "[[stage_in]] must be declared as const reference.");
+          }
+          else if (is_vertex_func) {
+            replace_word_and_accessor(srt_var, "");
+          }
+          else if (is_fragment_func) {
+            replace_word_and_accessor(srt_var, srt_type + "_");
+          }
+        }
+        else if (srt_attr == "stage_out") {
+          if (is_compute_func) {
+            report_error(ERROR_TOK(attribute),
+                         "[[stage_out]] is only supported in vertex and fragment functions.");
+          }
+          else if (is_const) {
             report_error(ERROR_TOK(type),
-                         "[[vertex_out]] must be declared as non-const reference.");
+                         "[[stage_out]] must be declared as non-const reference.");
           }
-          else if (is_fragment_func && !is_const) {
-            report_error(ERROR_TOK(type), "[[vertex_out]] must be declared as const reference.");
+          else if (is_vertex_func) {
+            replace_word_and_accessor(srt_var, srt_type + "_");
           }
-          replace_word_and_accessor(srt_var, srt_type + "_");
+          else if (is_fragment_func) {
+            replace_word_and_accessor(srt_var, srt_type + "_");
+          }
         }
         else if (srt_attr == "resource_table") {
           if (is_entry_point) {
@@ -3376,11 +3391,11 @@ class Preprocessor {
         }
       };
 
-      args.foreach_match("ww[[w]]", [&](const vector<Token> toks) {
-        process_argument(toks[0], toks[1], toks[4]);
+      args.foreach_match("[[w]]c?ww", [&](const vector<Token> toks) {
+        process_argument(toks[7], toks[8], toks[2]);
       });
-      args.foreach_match("w&w[[w]]", [&](const vector<Token> toks) {
-        process_argument(toks[0], toks[2], toks[5]);
+      args.foreach_match("[[w]]c?w&w", [&](const vector<Token> toks) {
+        process_argument(toks[7], toks[9], toks[2]);
       });
     });
 
@@ -3555,12 +3570,11 @@ class Preprocessor {
     });
   }
 
-  void quote_linting(const std::string &str, report_callback report_error)
+  void quote_linting(const Parser &parser, report_callback report_error)
   {
     using namespace std;
     using namespace shader::parser;
 
-    Parser parser(str, report_error);
     /* This only catches some invalid usage. For the rest, the CI will catch them. */
     parser.foreach_token(TokenType::String, [&](const Token token) {
       report_error(ERROR_TOK(token),
