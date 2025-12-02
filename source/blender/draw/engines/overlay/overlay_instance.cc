@@ -279,6 +279,7 @@ void Resources::update_theme_settings(const DRWContext *ctx, const State &state)
   UI_GetThemeColor4fv(TH_FACE_SELECT, gb.colors.face_select);
   UI_GetThemeColor4fv(TH_FACE_MODE_SELECT, gb.colors.face_mode_select);
   UI_GetThemeColor4fv(TH_FACE_RETOPOLOGY, gb.colors.face_retopology);
+  UI_GetThemeColor4fv(TH_FACE_SETS_DEFAULT, gb.colors.face_sets_default);
   UI_GetThemeColor4fv(TH_FACE_BACK, gb.colors.face_back);
   UI_GetThemeColor4fv(TH_FACE_FRONT, gb.colors.face_front);
   UI_GetThemeColor4fv(TH_NORMAL, gb.colors.normal);
