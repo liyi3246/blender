@@ -1149,10 +1149,9 @@ void UI_alert(bContext *C,
 /************************/
 
 #define UI_NOTIFICATION_MAX_SHOWN 3
-#define UI_NOTIFICATION_MAX_LENGTH 80
 
+#define UI_NOTIFICATION_MAX_CHARACTERS 70
 #define UI_NOTIFICATION_SECONDS_PER_CHAR 0.05f
-#define UI_NOTIFICATION_MIN_SECONDS 1.2f
 
 #define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
 /* Vertical distance separateing notifications. */
@@ -1341,7 +1340,7 @@ int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
   uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
 
   if (event->type == MOUSEMOVE) {
-    data->time_hide = BLI_time_now_seconds() + 5;
+    data->time_hide = BLI_time_now_seconds() + 10;
     data->time_end = data->time_hide + UI_NOTIFICATION_FADE_OUT;
   }
 
@@ -1365,13 +1364,13 @@ void UI_notification(bScreen *screen,
   data->pos = 0.0f;
 
   data->message = message;
-  if (data->message.size() > UI_NOTIFICATION_MAX_LENGTH) {
-    data->message = data->message.substr(0, UI_NOTIFICATION_MAX_LENGTH) +
+  if (data->message.size() > UI_NOTIFICATION_MAX_CHARACTERS) {
+    data->message = data->message.substr(0, UI_NOTIFICATION_MAX_CHARACTERS) +
                     BLI_STR_UTF8_HORIZONTAL_ELLIPSIS;
   }
 
-  const float display_seconds = std::max(UI_NOTIFICATION_MIN_SECONDS,
-                                         message.size() * UI_NOTIFICATION_SECONDS_PER_CHAR);
+  const float display_seconds = std::max(U.notification_seconds,
+                                         data->message.size() * UI_NOTIFICATION_SECONDS_PER_CHAR);
   data->time_start = BLI_time_now_seconds();
   data->time_display = data->time_start + UI_NOTIFICATION_FADE_IN;
   data->time_hide = data->time_display + display_seconds;

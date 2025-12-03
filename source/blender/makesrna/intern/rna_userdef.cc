@@ -5009,6 +5009,13 @@ static void rna_def_userdef_view(BlenderRNA *brna)
       prop, "Notification Position", "Position of toast notifications relative to the window");
   RNA_def_property_update(prop, 0, "rna_userdef_gpu_update");
 
+  prop = RNA_def_property(srna, "notification_seconds", PROP_FLOAT, PROP_TIME);
+  RNA_def_property_range(prop, 0.0f, 30.0f);
+  RNA_def_property_ui_range(prop, 2.0f, 20.0f, 100.0f, 1);
+  RNA_def_property_ui_text(
+      prop, "Notification Duration", "Minimum time in seconds to display notifications");
+  RNA_def_property_update(prop, 0, "rna_userdef_gpu_update");
+
   prop = RNA_def_property(srna, "show_area_handle", PROP_BOOLEAN, PROP_NONE);
   RNA_def_property_boolean_sdna(prop, nullptr, "uiflag", USER_AREA_CORNER_HANDLE);
   RNA_def_property_ui_text(prop, "Corner Handles", "Show visible area maintenance corner handles");
@@ -7495,11 +7502,12 @@ static void rna_def_userdef_experimental(BlenderRNA *brna)
   RNA_def_property_update(prop, 0, "rna_userdef_update");
 
   prop = RNA_def_property(srna, "use_recompute_usercount_on_save_debug", PROP_BOOLEAN, PROP_NONE);
-  RNA_def_property_ui_text(prop,
-                           "Recompute ID Usercount On Save",
-                           "Recompute all ID usercounts before saving to a blendfile. Allows to "
-                           "work around invalid usercount handling in code that may lead to loss "
-                           "of data due to wrongly detected unused data-blocks");
+  RNA_def_property_ui_text(
+      prop,
+      "Recompute ID User Count On Save",
+      "Recompute all ID user-counts before saving to a blend-file. "
+      "Allows to work around invalid user-count handling in code "
+      "that may lead to loss of data due to wrongly detected unused data-blocks");
 }
 
 static void rna_def_userdef_addon_collection(BlenderRNA *brna, PropertyRNA *cprop)

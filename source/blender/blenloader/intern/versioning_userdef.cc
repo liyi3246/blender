@@ -1747,6 +1747,7 @@ void blo_do_versions_userdef(UserDef *userdef)
 
   if (!USER_VERSION_ATLEAST(501, 100)) {
     userdef->notification_position = USER_NOTIFICATION_POS_RIGHT;
+    userdef->notification_seconds = U_default.notification_seconds;
   }
 
   /**

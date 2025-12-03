@@ -338,7 +338,8 @@ typedef struct UserDef {
   char gpu_flag;
 
   char notification_position;
-  char _pad8[5];
+  char _pad8[1];
+  float notification_seconds;
 
   /* Experimental flag for app-templates to make changes to behavior
    * which are outside the scope of typical preferences. */

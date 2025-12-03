@@ -197,6 +197,7 @@ const UserDef U_default = {
     .preferences_display_type = USER_TEMP_SPACE_DISPLAY_WINDOW,
     .viewport_aa = 8,
     .notification_position = USER_NOTIFICATION_POS_RIGHT,
+    .notification_seconds = 2.0f,
 
     .walk_navigation =
         {

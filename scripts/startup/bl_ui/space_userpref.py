@@ -238,6 +238,7 @@ class USERPREF_PT_interface_display(InterfacePanel, CenterAlignMixIn, Panel):
 
         row = col.row()
         row.prop(view, "notification_position", expand=True, text="Notifications")
+        col.prop(view, "notification_seconds", text="Duration")
 
 
 class USERPREF_PT_interface_text(InterfacePanel, CenterAlignMixIn, Panel):
