@@ -24,7 +24,7 @@ namespace blender::ui {
 
 #define WHEEL_SIZE (5 * U.widget_unit)
 
-void uiTemplateColorPicker(Layout *layout,
+void template_color_picker(Layout *layout,
                            PointerRNA *ptr,
                            const StringRefNull propname,
                            bool value_slider,
@@ -33,7 +33,7 @@ void uiTemplateColorPicker(Layout *layout,
                            bool cubic)
 {
   PropertyRNA *prop = RNA_struct_find_property(ptr, propname.c_str());
-  uiBlock *block = layout->block();
+  Block *block = layout->block();
   ColorPicker *cpicker = ui_block_colorpicker_create(block);
 
   if (!prop) {
@@ -47,7 +47,7 @@ void uiTemplateColorPicker(Layout *layout,
   Layout &col = layout->column(true);
   Layout &row = col.row(true);
 
-  uiBut *but = nullptr;
+  Button *but = nullptr;
   ButtonHSVCube *hsv_but;
   switch (U.color_picker_type) {
     case USER_CP_SQUARE_SV:
@@ -215,13 +215,13 @@ static void ui_template_palette_menu(bContext * /*C*/, Layout *layout, void * /*
   RNA_enum_set(&op_ptr, "type", 4);
 }
 
-void uiTemplatePalette(Layout *layout,
-                       PointerRNA *ptr,
-                       const StringRefNull propname,
-                       bool /*colors*/)
+void template_palette(Layout *layout,
+                      PointerRNA *ptr,
+                      const StringRefNull propname,
+                      bool /*colors*/)
 {
   PropertyRNA *prop = RNA_struct_find_property(ptr, propname.c_str());
-  uiBut *but = nullptr;
+  Button *but = nullptr;
 
   const int cols_per_row = std::max(layout->width() / UI_UNIT_X, 1);
 
@@ -235,7 +235,7 @@ void uiTemplatePalette(Layout *layout,
     return;
   }
 
-  uiBlock *block = layout->block();
+  Block *block = layout->block();
 
   Palette *palette = static_cast<Palette *>(cptr.data);
 
@@ -272,7 +272,7 @@ void uiTemplatePalette(Layout *layout,
                         UI_UNIT_X,
                         UI_UNIT_Y,
                         std::nullopt);
-    UI_but_operator_ptr_ensure(but);
+    button_operator_ptr_ensure(but);
     RNA_enum_set(but->opptr, "type", -1);
 
     but = uiDefIconButO(block,
@@ -285,7 +285,7 @@ void uiTemplatePalette(Layout *layout,
                         UI_UNIT_X,
                         UI_UNIT_Y,
                         std::nullopt);
-    UI_but_operator_ptr_ensure(but);
+    button_operator_ptr_ensure(but);
     RNA_enum_set(but->opptr, "type", 1);
 
     /* Menu. */
@@ -324,7 +324,7 @@ void uiTemplatePalette(Layout *layout,
   }
 }
 
-void uiTemplateCryptoPicker(Layout *layout,
+void template_crypto_picker(Layout *layout,
                             PointerRNA *ptr,
                             const StringRefNull propname,
                             int icon)
@@ -336,18 +336,18 @@ void uiTemplateCryptoPicker(Layout *layout,
     return;
   }
 
-  uiBlock *block = layout->block();
+  Block *block = layout->block();
 
-  uiBut *but = uiDefIconButO(block,
-                             ButType::But,
-                             "UI_OT_eyedropper_color",
-                             wm::OpCallContext::InvokeDefault,
-                             icon,
-                             0,
-                             0,
-                             UI_UNIT_X,
-                             UI_UNIT_Y,
-                             RNA_property_ui_description(prop));
+  Button *but = uiDefIconButO(block,
+                              ButType::But,
+                              "UI_OT_eyedropper_color",
+                              wm::OpCallContext::InvokeDefault,
+                              icon,
+                              0,
+                              0,
+                              UI_UNIT_X,
+                              UI_UNIT_Y,
+                              RNA_property_ui_description(prop));
   but->rnapoin = *ptr;
   but->rnaprop = prop;
   but->rnaindex = -1;

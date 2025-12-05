@@ -20,7 +20,7 @@ namespace blender::ui {
 /** \name Histogram Template
  * \{ */
 
-void uiTemplateHistogram(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
+void template_histogram(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
 {
   PropertyRNA *prop = RNA_struct_find_property(ptr, propname.c_str());
 
@@ -42,7 +42,7 @@ void uiTemplateHistogram(Layout *layout, PointerRNA *ptr, const StringRefNull pr
   }
 
   Layout &col = layout->column(true);
-  uiBlock *block = col.block();
+  Block *block = col.block();
 
   uiDefBut(block, ButType::Histogram, "", 0, 0, UI_UNIT_X * 10, hist->height, hist, 0, 0, "");
 
@@ -66,7 +66,7 @@ void uiTemplateHistogram(Layout *layout, PointerRNA *ptr, const StringRefNull pr
 /** \name Waveform Template
  * \{ */
 
-void uiTemplateWaveform(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
+void template_waveform(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
 {
   PropertyRNA *prop = RNA_struct_find_property(ptr, propname.c_str());
 
@@ -81,7 +81,7 @@ void uiTemplateWaveform(Layout *layout, PointerRNA *ptr, const StringRefNull pro
   Scopes *scopes = (Scopes *)cptr.data;
 
   Layout &col = layout->column(true);
-  uiBlock *block = col.block();
+  Block *block = col.block();
 
   if (scopes->wavefrm_height < UI_UNIT_Y) {
     scopes->wavefrm_height = UI_UNIT_Y;
@@ -122,7 +122,7 @@ void uiTemplateWaveform(Layout *layout, PointerRNA *ptr, const StringRefNull pro
 /** \name Vector-Scope Template
  * \{ */
 
-void uiTemplateVectorscope(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
+void template_vectorscope(Layout *layout, PointerRNA *ptr, const StringRefNull propname)
 {
   PropertyRNA *prop = RNA_struct_find_property(ptr, propname.c_str());
 
@@ -144,7 +144,7 @@ void uiTemplateVectorscope(Layout *layout, PointerRNA *ptr, const StringRefNull 
   }
 
   Layout &col = layout->column(true);
-  uiBlock *block = col.block();
+  Block *block = col.block();
 
   uiDefBut(block,
            ButType::Vectorscope,
