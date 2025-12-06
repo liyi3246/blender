@@ -95,8 +95,8 @@ static void node_shader_buts_math(ui::Layout &layout, bContext * /*C*/, PointerR
     return;
   }
   const NodeShaderMath &data = node_storage(*node);
-  layout.prop(ptr, "operation", UI_ITEM_R_SPLIT_EMPTY_NAME, "", ICON_NONE);
-  layout.prop(ptr, "use_clamp", UI_ITEM_NONE, std::nullopt, ICON_NONE);
+  layout.prop(ptr, "operation", ui::ITEM_R_SPLIT_EMPTY_NAME, "", ICON_NONE);
+  layout.prop(ptr, "use_clamp", ui::ITEM_NONE, std::nullopt, ICON_NONE);
 }
 class SocketSearchOp {
  public:
