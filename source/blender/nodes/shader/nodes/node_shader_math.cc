@@ -88,15 +88,15 @@ static void sh_node_math_declare(NodeDeclarationBuilder &b)
   b.add_output<decl::Float>("Value");
 }
 
-static void node_shader_buts_math(uiLayout *layout, bContext * /*C*/, PointerRNA *ptr)
+static void node_shader_buts_math(ui::Layout &layout, bContext * /*C*/, PointerRNA *ptr)
 {
   const bNode *node = static_cast<const bNode *>(ptr->data);
   if (!node || !node->storage) {
     return;
   }
   const NodeShaderMath &data = node_storage(*node);
-  layout->prop(ptr, "operation", UI_ITEM_R_SPLIT_EMPTY_NAME, "", ICON_NONE);
-  layout->prop(ptr, "use_clamp", UI_ITEM_NONE, std::nullopt, ICON_NONE);
+  layout.prop(ptr, "operation", UI_ITEM_R_SPLIT_EMPTY_NAME, "", ICON_NONE);
+  layout.prop(ptr, "use_clamp", UI_ITEM_NONE, std::nullopt, ICON_NONE);
 }
 class SocketSearchOp {
  public:
