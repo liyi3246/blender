@@ -21,6 +21,7 @@
 
 #include "DEG_depsgraph_query.hh"
 
+#include "DNA_layer_types.h"
 #include "DNA_scene_types.h"
 #include "DNA_space_types.h"
 
@@ -179,7 +180,7 @@ static void cmp_node_render_layers_add_pass_output(bNodeTree *ntree,
           *ntree, *node, SOCK_OUT, type, PROP_NONE, name, name);
     }
     /* extra socket info */
-    NodeImageLayer *sockdata = MEM_callocN<NodeImageLayer>(__func__);
+    NodeImageLayer *sockdata = MEM_new_for_free<NodeImageLayer>(__func__);
     sock->storage = sockdata;
   }
 
@@ -394,7 +395,7 @@ static void node_composit_init_rlayers(const bContext *C, PointerRNA *ptr)
   for (bNodeSocket *sock = (bNodeSocket *)node->outputs.first; sock;
        sock = sock->next, sock_index++)
   {
-    NodeImageLayer *sockdata = MEM_callocN<NodeImageLayer>(__func__);
+    NodeImageLayer *sockdata = MEM_new_for_free<NodeImageLayer>(__func__);
     sock->storage = sockdata;
 
     STRNCPY_UTF8(sockdata->pass_name, node_cmp_rlayers_sock_to_pass(sock_index));

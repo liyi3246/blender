@@ -447,7 +447,7 @@ static void refresh_node_sockets_and_panels(bNodeTree &ntree,
   /* New panel states buffer. */
   MEM_SAFE_FREE(node.panel_states_array);
   node.num_panel_states = new_num_panels;
-  node.panel_states_array = MEM_calloc_arrayN<bNodePanelState>(new_num_panels, __func__);
+  node.panel_states_array = MEM_new_array_for_free<bNodePanelState>(new_num_panels, __func__);
 
   /* Find list of sockets to add, mixture of old and new sockets. */
   VectorSet<bNodeSocket *> new_inputs;
@@ -604,7 +604,8 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
 
   switch (datatype) {
     case SOCK_FLOAT: {
-      bNodeSocketValueFloat *dval = MEM_callocN<bNodeSocketValueFloat>("node socket value float");
+      bNodeSocketValueFloat *dval = MEM_new_for_free<bNodeSocketValueFloat>(
+          "node socket value float");
       dval->subtype = subtype;
       dval->value = 0.0f;
       dval->min = -FLT_MAX;
@@ -614,7 +615,7 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_INT: {
-      bNodeSocketValueInt *dval = MEM_callocN<bNodeSocketValueInt>("node socket value int");
+      bNodeSocketValueInt *dval = MEM_new_for_free<bNodeSocketValueInt>("node socket value int");
       dval->subtype = subtype;
       dval->value = 0;
       dval->min = INT_MIN;
@@ -624,7 +625,7 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_BOOLEAN: {
-      bNodeSocketValueBoolean *dval = MEM_callocN<bNodeSocketValueBoolean>(
+      bNodeSocketValueBoolean *dval = MEM_new_for_free<bNodeSocketValueBoolean>(
           "node socket value bool");
       dval->value = false;
 
@@ -632,13 +633,13 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_ROTATION: {
-      bNodeSocketValueRotation *dval = MEM_callocN<bNodeSocketValueRotation>(__func__);
+      bNodeSocketValueRotation *dval = MEM_new_for_free<bNodeSocketValueRotation>(__func__);
       *data = dval;
       break;
     }
     case SOCK_VECTOR: {
       static float default_value[] = {0.0f, 0.0f, 0.0f};
-      bNodeSocketValueVector *dval = MEM_callocN<bNodeSocketValueVector>(
+      bNodeSocketValueVector *dval = MEM_new_for_free<bNodeSocketValueVector>(
           "node socket value vector");
       dval->subtype = subtype;
       dval->dimensions = 3;
@@ -651,14 +652,15 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
     }
     case SOCK_RGBA: {
       static float default_value[] = {0.0f, 0.0f, 0.0f, 1.0f};
-      bNodeSocketValueRGBA *dval = MEM_callocN<bNodeSocketValueRGBA>("node socket value color");
+      bNodeSocketValueRGBA *dval = MEM_new_for_free<bNodeSocketValueRGBA>(
+          "node socket value color");
       copy_v4_v4(dval->value, default_value);
 
       *data = dval;
       break;
     }
     case SOCK_STRING: {
-      bNodeSocketValueString *dval = MEM_callocN<bNodeSocketValueString>(
+      bNodeSocketValueString *dval = MEM_new_for_free<bNodeSocketValueString>(
           "node socket value string");
       dval->subtype = subtype;
       dval->value[0] = '\0';
@@ -667,14 +669,15 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_MENU: {
-      bNodeSocketValueMenu *dval = MEM_callocN<bNodeSocketValueMenu>("node socket value menu");
+      bNodeSocketValueMenu *dval = MEM_new_for_free<bNodeSocketValueMenu>(
+          "node socket value menu");
       dval->value = -1;
 
       *data = dval;
       break;
     }
     case SOCK_OBJECT: {
-      bNodeSocketValueObject *dval = MEM_callocN<bNodeSocketValueObject>(
+      bNodeSocketValueObject *dval = MEM_new_for_free<bNodeSocketValueObject>(
           "node socket value object");
       dval->value = nullptr;
 
@@ -682,14 +685,15 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_IMAGE: {
-      bNodeSocketValueImage *dval = MEM_callocN<bNodeSocketValueImage>("node socket value image");
+      bNodeSocketValueImage *dval = MEM_new_for_free<bNodeSocketValueImage>(
+          "node socket value image");
       dval->value = nullptr;
 
       *data = dval;
       break;
     }
     case SOCK_COLLECTION: {
-      bNodeSocketValueCollection *dval = MEM_callocN<bNodeSocketValueCollection>(
+      bNodeSocketValueCollection *dval = MEM_new_for_free<bNodeSocketValueCollection>(
           "node socket value object");
       dval->value = nullptr;
 
@@ -697,7 +701,7 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_TEXTURE: {
-      bNodeSocketValueTexture *dval = MEM_callocN<bNodeSocketValueTexture>(
+      bNodeSocketValueTexture *dval = MEM_new_for_free<bNodeSocketValueTexture>(
           "node socket value texture");
       dval->value = nullptr;
 
@@ -705,7 +709,7 @@ void node_socket_init_default_value_data(eNodeSocketDatatype datatype, int subty
       break;
     }
     case SOCK_MATERIAL: {
-      bNodeSocketValueMaterial *dval = MEM_callocN<bNodeSocketValueMaterial>(
+      bNodeSocketValueMaterial *dval = MEM_new_for_free<bNodeSocketValueMaterial>(
           "node socket value material");
       dval->value = nullptr;
 

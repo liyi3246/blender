@@ -51,7 +51,7 @@ static void cmp_node_image_add_pass_output(bNodeTree *ntree,
     sock = blender::bke::node_add_static_socket(
         *ntree, *node, SOCK_OUT, type, PROP_NONE, name, name);
     /* extra socket info */
-    NodeImageLayer *sockdata = MEM_callocN<NodeImageLayer>(__func__);
+    NodeImageLayer *sockdata = MEM_new_for_free<NodeImageLayer>(__func__);
     sock->storage = sockdata;
   }
 
@@ -206,7 +206,7 @@ static void cmp_node_image_update(bNodeTree *ntree, bNode *node)
 
 static void node_composit_init_image(bNodeTree *ntree, bNode *node)
 {
-  ImageUser *iuser = MEM_callocN<ImageUser>(__func__);
+  ImageUser *iuser = MEM_new_for_free<ImageUser>(__func__);
   node->storage = iuser;
   iuser->frames = 1;
   iuser->sfra = 1;

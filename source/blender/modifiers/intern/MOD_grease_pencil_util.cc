@@ -11,6 +11,7 @@
 #include "BLI_set.hh"
 #include "BLI_vector_set.hh"
 
+#include "DNA_color_types.h"
 #include "DNA_grease_pencil_types.h"
 #include "DNA_material_types.h"
 #include "DNA_modifier_types.h"
