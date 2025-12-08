@@ -39,13 +39,13 @@
 #include "interface_intern.hh"
 #include "interface_regions_intern.hh"
 
-using blender::StringRef;
+namespace blender::ui {
 
 /* -------------------------------------------------------------------- */
 /** \name Utility Functions
  * \{ */
 
-void ui_popup_translate(ARegion *region, const int mdiff[2])
+void popup_translate(ARegion *region, const int mdiff[2])
 {
   BLI_rcti_translate(&region->winrct, UNPACK2(mdiff));
 
@@ -54,12 +54,12 @@ void ui_popup_translate(ARegion *region, const int mdiff[2])
   ED_region_tag_redraw(region);
 
   /* update blocks */
-  LISTBASE_FOREACH (uiBlock *, block, &region->runtime->uiblocks) {
-    uiPopupBlockHandle *handle = block->handle;
+  LISTBASE_FOREACH (Block *, block, &region->runtime->uiblocks) {
+    PopupBlockHandle *handle = block->handle;
     /* Make empty, will be initialized on next use, see #60608. */
     BLI_rctf_init(&handle->prev_block_rect, 0, 0, 0, 0);
 
-    LISTBASE_FOREACH (uiSafetyRct *, saferct, &block->saferct) {
+    LISTBASE_FOREACH (SafetyRect *, saferct, &block->saferct) {
       BLI_rctf_translate(&saferct->parent, UNPACK2(mdiff));
       BLI_rctf_translate(&saferct->safety, UNPACK2(mdiff));
     }
@@ -69,23 +69,23 @@ void ui_popup_translate(ARegion *region, const int mdiff[2])
 /* position block relative to but, result is in window space */
 static void ui_popup_block_position(wmWindow *window,
                                     ARegion *butregion,
-                                    uiBut *but,
-                                    uiBlock *block)
+                                    Button *but,
+                                    Block *block)
 {
-  uiPopupBlockHandle *handle = block->handle;
+  PopupBlockHandle *handle = block->handle;
 
   /* Compute button position in window coordinates using the source
    * button region/block, to position the popup attached to it. */
   rctf butrct;
   if (!handle->refresh) {
-    ui_block_to_window_rctf(butregion, but->block, &butrct, &but->rect);
+    block_to_window_rctf(butregion, but->block, &butrct, &but->rect);
 
     /* widget_roundbox_set has this correction too, keep in sync */
-    if (but->type != ButType::Pulldown) {
-      if (but->drawflag & UI_BUT_ALIGN_TOP) {
+    if (but->type != ButtonType::Pulldown) {
+      if (but->drawflag & BUT_ALIGN_TOP) {
         butrct.ymax += U.pixelsize;
       }
-      if (but->drawflag & UI_BUT_ALIGN_LEFT) {
+      if (but->drawflag & BUT_ALIGN_LEFT) {
         butrct.xmin -= U.pixelsize;
       }
     }
@@ -102,8 +102,8 @@ static void ui_popup_block_position(wmWindow *window,
     if (!block->buttons.is_empty()) {
       BLI_rctf_init_minmax(&block->rect);
 
-      for (const std::unique_ptr<uiBut> &bt : block->buttons) {
-        if (block->content_hints & UI_BLOCK_CONTAINS_SUBMENU_BUT) {
+      for (const std::unique_ptr<Button> &bt : block->buttons) {
+        if (block->content_hints & BLOCK_CONTAINS_SUBMENU_BUT) {
           bt->rect.xmax += UI_MENU_SUBMENU_PADDING;
         }
         BLI_rctf_union(&block->rect, &bt->rect);
@@ -122,7 +122,7 @@ static void ui_popup_block_position(wmWindow *window,
   const float max_radius = (0.5f * U.widget_unit);
 
   if (delta >= 0 && delta < max_radius) {
-    for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+    for (const std::unique_ptr<Button> &bt : block->buttons) {
       /* Only trim the right most buttons in multi-column popovers. */
       if (bt->rect.xmax == block->rect.xmax) {
         bt->rect.xmax -= delta;
@@ -131,7 +131,7 @@ static void ui_popup_block_position(wmWindow *window,
     block->rect.xmax -= delta;
   }
 
-  ui_block_to_window_rctf(butregion, but->block, &block->rect, &block->rect);
+  block_to_window_rctf(butregion, but->block, &block->rect, &block->rect);
 
   /* `block->rect` is already scaled with `butregion->winrct`,
    * apply this scale to layout panels too. */
@@ -152,10 +152,10 @@ static void ui_popup_block_position(wmWindow *window,
   const int center_x = (block->direction & UI_DIR_CENTER_X) ? size_x / 2 : 0;
   const int center_y = (block->direction & UI_DIR_CENTER_Y) ? size_y / 2 : 0;
 
-  const blender::int2 win_size = WM_window_native_pixel_size(window);
+  const int2 win_size = WM_window_native_pixel_size(window);
 
   /* Take into account maximum size so we don't have to flip on refresh. */
-  const blender::float2 max_size = {
+  const float2 max_size = {
       max_ff(size_x, handle->max_size_x),
       max_ff(size_y, handle->max_size_y),
   };
@@ -275,7 +275,7 @@ static void ui_popup_block_position(wmWindow *window,
   else if (dir1 == UI_DIR_UP) {
     offset_y = (butrct.ymax - block->rect.ymin) - offset_overlap;
 
-    if (but->type == ButType::Color &&
+    if (but->type == ButtonType::Color &&
         block->rect.ymax + offset_y > win_size[1] - UI_POPUP_MENU_TOP)
     {
       /* Shift this down, aligning the top edge close to the window top. */
@@ -295,7 +295,7 @@ static void ui_popup_block_position(wmWindow *window,
   else if (dir1 == UI_DIR_DOWN) {
     offset_y = (butrct.ymin - block->rect.ymax) + offset_overlap;
 
-    if (but->type == ButType::Color && block->rect.ymin + offset_y < UI_SCREEN_MARGIN) {
+    if (but->type == ButtonType::Color && block->rect.ymin + offset_y < UI_SCREEN_MARGIN) {
       /* Shift this up, aligning the bottom edge close to the window bottom. */
       offset_y = -block->rect.ymin + UI_SCREEN_MARGIN;
       /* All four corners should be rounded since this no longer button-aligned. */
@@ -317,13 +317,13 @@ static void ui_popup_block_position(wmWindow *window,
   }
 
   /* Apply offset, buttons in window coords. */
-  for (const std::unique_ptr<uiBut> &bt : block->buttons) {
-    ui_block_to_window_rctf(butregion, but->block, &bt->rect, &bt->rect);
+  for (const std::unique_ptr<Button> &bt : block->buttons) {
+    block_to_window_rctf(butregion, but->block, &bt->rect, &bt->rect);
 
     BLI_rctf_translate(&bt->rect, offset_x, offset_y);
 
     /* ui_but_update recalculates drawstring size in pixels */
-    ui_but_update(bt.get());
+    button_update(bt.get());
   }
 
   BLI_rctf_translate(&block->rect, offset_x, offset_y);
@@ -394,13 +394,14 @@ static void ui_popup_block_position(wmWindow *window,
 
     /* Popovers don't need secondary direction. Pull-downs to
      * the left or right are currently not supported. */
-    const bool no_2nd_dir = (but->type == ButType::Popover || ui_but_menu_draw_as_popover(but) ||
+    const bool no_2nd_dir = (but->type == ButtonType::Popover ||
+                             button_menu_draw_as_popover(but) ||
                              dir1 & (UI_DIR_RIGHT | UI_DIR_LEFT));
     block->direction = no_2nd_dir ? dir1 : (dir1 | dir2);
   }
 
   /* Keep a list of these, needed for pull-down menus. */
-  uiSafetyRct *saferct = MEM_callocN<uiSafetyRct>(__func__);
+  SafetyRect *saferct = MEM_callocN<SafetyRect>(__func__);
   saferct->parent = butrct;
   saferct->safety = block->safety;
   BLI_freelistN(&block->saferct);
@@ -414,7 +415,7 @@ static void ui_popup_block_position(wmWindow *window,
 /** \name Menu Block Creation
  * \{ */
 
-static void ui_block_region_refresh(const bContext *C, ARegion *region)
+static void block_region_refresh(const bContext *C, ARegion *region)
 {
   BLI_assert(region->regiontype == RGN_TYPE_TEMPORARY);
 
@@ -426,8 +427,8 @@ static void ui_block_region_refresh(const bContext *C, ARegion *region)
     ARegion *handle_ctx_region;
 
     region->runtime->do_draw &= ~RGN_REFRESH_UI;
-    LISTBASE_FOREACH_MUTABLE (uiBlock *, block, &region->runtime->uiblocks) {
-      uiPopupBlockHandle *handle = block->handle;
+    LISTBASE_FOREACH_MUTABLE (Block *, block, &region->runtime->uiblocks) {
+      PopupBlockHandle *handle = block->handle;
 
       if (handle->can_refresh) {
         handle_ctx_area = handle->ctx_area;
@@ -440,9 +441,9 @@ static void ui_block_region_refresh(const bContext *C, ARegion *region)
           CTX_wm_region_set((bContext *)C, handle_ctx_region);
         }
 
-        uiBut *but = handle->popup_create_vars.but;
+        Button *but = handle->popup_create_vars.but;
         ARegion *butregion = handle->popup_create_vars.butregion;
-        ui_popup_block_refresh((bContext *)C, handle, butregion, but);
+        popup_block_refresh((bContext *)C, handle, butregion, but);
       }
     }
   }
@@ -451,17 +452,17 @@ static void ui_block_region_refresh(const bContext *C, ARegion *region)
   CTX_wm_region_set((bContext *)C, ctx_region);
 }
 
-static void ui_block_region_draw(const bContext *C, ARegion *region)
+static void block_region_draw(const bContext *C, ARegion *region)
 {
-  LISTBASE_FOREACH (uiBlock *, block, &region->runtime->uiblocks) {
-    UI_block_draw(C, block);
+  LISTBASE_FOREACH (Block *, block, &region->runtime->uiblocks) {
+    block_draw(C, block);
   }
 }
 
 /**
  * Use to refresh centered popups on screen resizing (for splash).
  */
-static void ui_block_region_popup_window_listener(const wmRegionListenerParams *params)
+static void block_region_popup_window_listener(const wmRegionListenerParams *params)
 {
   ARegion *region = params->region;
   const wmNotifier *wmn = params->notifier;
@@ -480,16 +481,16 @@ static void ui_block_region_popup_window_listener(const wmRegionListenerParams *
   }
 }
 
-static void ui_popup_block_clip(wmWindow *window, uiBlock *block)
+static void ui_popup_block_clip(wmWindow *window, Block *block)
 {
   const float xmin_orig = block->rect.xmin;
   const int margin = UI_SCREEN_MARGIN;
 
-  if (block->flag & UI_BLOCK_NO_WIN_CLIP) {
+  if (block->flag & BLOCK_NO_WIN_CLIP) {
     return;
   }
 
-  const blender::int2 win_size = WM_window_native_pixel_size(window);
+  const int2 win_size = WM_window_native_pixel_size(window);
 
   /* shift to left if outside of view */
   if (block->rect.xmax > win_size[0] - margin) {
@@ -509,17 +510,17 @@ static void ui_popup_block_clip(wmWindow *window, uiBlock *block)
 
   /* ensure menu items draw inside left/right boundary */
   const float xofs = block->rect.xmin - xmin_orig;
-  for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+  for (const std::unique_ptr<Button> &bt : block->buttons) {
     bt->rect.xmin += xofs;
     bt->rect.xmax += xofs;
   }
 }
 
-void ui_popup_block_scrolltest(uiBlock *block)
+void popup_block_scrolltest(Block *block)
 {
-  block->flag &= ~(UI_BLOCK_CLIPBOTTOM | UI_BLOCK_CLIPTOP);
+  block->flag &= ~(BLOCK_CLIPBOTTOM | BLOCK_CLIPTOP);
 
-  for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+  for (const std::unique_ptr<Button> &bt : block->buttons) {
     bt->flag &= ~UI_SCROLLED;
   }
 
@@ -528,25 +529,25 @@ void ui_popup_block_scrolltest(uiBlock *block)
   }
 
   /* mark buttons that are outside boundary */
-  for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+  for (const std::unique_ptr<Button> &bt : block->buttons) {
     if (bt->rect.ymin < block->rect.ymin) {
       bt->flag |= UI_SCROLLED;
-      block->flag |= UI_BLOCK_CLIPBOTTOM;
+      block->flag |= BLOCK_CLIPBOTTOM;
     }
     if (bt->rect.ymax > block->rect.ymax) {
       bt->flag |= UI_SCROLLED;
-      block->flag |= UI_BLOCK_CLIPTOP;
+      block->flag |= BLOCK_CLIPTOP;
     }
   }
 
   /* mark buttons overlapping arrows, if we have them */
-  for (const std::unique_ptr<uiBut> &bt : block->buttons) {
-    if (block->flag & UI_BLOCK_CLIPBOTTOM) {
+  for (const std::unique_ptr<Button> &bt : block->buttons) {
+    if (block->flag & BLOCK_CLIPBOTTOM) {
       if (bt->rect.ymin < block->rect.ymin + UI_MENU_SCROLL_ARROW) {
         bt->flag |= UI_SCROLLED;
       }
     }
-    if (block->flag & UI_BLOCK_CLIPTOP) {
+    if (block->flag & BLOCK_CLIPTOP) {
       if (bt->rect.ymax > block->rect.ymax - UI_MENU_SCROLL_ARROW) {
         bt->flag |= UI_SCROLLED;
       }
@@ -554,7 +555,7 @@ void ui_popup_block_scrolltest(uiBlock *block)
   }
 }
 
-static void ui_popup_block_remove(bContext *C, uiPopupBlockHandle *handle)
+static void ui_popup_block_remove(bContext *C, PopupBlockHandle *handle)
 {
   wmWindow *ctx_win = CTX_wm_window(C);
   ScrArea *ctx_area = CTX_wm_area(C);
@@ -579,7 +580,7 @@ static void ui_popup_block_remove(bContext *C, uiPopupBlockHandle *handle)
   BLI_assert(win && screen);
 
   CTX_wm_window_set(C, win);
-  ui_region_temp_remove(C, screen, handle->region);
+  region_temp_remove(C, screen, handle->region);
 
   /* Reset context (area and region were null'ed when changing context window). */
   CTX_wm_window_set(C, ctx_win);
@@ -596,7 +597,7 @@ static void ui_popup_block_remove(bContext *C, uiPopupBlockHandle *handle)
   }
 }
 
-void ui_layout_panel_popup_scroll_apply(Panel *panel, const float dy)
+void layout_panel_popup_scroll_apply(Panel *panel, const float dy)
 {
   if (!panel || dy == 0.0f) {
     return;
@@ -611,7 +612,7 @@ void ui_layout_panel_popup_scroll_apply(Panel *panel, const float dy)
   }
 }
 
-void UI_popup_dummy_panel_set(ARegion *region, uiBlock *block)
+void popup_dummy_panel_set(ARegion *region, Block *block)
 {
   Panel *&panel = region->runtime->popup_block_panel;
   if (!panel) {
@@ -628,20 +629,17 @@ void UI_popup_dummy_panel_set(ARegion *region, uiBlock *block)
   panel->runtime->block = block;
 }
 
-uiBlock *ui_popup_block_refresh(bContext *C,
-                                uiPopupBlockHandle *handle,
-                                ARegion *butregion,
-                                uiBut *but)
+Block *popup_block_refresh(bContext *C, PopupBlockHandle *handle, ARegion *butregion, Button *but)
 {
   const int margin = UI_POPUP_MARGIN;
   wmWindow *window = CTX_wm_window(C);
   ARegion *region = handle->region;
 
-  const uiBlockCreateFunc create_func = handle->popup_create_vars.create_func;
-  const uiBlockHandleCreateFunc handle_create_func = handle->popup_create_vars.handle_create_func;
+  const BlockCreateFunc create_func = handle->popup_create_vars.create_func;
+  const BlockHandleCreateFunc handle_create_func = handle->popup_create_vars.handle_create_func;
   void *arg = handle->popup_create_vars.arg;
 
-  uiBlock *block_old = static_cast<uiBlock *>(region->runtime->uiblocks.first);
+  Block *block_old = static_cast<Block *>(region->runtime->uiblocks.first);
 
   handle->refresh = (block_old != nullptr);
 
@@ -653,7 +651,7 @@ uiBlock *ui_popup_block_refresh(bContext *C,
 #endif
 
   /* create ui block */
-  uiBlock *block;
+  Block *block;
   if (create_func) {
     block = create_func(C, region, arg);
   }
@@ -662,11 +660,11 @@ uiBlock *ui_popup_block_refresh(bContext *C,
   }
 
   /* Don't create accelerator keys if the parent menu does not have them. */
-  if (but && but->block->flag & UI_BLOCK_NO_ACCELERATOR_KEYS) {
-    block->flag |= UI_BLOCK_NO_ACCELERATOR_KEYS;
+  if (but && but->block->flag & BLOCK_NO_ACCELERATOR_KEYS) {
+    block->flag |= BLOCK_NO_ACCELERATOR_KEYS;
   }
 
-  /* callbacks _must_ leave this for us, otherwise we can't call UI_block_update_from_old */
+  /* callbacks _must_ leave this for us, otherwise we can't call block_update_from_old */
   BLI_assert(!block->endblock);
 
   /* Ensure we don't use mouse coords here.
@@ -687,7 +685,7 @@ uiBlock *ui_popup_block_refresh(bContext *C,
 #endif
 
   if (block->handle) {
-    memcpy(block->handle, handle, sizeof(uiPopupBlockHandle));
+    memcpy(block->handle, handle, sizeof(PopupBlockHandle));
     MEM_delete(handle);
     handle = block->handle;
   }
@@ -697,27 +695,27 @@ uiBlock *ui_popup_block_refresh(bContext *C,
 
   region->regiondata = handle;
 
-  /* set UI_BLOCK_NUMSELECT before UI_block_end() so we get alphanumeric keys assigned */
+  /* set BLOCK_NUMSELECT before block_end() so we get alphanumeric keys assigned */
   if (but == nullptr) {
-    block->flag |= UI_BLOCK_POPUP;
+    block->flag |= BLOCK_POPUP;
   }
 
-  block->flag |= UI_BLOCK_LOOP;
-  UI_block_theme_style_set(block, UI_BLOCK_THEME_STYLE_POPUP);
+  block->flag |= BLOCK_LOOP;
+  block_theme_style_set(block, BLOCK_THEME_STYLE_POPUP);
 
   /* defer this until blocks are translated (below) */
   block->oldblock = nullptr;
 
   if (!block->endblock) {
-    UI_block_end_ex(C,
-                    CTX_data_main(C),
-                    window,
-                    CTX_data_scene(C),
-                    region,
-                    CTX_data_depsgraph_pointer(C),
-                    block,
-                    handle->popup_create_vars.event_xy,
-                    handle->popup_create_vars.event_xy);
+    block_end_ex(C,
+                 CTX_data_main(C),
+                 window,
+                 CTX_data_scene(C),
+                 region,
+                 CTX_data_depsgraph_pointer(C),
+                 block,
+                 handle->popup_create_vars.event_xy,
+                 handle->popup_create_vars.event_xy);
   }
 
   /* if this is being created from a button */
@@ -728,15 +726,15 @@ uiBlock *ui_popup_block_refresh(bContext *C,
   }
   else {
     /* Keep a list of these, needed for pull-down menus. */
-    uiSafetyRct *saferct = MEM_callocN<uiSafetyRct>(__func__);
+    SafetyRect *saferct = MEM_callocN<SafetyRect>(__func__);
     saferct->safety = block->safety;
     BLI_addhead(&block->saferct, saferct);
   }
 
-  if (block->flag & UI_BLOCK_PIE_MENU) {
+  if (block->flag & BLOCK_PIE_MENU) {
     const int win_width = UI_SCREEN_MARGIN;
 
-    const blender::int2 win_size = WM_window_native_pixel_size(window);
+    const int2 win_size = WM_window_native_pixel_size(window);
 
     copy_v2_v2(block->pie_data.pie_center_init, block->pie_data.pie_center_spawned);
 
@@ -766,10 +764,10 @@ uiBlock *ui_popup_block_refresh(bContext *C,
       block->pie_data.pie_center_spawned[0] += x_offset;
       block->pie_data.pie_center_spawned[1] += y_offset;
 
-      UI_block_translate(block, x_offset, y_offset);
+      block_translate(block, x_offset, y_offset);
 
       if (U.pie_initial_timeout > 0) {
-        block->pie_data.flags |= UI_PIE_INITIAL_DIRECTION;
+        block->pie_data.flags |= PIE_INITIAL_DIRECTION;
       }
     }
 
@@ -778,11 +776,11 @@ uiBlock *ui_popup_block_refresh(bContext *C,
     region->winrct.ymin = 0;
     region->winrct.ymax = win_size[1];
 
-    ui_block_calc_pie_segment(block, block->pie_data.pie_center_init);
+    block_calc_pie_segment(block, block->pie_data.pie_center_init);
 
     /* lastly set the buttons at the center of the pie menu, ready for animation */
     if (U.pie_animation_timeout > 0) {
-      for (const std::unique_ptr<uiBut> &but_iter : block->buttons) {
+      for (const std::unique_ptr<Button> &but_iter : block->buttons) {
         if (but_iter->pie_dir != UI_RADIAL_NONE) {
           BLI_rctf_recenter(&but_iter->rect, UNPACK2(block->pie_data.pie_center_spawned));
         }
@@ -791,12 +789,12 @@ uiBlock *ui_popup_block_refresh(bContext *C,
   }
   else {
     /* Add an offset to draw the popover arrow. */
-    if ((block->flag & UI_BLOCK_POPOVER) && ELEM(block->direction, UI_DIR_UP, UI_DIR_DOWN)) {
+    if ((block->flag & BLOCK_POPOVER) && ELEM(block->direction, UI_DIR_UP, UI_DIR_DOWN)) {
       /* Keep sync with 'ui_draw_popover_back_impl'. */
       const float unit_size = U.widget_unit / block->aspect;
       const float unit_half = unit_size * (block->direction == UI_DIR_DOWN ? 0.5 : -0.5);
 
-      UI_block_translate(block, 0, -unit_half);
+      block_translate(block, 0, -unit_half);
     }
 
     /* clip block with window boundary */
@@ -805,9 +803,9 @@ uiBlock *ui_popup_block_refresh(bContext *C,
     /* Avoid menu moving down and losing cursor focus by keeping it at
      * the same height. */
     if (handle->refresh && handle->prev_block_rect.ymax > block->rect.ymax) {
-      if (block->bounds_type != UI_BLOCK_BOUNDS_POPUP_CENTER) {
+      if (block->bounds_type != BLOCK_BOUNDS_POPUP_CENTER) {
         const float offset = handle->prev_block_rect.ymax - block->rect.ymax;
-        UI_block_translate(block, 0, offset);
+        block_translate(block, 0, offset);
         block->rect.ymin = handle->prev_block_rect.ymin;
       }
     }
@@ -822,40 +820,40 @@ uiBlock *ui_popup_block_refresh(bContext *C,
     region->winrct.ymin = block->rect.ymin - margin;
     region->winrct.ymax = block->rect.ymax + UI_POPUP_MENU_TOP;
 
-    UI_block_translate(block, -region->winrct.xmin, -region->winrct.ymin);
+    block_translate(block, -region->winrct.xmin, -region->winrct.ymin);
     /* Popups can change size, fix scroll offset if a panel was closed. */
     float ymin = FLT_MAX;
     float ymax = -FLT_MAX;
-    for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+    for (const std::unique_ptr<Button> &bt : block->buttons) {
       ymin = min_ff(ymin, bt->rect.ymin);
       ymax = max_ff(ymax, bt->rect.ymax);
     }
-    const int scroll_pad = ui_block_is_menu(block) ? UI_MENU_SCROLL_PAD : UI_UNIT_Y * 0.5f;
+    const int scroll_pad = block_is_menu(block) ? UI_MENU_SCROLL_PAD : UI_UNIT_Y * 0.5f;
     const float scroll_min = std::min(block->rect.ymax - ymax - scroll_pad, 0.0f);
     const float scroll_max = std::max(block->rect.ymin - ymin + scroll_pad, 0.0f);
     handle->scrolloffset = std::clamp(handle->scrolloffset, scroll_min, scroll_max);
     /* apply scroll offset */
     if (handle->scrolloffset != 0.0f) {
-      for (const std::unique_ptr<uiBut> &bt : block->buttons) {
+      for (const std::unique_ptr<Button> &bt : block->buttons) {
         bt->rect.ymin += handle->scrolloffset;
         bt->rect.ymax += handle->scrolloffset;
       }
     }
     /* Layout panels are relative to `block->rect.ymax`. Rather than a
      * scroll, this is a offset applied due to the overflow at the top. */
-    ui_layout_panel_popup_scroll_apply(block->panel, -scroll_min);
+    layout_panel_popup_scroll_apply(block->panel, -scroll_min);
   }
   /* Apply popup scroll offset to layout panels. */
-  ui_layout_panel_popup_scroll_apply(block->panel, handle->scrolloffset);
+  layout_panel_popup_scroll_apply(block->panel, handle->scrolloffset);
 
   if (block_old) {
     block->oldblock = block_old;
-    UI_block_update_from_old(C, block);
-    UI_blocklist_free_inactive(C, region);
+    block_update_from_old(C, block);
+    blocklist_free_inactive(C, region);
   }
 
   /* checks which buttons are visible, sets flags to prevent draw (do after region init) */
-  ui_popup_block_scrolltest(block);
+  popup_block_scrolltest(block);
 
   /* Adds sub-window. */
   ED_region_floating_init(region);
@@ -876,27 +874,27 @@ uiBlock *ui_popup_block_refresh(bContext *C,
   return block;
 }
 
-uiPopupBlockHandle *ui_popup_block_create(bContext *C,
-                                          ARegion *butregion,
-                                          uiBut *but,
-                                          uiBlockCreateFunc create_func,
-                                          uiBlockHandleCreateFunc handle_create_func,
-                                          void *arg,
-                                          uiFreeArgFunc arg_free,
-                                          const bool can_refresh)
+PopupBlockHandle *popup_block_create(bContext *C,
+                                     ARegion *butregion,
+                                     Button *but,
+                                     BlockCreateFunc create_func,
+                                     BlockHandleCreateFunc handle_create_func,
+                                     void *arg,
+                                     FreeArgFunc arg_free,
+                                     const bool can_refresh)
 {
   wmWindow *window = CTX_wm_window(C);
-  uiBut *activebut = UI_context_active_but_get(C);
+  Button *activebut = context_active_but_get(C);
 
   /* disable tooltips from buttons below */
   if (activebut) {
-    UI_but_tooltip_timer_remove(C, activebut);
+    button_tooltip_timer_remove(C, activebut);
   }
   /* standard cursor by default */
   WM_cursor_set(window, WM_CURSOR_DEFAULT);
 
   /* create handle */
-  uiPopupBlockHandle *handle = MEM_new<uiPopupBlockHandle>(__func__);
+  PopupBlockHandle *handle = MEM_new<PopupBlockHandle>(__func__);
 
   /* store context for operator */
   handle->ctx_area = CTX_wm_area(C);
@@ -913,17 +911,17 @@ uiPopupBlockHandle *ui_popup_block_create(bContext *C,
   copy_v2_v2_int(handle->popup_create_vars.event_xy, window->eventstate->xy);
 
   /* create area region */
-  ARegion *region = ui_region_temp_add(CTX_wm_screen(C));
+  ARegion *region = region_temp_add(CTX_wm_screen(C));
   handle->region = region;
 
   static ARegionType type;
   memset(&type, 0, sizeof(ARegionType));
-  type.draw = ui_block_region_draw;
-  type.layout = ui_block_region_refresh;
+  type.draw = block_region_draw;
+  type.layout = block_region_refresh;
   type.regionid = RGN_TYPE_TEMPORARY;
   region->runtime->type = &type;
 
-  UI_region_handlers_add(&region->runtime->handlers);
+  region_handlers_add(&region->runtime->handlers);
 
   /* Note that this will be set in the code-path that typically calls refreshing
    * (that loops over #Screen::regionbase and refreshes regions tagged with #RGN_REFRESH_UI).
@@ -949,7 +947,7 @@ uiPopupBlockHandle *ui_popup_block_create(bContext *C,
     CTX_wm_region_popup_set(C, region);
   }
 
-  uiBlock *block = ui_popup_block_refresh(C, handle, butregion, but);
+  Block *block = popup_block_refresh(C, handle, butregion, but);
   handle = block->handle;
 
   /* Wait with tooltips until the mouse is moved, button handling will re-enable them on the first
@@ -961,14 +959,14 @@ uiPopupBlockHandle *ui_popup_block_create(bContext *C,
   }
 
   /* keep centered on window resizing */
-  if (block->bounds_type == UI_BLOCK_BOUNDS_POPUP_CENTER) {
-    type.listener = ui_block_region_popup_window_listener;
+  if (block->bounds_type == BLOCK_BOUNDS_POPUP_CENTER) {
+    type.listener = block_region_popup_window_listener;
   }
 
   return handle;
 }
 
-void ui_popup_block_free(bContext *C, uiPopupBlockHandle *handle)
+void popup_block_free(bContext *C, PopupBlockHandle *handle)
 {
   bool is_submenu = false;
 
@@ -976,15 +974,13 @@ void ui_popup_block_free(bContext *C, uiPopupBlockHandle *handle)
    * then close the popover too. We could extend this to other popup types too. */
   ARegion *region = handle->popup_create_vars.butregion;
   if (region != nullptr) {
-    LISTBASE_FOREACH (uiBlock *, block, &region->runtime->uiblocks) {
-      if (block->handle && (block->flag & UI_BLOCK_POPOVER) &&
-          (block->flag & UI_BLOCK_KEEP_OPEN) == 0)
-      {
-        uiPopupBlockHandle *menu = block->handle;
-        menu->menuretval = UI_RETURN_OK;
+    LISTBASE_FOREACH (Block *, block, &region->runtime->uiblocks) {
+      if (block->handle && (block->flag & BLOCK_POPOVER) && (block->flag & BLOCK_KEEP_OPEN) == 0) {
+        PopupBlockHandle *menu = block->handle;
+        menu->menuretval = RETURN_OK;
       }
 
-      if (ui_block_is_menu(block)) {
+      if (block_is_menu(block)) {
         is_submenu = true;
       }
     }
@@ -1008,8 +1004,8 @@ void ui_popup_block_free(bContext *C, uiPopupBlockHandle *handle)
   MEM_delete(handle);
 }
 
-struct uiAlertData {
-  blender::ui::AlertIcon icon;
+struct AlertData {
+  AlertIcon icon;
   std::string title;
   std::string message;
   bool compact;
@@ -1019,53 +1015,53 @@ struct uiAlertData {
 
 static void ui_alert_ok_cb(bContext *C, void *arg1, void *arg2)
 {
-  uiAlertData *data = static_cast<uiAlertData *>(arg1);
+  AlertData *data = static_cast<AlertData *>(arg1);
   MEM_delete(data);
-  uiBlock *block = static_cast<uiBlock *>(arg2);
-  UI_popup_menu_retval_set(block, UI_RETURN_OK, true);
+  Block *block = static_cast<Block *>(arg2);
+  popup_menu_retval_set(block, RETURN_OK, true);
   wmWindow *win = CTX_wm_window(C);
-  UI_popup_block_close(C, win, block);
+  popup_block_close(C, win, block);
 }
 
 static void ui_alert_ok(bContext * /*C*/, void *arg, int /*retval*/)
 {
-  uiAlertData *data = static_cast<uiAlertData *>(arg);
+  AlertData *data = static_cast<AlertData *>(arg);
   MEM_delete(data);
 }
 
 static void ui_alert_cancel(bContext * /*C*/, void *user_data)
 {
-  uiAlertData *data = static_cast<uiAlertData *>(user_data);
+  AlertData *data = static_cast<AlertData *>(user_data);
   MEM_delete(data);
 }
 
-static uiBlock *ui_alert_create(bContext *C, ARegion *region, void *user_data)
+static Block *ui_alert_create(bContext *C, ARegion *region, void *user_data)
 {
-  uiAlertData *data = static_cast<uiAlertData *>(user_data);
+  AlertData *data = static_cast<AlertData *>(user_data);
 
-  const uiStyle *style = UI_style_get_dpi();
+  const uiStyle *style = style_get_dpi();
   const short icon_size = (data->compact ? 32 : 40) * UI_SCALE_FAC;
   const int max_width = int((data->compact ? 250.0f : 350.0f) * UI_SCALE_FAC);
   const int min_width = int(120.0f * UI_SCALE_FAC);
 
-  uiBlock *block = UI_block_begin(C, region, __func__, blender::ui::EmbossType::Emboss);
-  UI_block_theme_style_set(block, UI_BLOCK_THEME_STYLE_POPUP);
-  UI_block_flag_disable(block, UI_BLOCK_LOOP);
-  UI_block_emboss_set(block, blender::ui::EmbossType::Emboss);
-  UI_popup_dummy_panel_set(region, block);
+  Block *block = block_begin(C, region, __func__, EmbossType::Emboss);
+  block_theme_style_set(block, BLOCK_THEME_STYLE_POPUP);
+  block_flag_disable(block, BLOCK_LOOP);
+  block_emboss_set(block, EmbossType::Emboss);
+  popup_dummy_panel_set(region, block);
 
-  UI_block_flag_enable(block, UI_BLOCK_KEEP_OPEN | UI_BLOCK_NUMSELECT);
+  block_flag_enable(block, BLOCK_KEEP_OPEN | BLOCK_NUMSELECT);
   if (data->mouse_move_quit) {
-    UI_block_flag_enable(block, UI_BLOCK_MOVEMOUSE_QUIT);
+    block_flag_enable(block, BLOCK_MOVEMOUSE_QUIT);
   }
 
   const uiFontStyle *fstyle = UI_FSTYLE_WIDGET;
 
-  UI_fontstyle_set(&style->widget);
+  fontstyle_set(&style->widget);
   /* Width based on the text lengths. */
   int text_width = BLF_width(style->widget.uifont_id, data->title.c_str(), data->title.size());
 
-  blender::Vector<blender::StringRef> messages = BLF_string_wrap(
+  Vector<StringRef> messages = BLF_string_wrap(
       fstyle->uifont_id, data->message, max_width, BLFWrapMode::Typographical);
 
   for (auto &st_ref : messages) {
@@ -1076,41 +1072,40 @@ static uiBlock *ui_alert_create(bContext *C, ARegion *region, void *user_data)
 
   int dialog_width = std::max(text_width + int(style->columnspace * 2.5), min_width);
 
-  uiLayout *layout;
-  layout = uiItemsAlertBox(block, style, dialog_width + icon_size, data->icon, icon_size);
+  Layout &layout = *uiItemsAlertBox(block, style, dialog_width + icon_size, data->icon, icon_size);
 
-  uiLayout *content = &layout->column(false);
-  content->scale_y_set(0.75f);
+  Layout &content = layout.column(false);
+  content.scale_y_set(0.75f);
 
   /* Title. */
-  uiItemL_ex(content, data->title, ICON_NONE, true, false);
+  uiItemL_ex(&content, data->title, ICON_NONE, true, false);
 
-  content->separator(1.0f);
+  content.separator(1.0f);
 
   /* Message lines. */
   for (auto &st : messages) {
-    content->label(st, ICON_NONE);
+    content.label(st, ICON_NONE);
   }
 
   if (data->okay_button) {
 
-    layout->separator(2.0f);
+    layout.separator(2.0f);
 
     /* Clear so the OK button is left alone. */
-    UI_block_func_set(block, nullptr, nullptr, nullptr);
+    block_func_set(block, nullptr, nullptr, nullptr);
 
     const float pad = std::max((1.0f - ((200.0f * UI_SCALE_FAC) / float(text_width))) / 2.0f,
                                0.01f);
-    uiLayout *split = &layout->split(pad, true);
-    split->column(true);
-    uiLayout *buttons = &split->split(1.0f - (pad * 2.0f), true);
-    buttons->scale_y_set(1.2f);
+    Layout &split = layout.split(pad, true);
+    split.column(true);
+    Layout &buttons = split.split(1.0f - (pad * 2.0f), true);
+    buttons.scale_y_set(1.2f);
 
-    uiBlock *buttons_block = layout->block();
-    uiBut *okay_but = uiDefBut(
-        buttons_block, ButType::But, "OK", 0, 0, 0, UI_UNIT_Y, nullptr, 0, 0, "");
-    UI_but_func_set(okay_but, ui_alert_ok_cb, user_data, block);
-    UI_but_flag_enable(okay_but, UI_BUT_ACTIVE_DEFAULT);
+    Block *buttons_block = layout.block();
+    Button *okay_but = uiDefBut(
+        buttons_block, ButtonType::But, "OK", 0, 0, 0, UI_UNIT_Y, nullptr, 0, 0, "");
+    button_func_set(okay_but, ui_alert_ok_cb, user_data, block);
+    button_flag_enable(okay_but, BUT_ACTIVE_DEFAULT);
   }
 
   const int padding = (data->compact ? 10 : 14) * UI_SCALE_FAC;
@@ -1118,24 +1113,24 @@ static uiBlock *ui_alert_create(bContext *C, ARegion *region, void *user_data)
   if (data->mouse_move_quit) {
     const float button_center_x = -0.5f;
     const float button_center_y = data->okay_button ? 4.0f : 2.0f;
-    const int bounds_offset[2] = {int(button_center_x * layout->width()),
+    const int bounds_offset[2] = {int(button_center_x * layout.width()),
                                   int(button_center_y * UI_UNIT_X)};
-    UI_block_bounds_set_popup(block, padding, bounds_offset);
+    block_bounds_set_popup(block, padding, bounds_offset);
   }
   else {
-    UI_block_bounds_set_centered(block, padding);
+    block_bounds_set_centered(block, padding);
   }
 
   return block;
 }
 
-void UI_alert(bContext *C,
-              const StringRef title,
-              const StringRef message,
-              const blender::ui::AlertIcon icon,
-              const bool compact)
+void alert(bContext *C,
+           const StringRef title,
+           const StringRef message,
+           const AlertIcon icon,
+           const bool compact)
 {
-  uiAlertData *data = MEM_new<uiAlertData>(__func__);
+  AlertData *data = MEM_new<AlertData>(__func__);
   data->title = title;
   data->message = message;
   data->icon = icon;
@@ -1143,32 +1138,32 @@ void UI_alert(bContext *C,
   data->okay_button = true;
   data->mouse_move_quit = compact;
 
-  UI_popup_block_ex(C, ui_alert_create, ui_alert_ok, ui_alert_cancel, data, nullptr);
+  popup_block_ex(C, ui_alert_create, ui_alert_ok, ui_alert_cancel, data, nullptr);
 }
 
 /************************/
 
-#define UI_NOTIFICATION_MAX_SHOWN 3
+#define NOTIFICATION_MAX_SHOWN 3
 
-#define UI_NOTIFICATION_MAX_CHARACTERS 70
-#define UI_NOTIFICATION_SECONDS_PER_CHAR 0.05f
+#define NOTIFICATION_MAX_CHARACTERS 70
+#define NOTIFICATION_SECONDS_PER_CHAR 0.05f
 
-#define UI_NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
+#define NOTIFICATION_HEIGHT (1.4f * UI_UNIT_Y)
 /* Vertical distance separateing notifications. */
-#define UI_NOTIFICATION_MARGIN (0.2f * UI_UNIT_X)
+#define NOTIFICATION_MARGIN (0.2f * UI_UNIT_X)
 /* Padding inside the notification box. */
-#define UI_NOTIFICATION_PADDING (0.5f * UI_UNIT_X)
+#define NOTIFICATION_PADDING (0.5f * UI_UNIT_X)
 
-#define UI_NOTIFICATION_INITIAL_Y (HEADERY * UI_SCALE_FAC)
-#define UI_NOTIFICATION_EXIT_SCROLL (UI_NOTIFICATION_HEIGHT * 0.3f)
+#define NOTIFICATION_INITIAL_Y (HEADERY * UI_SCALE_FAC)
+#define NOTIFICATION_EXIT_SCROLL (NOTIFICATION_HEIGHT * 0.3f)
 
-#define UI_NOTIFICATION_FADE_IN (0.1f)
-#define UI_NOTIFICATION_FADE_OUT (0.45f)
+#define NOTIFICATION_FADE_IN (0.1f)
+#define NOTIFICATION_FADE_OUT (0.45f)
 
-#define UI_NOTIFICATION_LINE_WIDTH (0.2f * UI_UNIT_X)
-#define UI_NOTIFICATION_LINE_PADDING (0.1f * UI_UNIT_X)
+#define NOTIFICATION_LINE_WIDTH (0.2f * UI_UNIT_X)
+#define NOTIFICATION_LINE_PADDING (0.1f * UI_UNIT_X)
 
-struct uiNotificationData {
+struct NotificationData {
   bScreen *screen;
   std::string message;
   int icon;
@@ -1183,9 +1178,9 @@ struct uiNotificationData {
   double time_end;
 };
 
-static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegion *region)
+static void notification_region_draw_overlay_fn(const bContext * /*C*/, ARegion *region)
 {
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  NotificationData *data = static_cast<NotificationData *>(region->regiondata);
   const double now = BLI_time_now_seconds();
   int num_visible = 0;
   float prior_pos = 0.0f;
@@ -1194,13 +1189,13 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   while (region_iter->next) {
     region_iter = region_iter->next;
     if (region_iter->flag & RGN_FLAG_NOTIFICATION) {
-      uiNotificationData *previous = static_cast<uiNotificationData *>(region_iter->regiondata);
+      NotificationData *previous = static_cast<NotificationData *>(region_iter->regiondata);
       num_visible++;
       prior_pos = std::max(prior_pos, previous->pos);
     }
   }
 
-  if (now > (data->time_end) || num_visible > UI_NOTIFICATION_MAX_SHOWN) {
+  if (now > (data->time_end) || num_visible > NOTIFICATION_MAX_SHOWN) {
     /* Hide. This will cause removal. */
     region->flag |= RGN_FLAG_HIDDEN;
     return;
@@ -1208,20 +1203,20 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
 
   if (now < data->time_display) {
     /* Scroll up and fade in. */
-    const float prop = ((data->time_display - now) / UI_NOTIFICATION_FADE_IN);
-    data->pos = prior_pos + UI_NOTIFICATION_MARGIN + ((1.0f - prop) * UI_NOTIFICATION_HEIGHT);
+    const float prop = ((data->time_display - now) / NOTIFICATION_FADE_IN);
+    data->pos = prior_pos + NOTIFICATION_MARGIN + ((1.0f - prop) * NOTIFICATION_HEIGHT);
     data->opacity = 1.0f - prop;
   }
   else if (now > data->time_hide) {
     /* Scroll up and fade out. */
-    const float prop = (now - data->time_hide) / UI_NOTIFICATION_FADE_OUT;
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + UI_NOTIFICATION_MARGIN +
-                (prop * UI_NOTIFICATION_EXIT_SCROLL);
+    const float prop = (now - data->time_hide) / NOTIFICATION_FADE_OUT;
+    data->pos = prior_pos + NOTIFICATION_HEIGHT + NOTIFICATION_MARGIN +
+                (prop * NOTIFICATION_EXIT_SCROLL);
     data->opacity = 1.0f - prop;
   }
   else {
     /* Display the notification. */
-    data->pos = prior_pos + UI_NOTIFICATION_HEIGHT + UI_NOTIFICATION_MARGIN;
+    data->pos = prior_pos + NOTIFICATION_HEIGHT + NOTIFICATION_MARGIN;
     data->opacity = 1.0f;
   }
 
@@ -1229,30 +1224,29 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   data->line_color[3] = data->opacity;
   data->text_color[3] = data->opacity;
 
-  bTheme *btheme = UI_GetTheme();
+  bTheme *btheme = GetTheme();
   const float corner_radius = btheme->tui.wcol_menu_back.roundness * U.widget_unit;
-  rctf rect = {UI_NOTIFICATION_MARGIN,
-               float(region->winx) - UI_NOTIFICATION_MARGIN,
+  rctf rect = {NOTIFICATION_MARGIN,
+               float(region->winx) - NOTIFICATION_MARGIN,
                data->pos,
-               data->pos + UI_NOTIFICATION_HEIGHT};
+               data->pos + NOTIFICATION_HEIGHT};
 
-  UI_draw_roundbox_corner_set(UI_CNR_ALL);
+  draw_roundbox_corner_set(CNR_ALL);
 
   /* Background. */
-  ui_draw_dropshadow(&rect,
-                     corner_radius,
-                     UI_ThemeMenuShadowWidth(),
-                     1.0f,
-                     btheme->tui.menu_shadow_fac * data->opacity);
-  UI_draw_roundbox_4fv(&rect, true, corner_radius, data->bg_color);
+  draw_dropshadow(&rect,
+                  corner_radius,
+                  ThemeMenuShadowWidth(),
+                  1.0f,
+                  btheme->tui.menu_shadow_fac * data->opacity);
+  draw_roundbox_4fv(&rect, true, corner_radius, data->bg_color);
 
   /* Indicator line. */
-  rctf rect_line = {UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_LINE_PADDING * 2,
-                    UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_LINE_WIDTH +
-                        UI_NOTIFICATION_LINE_PADDING,
+  rctf rect_line = {NOTIFICATION_MARGIN + NOTIFICATION_LINE_PADDING * 2,
+                    NOTIFICATION_MARGIN + NOTIFICATION_LINE_WIDTH + NOTIFICATION_LINE_PADDING,
                     data->pos + 0.2f * UI_UNIT_Y,
-                    data->pos - 0.2f * UI_UNIT_Y + UI_NOTIFICATION_HEIGHT};
-  UI_draw_roundbox_4fv(&rect_line, true, 3.0f, data->line_color);
+                    data->pos - 0.2f * UI_UNIT_Y + NOTIFICATION_HEIGHT};
+  draw_roundbox_4fv(&rect_line, true, 3.0f, data->line_color);
 
   /* Outline. */
   const uchar *outline_color_uchar = btheme->tui.wcol_menu_back.outline;
@@ -1260,28 +1254,27 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   rgba_uchar_to_float(outline_color, outline_color_uchar);
   outline_color[3] = outline_color[3] * data->opacity;
   const float outline_width = U.pixelsize;
-  UI_draw_roundbox_4fv_ex(
-      &rect, nullptr, nullptr, 1.0f, outline_color, outline_width, corner_radius);
+  draw_roundbox_4fv_ex(&rect, nullptr, nullptr, 1.0f, outline_color, outline_width, corner_radius);
 
   /* Icon. */
   uchar icon_color[4];
   rgba_float_to_uchar(icon_color, data->line_color);
-  UI_icon_draw_ex(rect.xmin + UI_NOTIFICATION_PADDING + UI_NOTIFICATION_LINE_PADDING,
-                  rect.ymin + (5.5f * UI_SCALE_FAC),
-                  data->icon,
-                  1.0f / UI_SCALE_FAC,
-                  data->opacity,
-                  0.0f,
-                  icon_color,
-                  false,
-                  nullptr);
+  icon_draw_ex(rect.xmin + NOTIFICATION_PADDING + NOTIFICATION_LINE_PADDING,
+               rect.ymin + (5.5f * UI_SCALE_FAC),
+               data->icon,
+               1.0f / UI_SCALE_FAC,
+               data->opacity,
+               0.0f,
+               icon_color,
+               false,
+               nullptr);
 
   /* Text. */
-  const uiStyle *style = UI_style_get_dpi();
-  UI_fontstyle_set(&style->widget);
+  const uiStyle *style = style_get_dpi();
+  fontstyle_set(&style->widget);
   BLF_color4fv(style->widget.uifont_id, data->text_color);
   BLF_position(style->widget.uifont_id,
-               rect.xmin + UI_NOTIFICATION_PADDING + UI_NOTIFICATION_LINE_PADDING +
+               rect.xmin + NOTIFICATION_PADDING + NOTIFICATION_LINE_PADDING +
                    (22.0f * UI_SCALE_FAC),
                rect.ymin + (10 * UI_SCALE_FAC),
                0.0f);
@@ -1290,58 +1283,56 @@ static void ui_notification_region_draw_overlay_fn(const bContext * /*C*/, ARegi
   region->runtime->do_draw = true;
 }
 
-static void ui_notification_region_free_fn(ARegion *region)
+static void notification_region_free_fn(ARegion *region)
 {
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  NotificationData *data = static_cast<NotificationData *>(region->regiondata);
   MEM_delete(data);
   region->regiondata = nullptr;
 }
 
-static void ui_notification_region_layout_fn(const bContext *C, ARegion *region)
+static void notification_region_layout_fn(const bContext *C, ARegion *region)
 {
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  NotificationData *data = static_cast<NotificationData *>(region->regiondata);
 
-  const uiStyle *style = UI_style_get_dpi();
-  UI_fontstyle_set(&style->widget);
+  const uiStyle *style = style_get_dpi();
+  fontstyle_set(&style->widget);
   int text_width = BLF_width(style->widget.uifont_id, data->message.c_str(), data->message.size());
-  const int width = UI_NOTIFICATION_MARGIN + UI_NOTIFICATION_PADDING + text_width +
-                    (22.0f * UI_SCALE_FAC) + UI_NOTIFICATION_PADDING + UI_NOTIFICATION_MARGIN;
+  const int width = NOTIFICATION_MARGIN + NOTIFICATION_PADDING + text_width +
+                    (22.0f * UI_SCALE_FAC) + NOTIFICATION_PADDING + NOTIFICATION_MARGIN;
 
   wmWindow *win = CTX_wm_window(C);
 
   int pos_x;
 
   if (U.notification_position == USER_NOTIFICATION_POS_LEFT) {
-    pos_x = (UI_NOTIFICATION_MARGIN / 2);
+    pos_x = (NOTIFICATION_MARGIN / 2);
   }
   else if (U.notification_position == USER_NOTIFICATION_POS_CENTER) {
     pos_x = (win->sizex / 2) - (width / 2);
   }
   else {
-    pos_x = (win->sizex - (UI_NOTIFICATION_MARGIN / 2)) - width;
+    pos_x = (win->sizex - (NOTIFICATION_MARGIN / 2)) - width;
   }
 
-  const int initial_y = (data->screen->flag & SCREEN_COLLAPSE_STATUSBAR) ?
-                            UI_NOTIFICATION_MARGIN :
-                            UI_NOTIFICATION_INITIAL_Y;
+  const int initial_y = (data->screen->flag & SCREEN_COLLAPSE_STATUSBAR) ? NOTIFICATION_MARGIN :
+                                                                           NOTIFICATION_INITIAL_Y;
 
   region->winrct.xmin = pos_x;
   region->winrct.xmax = region->winrct.xmin + width;
-  region->winrct.ymin = -UI_NOTIFICATION_HEIGHT;
-  region->winrct.ymin = -UI_NOTIFICATION_HEIGHT + initial_y;
-  region->winrct.ymax = region->winrct.ymin +
-                        (UI_NOTIFICATION_MARGIN * UI_NOTIFICATION_MAX_SHOWN) +
-                        (UI_NOTIFICATION_HEIGHT * (UI_NOTIFICATION_MAX_SHOWN + 1));
+  region->winrct.ymin = -NOTIFICATION_HEIGHT;
+  region->winrct.ymin = -NOTIFICATION_HEIGHT + initial_y;
+  region->winrct.ymax = region->winrct.ymin + (NOTIFICATION_MARGIN * NOTIFICATION_MAX_SHOWN) +
+                        (NOTIFICATION_HEIGHT * (NOTIFICATION_MAX_SHOWN + 1));
   ED_region_update_rect(region);
 }
 
-int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
+int notification_handler(bContext *C, ARegion *region, wmEvent *event)
 {
-  uiNotificationData *data = static_cast<uiNotificationData *>(region->regiondata);
+  NotificationData *data = static_cast<NotificationData *>(region->regiondata);
 
   if (event->type == MOUSEMOVE) {
     data->time_hide = BLI_time_now_seconds() + 10;
-    data->time_end = data->time_hide + UI_NOTIFICATION_FADE_OUT;
+    data->time_end = data->time_hide + NOTIFICATION_FADE_OUT;
   }
 
   if (event->type == LEFTMOUSE && event->val == KM_RELEASE) {
@@ -1352,49 +1343,46 @@ int UI_notification_handler(bContext *C, ARegion *region, wmEvent *event)
   return WM_UI_HANDLER_BREAK;
 }
 
-void UI_notification(bScreen *screen,
-                     blender::StringRef message,
-                     int icon,
-                     eReportType report_type)
+void notification(bScreen *screen, blender::StringRef message, int icon, eReportType report_type)
 {
-  uiNotificationData *data = MEM_new<uiNotificationData>(__func__);
+  NotificationData *data = MEM_new<NotificationData>(__func__);
   data->icon = icon;
   data->screen = screen;
   data->opacity = 0.0f;
   data->pos = 0.0f;
 
   data->message = message;
-  if (data->message.size() > UI_NOTIFICATION_MAX_CHARACTERS) {
-    data->message = data->message.substr(0, UI_NOTIFICATION_MAX_CHARACTERS) +
+  if (data->message.size() > NOTIFICATION_MAX_CHARACTERS) {
+    data->message = data->message.substr(0, NOTIFICATION_MAX_CHARACTERS) +
                     BLI_STR_UTF8_HORIZONTAL_ELLIPSIS;
   }
 
   const float display_seconds = std::max(U.notification_seconds,
-                                         data->message.size() * UI_NOTIFICATION_SECONDS_PER_CHAR);
+                                         data->message.size() * NOTIFICATION_SECONDS_PER_CHAR);
   data->time_start = BLI_time_now_seconds();
-  data->time_display = data->time_start + UI_NOTIFICATION_FADE_IN;
+  data->time_display = data->time_start + NOTIFICATION_FADE_IN;
   data->time_hide = data->time_display + display_seconds;
-  data->time_end = data->time_hide + UI_NOTIFICATION_FADE_OUT;
+  data->time_end = data->time_hide + NOTIFICATION_FADE_OUT;
 
-  bTheme *btheme = UI_GetTheme();
+  bTheme *btheme = GetTheme();
   rgba_uchar_to_float(data->text_color, btheme->tui.wcol_menu_back.text_sel);
   rgba_uchar_to_float(data->bg_color, btheme->tui.wcol_menu_back.inner);
 
-  UI_GetThemeColorShade4fv(UI_icon_colorid_from_report_type(report_type), 20, data->line_color);
+  GetThemeColorShade4fv(icon_colorid_from_report_type(report_type), 20, data->line_color);
 
   const float blend_factor = btheme->tui.notification_blend;
   interp_v4_v4v4(data->bg_color, data->bg_color, data->line_color, blend_factor);
 
-  ARegion *region = ui_region_temp_add(screen);
+  ARegion *region = region_temp_add(screen);
   region->regiondata = data;
   region->flag |= RGN_FLAG_NOTIFICATION;
 
   static ARegionType type = []() {
     ARegionType type = {};
-    type.layout = ui_notification_region_layout_fn;
-    type.free = ui_notification_region_free_fn;
+    type.layout = notification_region_layout_fn;
+    type.free = notification_region_free_fn;
     type.regionid = RGN_TYPE_TEMPORARY;
-    type.draw_overlay = ui_notification_region_draw_overlay_fn;
+    type.draw_overlay = notification_region_draw_overlay_fn;
     return type;
   }();
 
@@ -1403,3 +1391,5 @@ void UI_notification(bScreen *screen,
 }
 
 /** \} */
+
+}  // namespace blender::ui
