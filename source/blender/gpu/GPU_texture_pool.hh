@@ -15,6 +15,13 @@
 
 #include "GPU_texture.hh"
 
+/* Explicit lifetime hints for texture pool resources. Transient textures must be handed back in 
+ * the same cycle, while persistent textures must be handed back before a full reset. */
+enum eTextureLifetime {
+  TEXTURE_LIFETIME_TRANSIENT,
+  TEXTURE_LIFETIME_PERSISTENT
+};
+
 namespace blender::gpu {
 
 class TexturePool {
@@ -32,8 +39,10 @@ class TexturePool {
 
   /* Pool of texture ready to be reused. */
   Vector<TextureHandle> pool_;
-  /* List of textures that are currently being used. Tracked to check memory leak. */
-  Vector<blender::gpu::Texture *> acquired_;
+  /* List of in use transient textures. Tracked on each reset() to check memory leaks. */
+  Vector<Texture *> acquired_transient_;
+  /* List of in use persistent textures. Tracked on reset(force_free) to check memory leaks. */
+  Vector<Texture *> acquired_persistent_;
 
  public:
   ~TexturePool();
@@ -46,14 +55,21 @@ class TexturePool {
   blender::gpu::Texture *acquire_texture(int width,
                                          int height,
                                          blender::gpu::TextureFormat format,
-                                         eGPUTextureUsage usage);
+                                         eGPUTextureUsage usage,
+                                         eTextureLifetime lifetime);
+
   /* Release the texture so that its memory can be reused at some other point. */
   void release_texture(blender::gpu::Texture *tmp_tex);
 
+  /* TODO(not_mark): marked for removal */
   /* Transfer ownership of a texture from the pool to the caller. */
   void take_texture_ownership(blender::gpu::Texture *tex);
   /* Transfer back ownership to the pool. The texture will become part of the pool. */
   void give_texture_ownership(blender::gpu::Texture *tex);
+  
+  /* Switch lifetime of a texture from/to transient to/form persistent. */
+  void make_texture_persistent(blender::gpu::Texture *tex);
+  void make_texture_transient(blender::gpu::Texture *tex);
 
   /* Ensure no texture is still acquired and release unused textures.
    * If `force_free` is true, free all the texture memory inside the pool.
