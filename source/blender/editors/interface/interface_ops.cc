@@ -1964,7 +1964,7 @@ static bool jump_to_target_button(bContext *C, bool poll)
         }
 
         if (str_ptr != str_buf) {
-          MEM_freeN(str_ptr);
+          MEM_delete(str_ptr);
         }
 
         if (found) {

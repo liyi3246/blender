@@ -447,9 +447,9 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
             }
 
             edge_adj_faces_len[i] = 0;
-            MEM_freeN(edge_adj_faces[i]->faces);
-            MEM_freeN(edge_adj_faces[i]->faces_reversed);
-            MEM_freeN(edge_adj_faces[i]);
+            MEM_delete(edge_adj_faces[i]->faces);
+            MEM_delete(edge_adj_faces[i]->faces_reversed);
+            MEM_delete(edge_adj_faces[i]);
             edge_adj_faces[i] = nullptr;
           }
           else {
@@ -491,15 +491,15 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
           }
 
           edge_adj_faces_len[i] = 0;
-          MEM_freeN(edge_adj_faces[i]->faces);
-          MEM_freeN(edge_adj_faces[i]->faces_reversed);
-          MEM_freeN(edge_adj_faces[i]);
+          MEM_delete(edge_adj_faces[i]->faces);
+          MEM_delete(edge_adj_faces[i]->faces_reversed);
+          MEM_delete(edge_adj_faces[i]);
           edge_adj_faces[i] = nullptr;
         }
       }
 
-      MEM_freeN(face_singularity);
-      MEM_freeN(combined_verts);
+      MEM_delete(face_singularity);
+      MEM_delete(combined_verts);
     }
 
     /* Create vert_adj_edges for verts. */
@@ -600,15 +600,15 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
             BLI_assert(j == len);
             edge_adj_faces_len[invalid_edge_index] = 0;
             edge_adj_faces_len[i] = len;
-            MEM_freeN(i_adj_faces->faces);
-            MEM_freeN(i_adj_faces->faces_reversed);
+            MEM_delete(i_adj_faces->faces);
+            MEM_delete(i_adj_faces->faces_reversed);
             i_adj_faces->faces_len = len;
             i_adj_faces->faces = adj_faces;
             i_adj_faces->faces_reversed = adj_faces_loops_reversed;
             i_adj_faces->used += invalid_adj_faces->used;
-            MEM_freeN(invalid_adj_faces->faces);
-            MEM_freeN(invalid_adj_faces->faces_reversed);
-            MEM_freeN(invalid_adj_faces);
+            MEM_delete(invalid_adj_faces->faces);
+            MEM_delete(invalid_adj_faces->faces_reversed);
+            MEM_delete(invalid_adj_faces);
             edge_adj_faces[invalid_edge_index] = i_adj_faces;
             /* Reset counter to continue. */
             i = invalid_edge_index;
@@ -617,7 +617,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
       }
     }
 
-    MEM_freeN(vert_adj_edges_len);
+    MEM_delete(vert_adj_edges_len);
 
     /* Filter duplicate faces. */
     {
@@ -896,7 +896,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
               }
             }
           }
-          MEM_freeN(sorted_faces);
+          MEM_delete(sorted_faces);
           orig_edge_data_arr[i] = new_edges;
           if (do_shell || (adj_len == 1 && do_rim)) {
             new_edges_num += new_edges_len;
@@ -911,13 +911,13 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
           edge_adj_faces[i]->used--;
         }
         else {
-          MEM_freeN(edge_adj_faces[i]->faces);
-          MEM_freeN(edge_adj_faces[i]->faces_reversed);
-          MEM_freeN(edge_adj_faces[i]);
+          MEM_delete(edge_adj_faces[i]->faces);
+          MEM_delete(edge_adj_faces[i]->faces_reversed);
+          MEM_delete(edge_adj_faces[i]);
         }
       }
     }
-    MEM_freeN(edge_adj_faces);
+    MEM_delete(edge_adj_faces);
   }
 
   /* Create sorted edge groups for every vert. */
@@ -1081,7 +1081,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
                          edge_groups[eg_index].edges,
                          edge_groups[eg_index].edges_len * sizeof(*new_eg));
                 }
-                MEM_freeN(edge_groups[eg_index].edges);
+                MEM_delete(edge_groups[eg_index].edges);
                 edge_groups[eg_index].edges = new_eg;
               }
               else if (insert_at_start) {
@@ -1133,7 +1133,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
           /* #topo_groups is the number of topo groups from here on. */
           topo_groups++;
 
-          MEM_freeN(unassigned_edges);
+          MEM_delete(unassigned_edges);
 
           /* TODO: reshape the edge_groups array to its actual size
            * after writing is finished to save on memory. */
@@ -1312,7 +1312,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
                       edge_groups[j + add_index] = edge_group_b;
                     }
                     if (prior_splits != splits) {
-                      MEM_freeN(g.edges);
+                      MEM_delete(g.edges);
                     }
                   }
                   if (first_unique_end != -1 && prior_splits == splits) {
@@ -1320,7 +1320,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
                     edge_groups[j + add_index].is_singularity = true;
                   }
                 }
-                MEM_freeN(doubles);
+                MEM_delete(doubles);
               }
             }
           }
@@ -1399,11 +1399,11 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
     uint i = 0;
     for (OldVertEdgeRef **p = vert_adj_edges; i < verts_num; i++, p++) {
       if (*p) {
-        MEM_freeN((*p)->edges);
-        MEM_freeN(*p);
+        MEM_delete((*p)->edges);
+        MEM_delete(*p);
       }
     }
-    MEM_freeN(vert_adj_edges);
+    MEM_delete(vert_adj_edges);
   }
 
   /* TODO: create_regions if fix_intersections. */
@@ -1660,7 +1660,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
                 mul_v3_v3fl(nor, fallback_nor, fallback_ofs);
                 disable_boundary_fix = true;
               }
-              MEM_freeN(planes_queue);
+              MEM_delete(planes_queue);
             }
             /* Fixed/Even Method. */
             else {
@@ -1929,13 +1929,13 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
     }
 
     if (do_flat_faces) {
-      MEM_freeN(face_weight);
+      MEM_delete(face_weight);
     }
   }
 
-  MEM_freeN(orig_mvert_co);
+  MEM_delete(orig_mvert_co);
   if (null_faces) {
-    MEM_freeN(null_faces);
+    MEM_delete(null_faces);
   }
 
   /* TODO: create vertdata for intersection fixes (intersection fixing per topology region). */
@@ -2116,7 +2116,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
     }
   }
   if (singularity_edges) {
-    MEM_freeN(singularity_edges);
+    MEM_delete(singularity_edges);
   }
 
   /* DEBUG CODE FOR BUG-FIXING (can not be removed because every bug-fix needs this badly!). */
@@ -2362,7 +2362,7 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
                   corner_edges[loop_index++] = edge_index - k;
                 }
               }
-              MEM_freeN(loops_data);
+              MEM_delete(loops_data);
             }
             /* Reset everything for the next face. */
             j = 0;
@@ -2619,9 +2619,9 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
         }
       }
     }
-    MEM_freeN(face_loops);
-    MEM_freeN(face_verts);
-    MEM_freeN(face_edges);
+    MEM_delete(face_loops);
+    MEM_delete(face_verts);
+    MEM_delete(face_edges);
   }
   if (edge_index != new_edges_num) {
     BKE_modifier_set_error(ctx->object,
@@ -2650,32 +2650,32 @@ Mesh *MOD_solidify_nonmanifold_modifyMesh(ModifierData *md,
 
   /* Free remaining memory */
   {
-    MEM_freeN(vm);
-    MEM_freeN(edge_adj_faces_len);
+    MEM_delete(vm);
+    MEM_delete(edge_adj_faces_len);
     uint i = 0;
     for (EdgeGroup **p = orig_vert_groups_arr; i < verts_num; i++, p++) {
       if (*p) {
         for (EdgeGroup *eg = *p; eg->valid; eg++) {
-          MEM_freeN(eg->edges);
+          MEM_delete(eg->edges);
         }
-        MEM_freeN(*p);
+        MEM_delete(*p);
       }
     }
-    MEM_freeN(orig_vert_groups_arr);
+    MEM_delete(orig_vert_groups_arr);
     i = edges_num;
     for (NewEdgeRef ***p = orig_edge_data_arr + (edges_num - 1); i > 0; i--, p--) {
       if (*p && (**p)->old_edge == i - 1) {
         for (NewEdgeRef **l = *p; *l; l++) {
-          MEM_freeN(*l);
+          MEM_delete(*l);
         }
-        MEM_freeN(*p);
+        MEM_delete(*p);
       }
     }
-    MEM_freeN(orig_edge_data_arr);
-    MEM_freeN(orig_edge_lengths);
+    MEM_delete(orig_edge_data_arr);
+    MEM_delete(orig_edge_lengths);
     i = 0;
     for (NewFaceRef &p : face_sides_arr) {
-      MEM_freeN(p.link_edges);
+      MEM_delete(p.link_edges);
     }
   }
 

@@ -101,7 +101,7 @@ static void pointcloud_free_data(ID *id)
   BKE_animdata_free(&pointcloud->id, false);
   BKE_pointcloud_batch_cache_free(pointcloud);
   pointcloud->attribute_storage.wrap().~AttributeStorage();
-  MEM_SAFE_FREE(pointcloud->mat);
+  MEM_SAFE_DELETE(pointcloud->mat);
   delete pointcloud->runtime;
 }
 
@@ -330,7 +330,7 @@ bool BKE_pointcloud_attribute_required(const PointCloud * /*pointcloud*/,
 void pointcloud_copy_parameters(const PointCloud &src, PointCloud &dst)
 {
   dst.flag = src.flag;
-  MEM_SAFE_FREE(dst.mat);
+  MEM_SAFE_DELETE(dst.mat);
   dst.mat = MEM_malloc_arrayN<Material *>(src.totcol, __func__);
   dst.totcol = src.totcol;
   MutableSpan(dst.mat, dst.totcol).copy_from(Span(src.mat, src.totcol));

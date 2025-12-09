@@ -253,10 +253,10 @@ void BKE_lattice_deform_data_eval_co(LatticeDeformData *lattice_deform_data,
 void BKE_lattice_deform_data_destroy(LatticeDeformData *lattice_deform_data)
 {
   if (lattice_deform_data->latticedata) {
-    MEM_freeN(lattice_deform_data->latticedata);
+    MEM_delete(lattice_deform_data->latticedata);
   }
 
-  MEM_freeN(lattice_deform_data);
+  MEM_delete(lattice_deform_data);
 }
 
 /** \} */

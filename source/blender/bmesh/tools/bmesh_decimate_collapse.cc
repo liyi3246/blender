@@ -449,7 +449,7 @@ static int *bm_edge_symmetry_map(BMesh *bm, uint symmetry_axis, float limit)
     }
   }
 
-  MEM_freeN(etable);
+  MEM_delete(etable);
   blender::kdtree_3d_free(tree);
 
   return edge_symmetry_map;
@@ -580,7 +580,7 @@ static bool bm_decim_triangulate_begin(BMesh *bm, int *r_edges_tri_tot)
     while (faces_double) {
       LinkNode *next = faces_double->next;
       BM_face_kill(bm, static_cast<BMFace *>(faces_double->link));
-      MEM_freeN(faces_double);
+      MEM_delete(faces_double);
       faces_double = next;
     }
 
@@ -675,7 +675,7 @@ static void bm_decim_triangulate_end(BMesh *bm, const int edges_tri_tot)
       }
     }
   }
-  MEM_freeN(edges_tri);
+  MEM_delete(edges_tri);
 }
 
 #endif /* USE_TRIANGULATE */
@@ -1504,7 +1504,7 @@ void BM_mesh_decimate_collapse(BMesh *bm,
       }
     }
 
-    MEM_freeN(edge_symmetry_map);
+    MEM_delete(edge_symmetry_map);
   }
 #endif /* USE_SYMMETRY */
 
@@ -1519,8 +1519,8 @@ void BM_mesh_decimate_collapse(BMesh *bm,
 #endif
 
   /* free vars */
-  MEM_freeN(vquadrics);
-  MEM_freeN(eheap_table);
+  MEM_delete(vquadrics);
+  MEM_delete(eheap_table);
   BLI_heap_free(eheap, nullptr);
 
   /* testing only */

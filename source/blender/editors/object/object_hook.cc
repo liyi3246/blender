@@ -904,7 +904,7 @@ static wmOperatorStatus object_hook_assign_exec(bContext *C, wmOperator *op)
     return OPERATOR_CANCELLED;
   }
   if (hmd->indexar) {
-    MEM_freeN(hmd->indexar);
+    MEM_delete(hmd->indexar);
   }
 
   copy_v3_v3(hmd->cent, cent);

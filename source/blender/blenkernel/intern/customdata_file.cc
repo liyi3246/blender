@@ -103,10 +103,10 @@ void cdf_free(CDataFile *cdf)
   cdf_write_close(cdf);
 
   if (cdf->layer) {
-    MEM_freeN(cdf->layer);
+    MEM_delete(cdf->layer);
   }
 
-  MEM_freeN(cdf);
+  MEM_delete(cdf);
 }
 
 /********************************* Read/Write ********************************/

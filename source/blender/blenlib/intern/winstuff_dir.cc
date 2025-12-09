@@ -15,7 +15,7 @@
 #  ifdef USE_STANDALONE
 #    define MEM_mallocN(size, str) ((void)str, malloc(size))
 #    define MEM_callocN(size, str) ((void)str, calloc(size, 1))
-#    define MEM_freeN(ptr) free(ptr)
+#    define MEM_delete(ptr) free(ptr)
 #  else
 #    include "MEM_guardedalloc.h"
 #  endif
@@ -100,7 +100,7 @@ static wchar_t *UNUSED_FUNCTION(BLI_alloc_utf16_from_8)(char *in8, size_t add)
 struct dirent *readdir(DIR *dp)
 {
   if (dp->direntry.d_name) {
-    MEM_freeN(dp->direntry.d_name);
+    MEM_delete(dp->direntry.d_name);
     dp->direntry.d_name = nullptr;
   }
 
@@ -129,13 +129,13 @@ struct dirent *readdir(DIR *dp)
 int closedir(DIR *dp)
 {
   if (dp->direntry.d_name) {
-    MEM_freeN(dp->direntry.d_name);
+    MEM_delete(dp->direntry.d_name);
   }
   if (dp->handle != INVALID_HANDLE_VALUE) {
     FindClose(dp->handle);
   }
 
-  MEM_freeN(dp);
+  MEM_delete(dp);
 
   return 0;
 }

@@ -281,7 +281,7 @@ static void track_markers_freejob(void *tmv)
   tmj->clip->tracking_context = nullptr;
   WM_locked_interface_set(tmj->wm, false);
   BKE_autotrack_context_free(tmj->context);
-  MEM_freeN(tmj);
+  MEM_delete(tmj);
 }
 
 static wmOperatorStatus track_markers(bContext *C, wmOperator *op, bool use_job)

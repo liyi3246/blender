@@ -201,10 +201,10 @@ static void createTransMeshVertCData(bContext * /*C*/, TransInfo *t)
     transform_convert_mesh_islanddata_free(&island_data);
     transform_convert_mesh_crazyspace_free(&crazyspace_data);
     if (dists) {
-      MEM_freeN(dists);
+      MEM_delete(dists);
     }
     if (dists_index) {
-      MEM_freeN(dists_index);
+      MEM_delete(dists_index);
     }
   }
 }

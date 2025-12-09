@@ -412,7 +412,7 @@ TEST(listbase, Sort)
     EXPECT_TRUE(testsort_listbase_sort_is_stable(&words_lb, false));
   }
 
-  MEM_freeN(words);
-  MEM_freeN(words_arr);
-  MEM_freeN(words_linkdata_arr);
+  MEM_delete(words);
+  MEM_delete(words_arr);
+  MEM_delete(words_linkdata_arr);
 }

@@ -127,7 +127,7 @@ static void keymap_item_free(wmKeyMapItem *kmi)
   if (kmi->ptr) {
     MEM_delete(kmi->ptr);
   }
-  MEM_freeN(kmi);
+  MEM_delete(kmi);
 }
 
 static void keymap_diff_item_free(wmKeyMapDiffItem *kmdi)
@@ -138,7 +138,7 @@ static void keymap_diff_item_free(wmKeyMapDiffItem *kmdi)
   if (kmdi->remove_item) {
     keymap_item_free(kmdi->remove_item);
   }
-  MEM_freeN(kmdi);
+  MEM_delete(kmdi);
 }
 
 void BKE_keyconfig_keymap_filter_item(wmKeyMap *keymap,

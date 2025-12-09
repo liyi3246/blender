@@ -531,7 +531,7 @@ static void draw_circle_in_quad(const float v1[3],
     madd_v3_v3fl(co, v4, w[3]);
   }
   draw_line_loop(coords, resolution + 1, color);
-  MEM_freeN(coords);
+  MEM_delete(coords);
 }
 
 /** \} */
@@ -962,7 +962,7 @@ static void view3d_interactive_add_exit(bContext *C, wmOperator *op)
 
   ED_workspace_status_text(C, "");
 
-  MEM_freeN(ipd);
+  MEM_delete(ipd);
 }
 
 static void view3d_interactive_add_cancel(bContext *C, wmOperator *op)

@@ -184,7 +184,7 @@ bool imb_savewebp(ImBuf *ibuf, const char *filepath, int /*flags*/)
       encoded_data_size = WebPEncodeRGB(
           last_row, ibuf->x, ibuf->y, -3 * ibuf->x, ibuf->foptions.quality, &encoded_data);
     }
-    MEM_freeN(rgb_rect);
+    MEM_delete(rgb_rect);
   }
   else if (bytesperpixel == 4) {
     last_row = ibuf->byte_buffer.data + 4 * size_t(ibuf->y - 1) * size_t(ibuf->x);

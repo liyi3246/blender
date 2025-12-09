@@ -168,7 +168,7 @@ static void mix_normals(const float mix_factor,
         (mix_limit < float(M_PI)) ? min_ff(fac, mix_limit / angle_v3v3(*no_new, *no_old)) : fac);
   }
 
-  MEM_SAFE_FREE(facs);
+  MEM_SAFE_DELETE(facs);
 }
 
 /* Check face normals and new loop normals are compatible, otherwise flip faces
@@ -324,8 +324,8 @@ static void normalEditModifier_do_radial(NormalEditModifierData *enmd,
                                        nos,
                                        clnors);
 
-  MEM_freeN(cos);
-  MEM_freeN(done_verts);
+  MEM_delete(cos);
+  MEM_delete(done_verts);
 }
 
 static void normalEditModifier_do_directional(NormalEditModifierData *enmd,
@@ -394,8 +394,8 @@ static void normalEditModifier_do_directional(NormalEditModifierData *enmd,
       nos[i] = co;
     }
 
-    MEM_freeN(done_verts);
-    MEM_freeN(cos);
+    MEM_delete(done_verts);
+    MEM_delete(cos);
   }
 
   if (!corner_normals.is_empty()) {

@@ -257,7 +257,7 @@ BlurKernel *paint_new_blur_kernel(Brush *br, bool proj)
 void paint_delete_blur_kernel(BlurKernel *kernel)
 {
   if (kernel->wdata) {
-    MEM_freeN(kernel->wdata);
+    MEM_delete(kernel->wdata);
   }
 }
 
@@ -568,7 +568,7 @@ static wmOperatorStatus grab_clone_modal(bContext *C, wmOperator *op, const wmEv
     case LEFTMOUSE:
     case MIDDLEMOUSE:
     case RIGHTMOUSE: /* XXX hardcoded */
-      MEM_freeN(cmv);
+      MEM_delete(cmv);
       return OPERATOR_FINISHED;
     case MOUSEMOVE:
       /* mouse moved, so move the clone image */

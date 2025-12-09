@@ -131,7 +131,7 @@ static void sort_trans_data_dist_container(const TransInfo *t, TransDataContaine
 
   /* The "sort by distance" is often preceded by "calculate distance", which is
    * often preceded by "sort selected first". */
-  MEM_SAFE_FREE(tc->sorted_index_map);
+  MEM_SAFE_DELETE(tc->sorted_index_map);
 
   make_sorted_index_map(tc, compare);
 }
@@ -291,7 +291,7 @@ static void set_prop_dist(TransInfo *t, const bool with_dist)
   }
 
   kdtree_3d_free(td_tree);
-  MEM_freeN(td_table);
+  MEM_delete(td_table);
 }
 
 /** \} */
@@ -820,7 +820,7 @@ static void init_TransDataContainers(TransInfo *t, Object *obact, Span<Object *>
       ((object_mode & OB_MODE_POSE) && (object_type == OB_ARMATURE)))
   {
     if (t->data_container) {
-      MEM_freeN(t->data_container);
+      MEM_delete(t->data_container);
     }
 
     Vector<Object *> local_objects;

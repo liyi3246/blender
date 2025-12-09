@@ -193,7 +193,7 @@ static void do_version_glare_node_options_to_inputs(const Scene *scene,
 
     /* The RNA path was changed, free the old path. */
     if (fcurve->rna_path != old_rna_path) {
-      MEM_freeN(old_rna_path);
+      MEM_delete(old_rna_path);
     }
   });
 
@@ -507,7 +507,7 @@ void do_versions_after_linking_440(FileData *fd, Main *bmain)
             }
             const StringRef tail = rna_path.drop_prefix(old_prefix.size());
             char *new_rna_path = BLI_strdupcat(new_prefix.data(), tail.data());
-            MEM_freeN(fcurve.rna_path);
+            MEM_delete(fcurve.rna_path);
             fcurve.rna_path = new_rna_path;
           };
       if (scene->adt->action) {

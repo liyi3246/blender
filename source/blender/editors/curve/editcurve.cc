@@ -893,7 +893,7 @@ static void calc_shapeKeys(Object *obedit, ListBase *newnurbs)
     currkey->data = newkey;
   }
 
-  MEM_SAFE_FREE(ofs);
+  MEM_SAFE_DELETE(ofs);
 }
 
 /** \} */
@@ -931,7 +931,7 @@ static void fcurve_path_rename(const char *orig_rna_path,
 
     const char *suffix = fcu->rna_path + len;
     char *new_rna_path = BLI_sprintfN("%s%s", rna_path, suffix);
-    MEM_SAFE_FREE(fcu->rna_path);
+    MEM_SAFE_DELETE(fcu->rna_path);
     fcu->rna_path = new_rna_path;
   }
 }
@@ -1285,7 +1285,7 @@ static void remap_hooks_and_vertex_parents(Main *bmain, Object *obedit)
     }
   }
   if (old_to_new_map != nullptr) {
-    MEM_freeN(old_to_new_map);
+    MEM_delete(old_to_new_map);
   }
 }
 
@@ -1787,7 +1787,7 @@ static void ed_surf_delete_selected(Object *obedit)
             bp += nu->pntsu;
           }
           nu->pntsv = newv;
-          MEM_freeN(nu->bp);
+          MEM_delete(nu->bp);
           nu->bp = newbp;
           BKE_nurb_order_clamp_v(nu);
 
@@ -1813,14 +1813,14 @@ static void ed_surf_delete_selected(Object *obedit)
               }
             }
           }
-          MEM_freeN(nu->bp);
+          MEM_delete(nu->bp);
           nu->bp = newbp;
           if (newu == 1 && nu->pntsv > 1) { /* make a U spline */
             nu->pntsu = nu->pntsv;
             nu->pntsv = 1;
             std::swap(nu->orderu, nu->orderv);
             BKE_nurb_order_clamp_u(nu);
-            MEM_SAFE_FREE(nu->knotsv);
+            MEM_SAFE_DELETE(nu->knotsv);
           }
           else {
             nu->pntsu = newu;
@@ -1928,7 +1928,7 @@ static void ed_curve_delete_selected(Object *obedit, View3D *v3d)
         bezt1 = MEM_malloc_arrayN<BezTriple>((nu->pntsu), "delNurb");
         memcpy(bezt1, nu->bezt, (nu->pntsu) * sizeof(BezTriple));
         keyIndex_updateBezt(editnurb, nu->bezt, bezt1, nu->pntsu);
-        MEM_freeN(nu->bezt);
+        MEM_delete(nu->bezt);
         nu->bezt = bezt1;
         BKE_nurb_handles_calc(nu);
       }
@@ -1953,7 +1953,7 @@ static void ed_curve_delete_selected(Object *obedit, View3D *v3d)
         bp1 = MEM_malloc_arrayN<BPoint>(nu->pntsu, "delNurb2");
         memcpy(bp1, nu->bp, (nu->pntsu) * sizeof(BPoint));
         keyIndex_updateBP(editnurb, nu->bp, bp1, nu->pntsu);
-        MEM_freeN(nu->bp);
+        MEM_delete(nu->bp);
         nu->bp = bp1;
 
 /* Never allow the order to exceed the number of points
@@ -2148,7 +2148,7 @@ bool ed_editnurb_extrude_flag(EditNurb *editnurb, const uint8_t flag)
       }
     }
 
-    MEM_freeN(nu->bp);
+    MEM_delete(nu->bp);
     nu->bp = new_bp;
     nu->pntsu = new_pntsu;
     if (nu->pntsv == 1 && new_pntsv > 1) {
@@ -2160,8 +2160,8 @@ bool ed_editnurb_extrude_flag(EditNurb *editnurb, const uint8_t flag)
 
     ok = true;
   }
-  MEM_freeN(intvls_u);
-  MEM_freeN(intvls_v);
+  MEM_delete(intvls_u);
+  MEM_delete(intvls_v);
   return ok;
 }
 
@@ -2367,7 +2367,7 @@ static void adduplicateflagNurb(
             }
           }
         }
-        MEM_freeN(usel);
+        MEM_delete(usel);
 
         if ((newu == 0 || newv == 0) ||
             (split && !isNurbselU(nu, &newv, SELECT) && !isNurbselV(nu, &newu, SELECT)))
@@ -2893,7 +2893,7 @@ static wmOperatorStatus smooth_exec(bContext *C, wmOperator *op)
             changed = true;
           }
         }
-        MEM_freeN(bezt_orig);
+        MEM_delete(bezt_orig);
         if (changed) {
           BKE_nurb_handles_calc(nu);
         }
@@ -2923,7 +2923,7 @@ static wmOperatorStatus smooth_exec(bContext *C, wmOperator *op)
             smooth_single_bp(bp, bp_orig_prev, bp_orig_next, factor);
           }
         }
-        MEM_freeN(bp_orig);
+        MEM_delete(bp_orig);
       }
     }
 
@@ -3578,7 +3578,7 @@ static void subdividenurb(Object *obedit, View3D *v3d, int number_cuts)
           bezt++;
         }
 
-        MEM_freeN(nu->bezt);
+        MEM_delete(nu->bezt);
         nu->bezt = beztnew;
         nu->pntsu += amount;
 
@@ -3639,7 +3639,7 @@ static void subdividenurb(Object *obedit, View3D *v3d, int number_cuts)
           bp++;
         }
 
-        MEM_freeN(nu->bp);
+        MEM_delete(nu->bp);
         nu->bp = bpnew;
         nu->pntsu += amount;
 
@@ -3761,7 +3761,7 @@ static void subdividenurb(Object *obedit, View3D *v3d, int number_cuts)
           bpn += number_cuts * countu;
           prevbp += number_cuts * countu;
         }
-        MEM_freeN(nu->bp);
+        MEM_delete(nu->bp);
         nu->bp = bpnew;
         nu->pntsu = (number_cuts + 1) * nu->pntsu - number_cuts;
         nu->pntsv = (number_cuts + 1) * nu->pntsv - number_cuts;
@@ -3810,7 +3810,7 @@ static void subdividenurb(Object *obedit, View3D *v3d, int number_cuts)
               }
             }
           }
-          MEM_freeN(nu->bp);
+          MEM_delete(nu->bp);
           nu->bp = bpnew;
           nu->pntsv += sel;
           BKE_nurb_knot_calc_v(nu);
@@ -3854,15 +3854,15 @@ static void subdividenurb(Object *obedit, View3D *v3d, int number_cuts)
                 }
               }
             }
-            MEM_freeN(nu->bp);
+            MEM_delete(nu->bp);
             nu->bp = bpnew;
             nu->pntsu += sel;
             BKE_nurb_knot_calc_u(nu); /* shift knots forward */
           }
         }
       }
-      MEM_freeN(usel);
-      MEM_freeN(vsel);
+      MEM_delete(usel);
+      MEM_delete(vsel);
 
     } /* End of `if (nu->type == CU_NURBS)`. */
   }
@@ -4183,7 +4183,7 @@ static void switchdirection_knots(float *base, int tot)
     fp1++;
     fp2++;
   }
-  MEM_freeN(tempf);
+  MEM_delete(tempf);
 }
 
 static void rotate_direction_nurb(Nurb *nu)
@@ -4208,7 +4208,7 @@ static void rotate_direction_nurb(Nurb *nu)
     }
   }
 
-  MEM_freeN(temp);
+  MEM_delete(temp);
 }
 
 static bool is_u_selected(Nurb *nu, int u)
@@ -4457,7 +4457,7 @@ static bool merge_2_nurb(Curve *cu, ListBase *editnurb, Nurb *nu1, Nurb *nu2)
     BKE_nurb_knot_calc_v(nu1);
   }
 
-  MEM_freeN(temp);
+  MEM_delete(temp);
   BLI_remlink(editnurb, nu2);
   BKE_nurb_free(nu2);
   return true;
@@ -4699,7 +4699,7 @@ static wmOperatorStatus make_segment_exec(bContext *C, wmOperator *op)
           ED_curve_beztcpy(cu->editnurb, bezt, nu2->bezt, nu2->pntsu);
           ED_curve_beztcpy(cu->editnurb, bezt + nu2->pntsu, nu1->bezt, nu1->pntsu);
 
-          MEM_freeN(nu1->bezt);
+          MEM_delete(nu1->bezt);
           nu1->bezt = bezt;
           nu1->pntsu += nu2->pntsu;
           BLI_remlink(nubase, nu2);
@@ -4712,7 +4712,7 @@ static wmOperatorStatus make_segment_exec(bContext *C, wmOperator *op)
           bp = MEM_malloc_arrayN<BPoint>((nu1->pntsu + nu2->pntsu), "addsegmentN2");
           ED_curve_bpcpy(cu->editnurb, bp, nu2->bp, nu2->pntsu);
           ED_curve_bpcpy(cu->editnurb, bp + nu2->pntsu, nu1->bp, nu1->pntsu);
-          MEM_freeN(nu1->bp);
+          MEM_delete(nu1->bp);
           nu1->bp = bp;
 
           // a = nu1->pntsu + nu1->orderu; /* UNUSED */
@@ -4722,7 +4722,7 @@ static wmOperatorStatus make_segment_exec(bContext *C, wmOperator *op)
 
           /* now join the knots */
           if (nu1->type == CU_NURBS) {
-            MEM_SAFE_FREE(nu1->knotsu);
+            MEM_SAFE_DELETE(nu1->knotsu);
 
             BKE_nurb_knot_calc_u(nu1);
           }
@@ -5363,7 +5363,7 @@ static bool ed_editcurve_extrude(Curve *cu, EditNurb *editnurb, View3D *v3d)
           BEZT_DESEL_ALL(&bezt_dst[new_len - 1]);
         }
 
-        MEM_freeN(nu->bezt);
+        MEM_delete(nu->bezt);
         nu->bezt = bezt_dst;
         nu->pntsu += new_points;
         changed = true;
@@ -5457,7 +5457,7 @@ static bool ed_editcurve_extrude(Curve *cu, EditNurb *editnurb, View3D *v3d)
           bp_dst[new_len - 1].f1 &= ~SELECT;
         }
 
-        MEM_freeN(nu->bp);
+        MEM_delete(nu->bp);
         nu->bp = bp_dst;
         nu->pntsu += new_points;
 
@@ -6694,7 +6694,7 @@ void ed_dissolve_bez_segment(BezTriple *bezt_prev,
     bezt_next->h1 = (bezt_next->h1 == HD_VECT) ? HD_FREE : HD_ALIGN;
   }
 
-  MEM_freeN(points);
+  MEM_delete(points);
 }
 
 static wmOperatorStatus curve_dissolve_exec(bContext *C, wmOperator * /*op*/)

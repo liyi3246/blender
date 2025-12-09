@@ -644,5 +644,5 @@ void GPU_viewport_free(GPUViewport *viewport)
   BKE_color_managed_view_settings_free(&viewport->view_settings);
   gpu_viewport_batch_free(viewport);
 
-  MEM_freeN(viewport);
+  MEM_delete(viewport);
 }

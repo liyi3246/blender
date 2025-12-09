@@ -259,8 +259,8 @@ static int replace_if_different(const char *tmpfile, const char *dep_files[])
 
   cmp = memcmp(arr_new, arr_org, len_new);
 
-  MEM_freeN(arr_new);
-  MEM_freeN(arr_org);
+  MEM_delete(arr_new);
+  MEM_delete(arr_org);
 
   if (cmp) {
     REN_IF_DIFF;
@@ -368,7 +368,7 @@ static void rna_sortlist(ListBase *listbase, int (*cmp)(const void *, const void
     rna_addtail(listbase, link);
   }
 
-  MEM_freeN(array);
+  MEM_delete(array);
 }
 
 /* Preprocessing */
@@ -906,7 +906,7 @@ static char *rna_def_property_get_func(
             fprintf(f, "    unsigned int i;\n");
             fprintf(f, "    unsigned int len = %s(ptr, arraylen);\n\n", lenfunc);
             fprintf(f, "    for (i = 0; i < len; i++) {\n");
-            MEM_freeN(lenfunc);
+            MEM_delete(lenfunc);
           }
           else {
             fprintf(f, "    unsigned int i;\n\n");
@@ -1208,7 +1208,7 @@ static char *rna_def_property_set_func(
         if (dp->dnapointerlevel == 1) {
           /* Handle allocated char pointer properties. */
           fprintf(f,
-                  "    if (data->%s != nullptr) { MEM_freeN(data->%s); }\n",
+                  "    if (data->%s != nullptr) { MEM_delete(data->%s); }\n",
                   dp->dnaname,
                   dp->dnaname);
           fprintf(f, "    const size_t length = strlen(value);\n");
@@ -1338,7 +1338,7 @@ static char *rna_def_property_set_func(
             fprintf(f, "    unsigned int len = %s(ptr, arraylen);\n\n", lenfunc);
             rna_clamp_value_range(f, prop);
             fprintf(f, "    for (i = 0; i < len; i++) {\n");
-            MEM_freeN(lenfunc);
+            MEM_delete(lenfunc);
           }
           else {
             fprintf(f, "    unsigned int i;\n\n");
@@ -1889,13 +1889,13 @@ static char *rna_def_property_lookup_string_func(FILE *f,
           item_name_base->identifier,
           rna_safe_id(item_name_prop->identifier));
   fprintf(f, "                if (strcmp(name, key) == 0) {\n");
-  fprintf(f, "                    MEM_freeN(name);\n\n");
+  fprintf(f, "                    MEM_delete(name);\n\n");
   fprintf(f, "                    found = true;\n");
   fprintf(f, "                    *r_ptr = iter.ptr;\n");
   fprintf(f, "                    break;\n");
   fprintf(f, "                }\n");
   fprintf(f, "                else {\n");
-  fprintf(f, "                    MEM_freeN(name);\n");
+  fprintf(f, "                    MEM_delete(name);\n");
   fprintf(f, "                }\n");
   fprintf(f, "            }\n");
   fprintf(f, "        }\n");
@@ -4645,8 +4645,8 @@ static void rna_generate_property(FILE *f, StructRNA *srna, const char *nest, Pr
       prop->identifier);
 
   if (freenest) {
-    MEM_freeN(strnest);
-    MEM_freeN(errnest);
+    MEM_delete(strnest);
+    MEM_delete(errnest);
   }
 }
 
@@ -5285,7 +5285,7 @@ static const char *cpp_classes =
     "                found = true; \\\n"
     "            } \\\n"
     "            if (name_fixed != name) { \\\n"
-    "                MEM_freeN( name); \\\n"
+    "                MEM_delete( name); \\\n"
     "            } \\\n"
     "            sname##_##identifier##_next(&iter); \\\n"
     "        } \\\n"

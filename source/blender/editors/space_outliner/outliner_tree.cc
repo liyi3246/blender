@@ -168,7 +168,7 @@ void outliner_free_tree_element(TreeElement *element, ListBase *parent_subtree)
   outliner_free_tree(&element->subtree);
 
   if (element->flag & TE_FREE_NAME) {
-    MEM_freeN(element->name);
+    MEM_delete(element->name);
   }
   element->abstract_element = nullptr;
   MEM_delete(element);
@@ -615,7 +615,7 @@ static void outliner_sort(ListBase *lb)
         BLI_addtail(lb, tp->te);
         tp++;
       }
-      MEM_freeN(tear);
+      MEM_delete(tear);
     }
   }
 
@@ -657,7 +657,7 @@ static void outliner_collections_children_sort(ListBase *lb)
         BLI_addtail(lb, tp->te);
         tp++;
       }
-      MEM_freeN(tear);
+      MEM_delete(tear);
     }
   }
 

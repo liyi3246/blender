@@ -387,7 +387,7 @@ static ImBuf *ibJpegImageFromCinfo(
           IMB_metadata_ensure(&ibuf->metadata);
           IMB_metadata_set_field(ibuf->metadata, "None", str);
           ibuf->flags |= IB_metadata;
-          MEM_freeN(str);
+          MEM_delete(str);
           goto next_stamp_marker;
         }
 
@@ -398,14 +398,14 @@ static ImBuf *ibJpegImageFromCinfo(
          * then segfault ;)
          */
         if (!key) {
-          MEM_freeN(str);
+          MEM_delete(str);
           goto next_stamp_marker;
         }
 
         key++;
         value = strchr(key, ':');
         if (!value) {
-          MEM_freeN(str);
+          MEM_delete(str);
           goto next_stamp_marker;
         }
 
@@ -414,7 +414,7 @@ static ImBuf *ibJpegImageFromCinfo(
         IMB_metadata_ensure(&ibuf->metadata);
         IMB_metadata_set_field(ibuf->metadata, key, value);
         ibuf->flags |= IB_metadata;
-        MEM_freeN(str);
+        MEM_delete(str);
       next_stamp_marker:
         marker = marker->next;
       }
@@ -532,7 +532,7 @@ ImBuf *imb_thumbnail_jpeg(const char *filepath,
       if (fread(buffer + 2, JPEG_APP1_MAX - 2, 1, infile) == 1) {
         ibuf = imb_load_jpeg(buffer, JPEG_APP1_MAX, flags, r_colorspace);
       }
-      MEM_SAFE_FREE(buffer);
+      MEM_SAFE_DELETE(buffer);
       if (ibuf) {
         fclose(infile);
         return ibuf;
@@ -615,7 +615,7 @@ static void write_jpeg(jpeg_compress_struct *cinfo, ImBuf *ibuf)
          * much as possible. In practice, such long fields don't happen
          * often. */
         if (text != static_text) {
-          MEM_freeN(text);
+          MEM_delete(text);
         }
       }
     }
@@ -669,7 +669,7 @@ static void write_jpeg(jpeg_compress_struct *cinfo, ImBuf *ibuf)
   }
 
   jpeg_finish_compress(cinfo);
-  MEM_freeN(row_pointer[0]);
+  MEM_delete(row_pointer[0]);
 }
 
 static int init_jpeg(FILE *outfile, jpeg_compress_struct *cinfo, ImBuf *ibuf)

@@ -176,7 +176,7 @@ ProjCameraInfo *BKE_uvproject_camera_info(const Object *ob,
 
 void BKE_uvproject_camera_info_free(ProjCameraInfo *uci)
 {
-  MEM_freeN(uci);
+  MEM_delete(uci);
 }
 
 void BKE_uvproject_from_view_ortho(float target[2], float source[3], const float rotmat[4][4])

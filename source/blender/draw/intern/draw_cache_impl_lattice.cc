@@ -164,10 +164,10 @@ static void lattice_render_data_free(LatticeRenderData *rdata)
 {
 #if 0
   if (rdata->loose_verts) {
-    MEM_freeN(rdata->loose_verts);
+    MEM_delete(rdata->loose_verts);
   }
 #endif
-  MEM_freeN(rdata);
+  MEM_delete(rdata);
 }
 
 static int lattice_render_data_verts_len_get(const LatticeRenderData *rdata)

@@ -423,7 +423,7 @@ static void wm_file_read_setup_wm_use_new(bContext *C,
    * will crash. See: #100703. */
   BKE_libblock_free_data(&old_wm->id, false);
   BKE_libblock_free_data_py(&old_wm->id);
-  MEM_freeN(old_wm);
+  MEM_delete(old_wm);
 }
 
 /**
@@ -1571,7 +1571,7 @@ void wm_homefile_read_post(bContext *C, const wmFileReadPost_Params *params_file
   }
 
   if (params_file_read_post->is_alloc) {
-    MEM_freeN(params_file_read_post);
+    MEM_delete(params_file_read_post);
   }
 }
 
@@ -1623,7 +1623,7 @@ static RecentFile *wm_history_file_new(const char *filepath)
 static void wm_history_file_free(RecentFile *recent)
 {
   BLI_assert(BLI_findindex(&G.recent_files, recent) != -1);
-  MEM_freeN(recent->filepath);
+  MEM_delete(recent->filepath);
   BLI_freelinkN(&G.recent_files, recent);
 }
 
@@ -1820,7 +1820,7 @@ static uint8_t *blend_file_thumb_fast_downscale(const uint8_t *src_rect,
   BLI_assert(src_px == src_rect + (sizeof(uint8_t[4]) * src_size[0] * src_size[1]));
   BLI_assert(sample_count_all == size_t(src_size[0]) * size_t(src_size[1]));
 
-  MEM_freeN(accum_row);
+  MEM_delete(accum_row);
   return dst_rect;
 }
 #endif /* USE_THUMBNAIL_FAST_DOWNSCALE */
@@ -1871,11 +1871,11 @@ static ImBuf *blend_file_thumb_from_screenshot(bContext *C, BlendThumbnail **r_t
       uint8_t *rect_2x = blend_file_thumb_fast_downscale(buffer, win_size, thumb_size_2x);
       uint8_t *rect = blend_file_thumb_fast_downscale(rect_2x, thumb_size_2x, thumb_size);
 
-      MEM_freeN(buffer);
+      MEM_delete(buffer);
       ibuf = IMB_allocFromBufferOwn(rect_2x, nullptr, thumb_size_2x.x, thumb_size_2x.y, 24);
 
       BlendThumbnail *thumb = BKE_main_thumbnail_from_buffer(nullptr, rect, thumb_size);
-      MEM_freeN(rect);
+      MEM_delete(rect);
       *r_thumb = thumb;
     }
     else
@@ -2246,7 +2246,7 @@ static bool wm_file_write(bContext *C,
     IMB_freeImBuf(ibuf_thumb);
   }
   if (thumb && thumb != main_thumb) {
-    MEM_freeN(thumb);
+    MEM_delete(thumb);
   }
 
   WM_cursor_wait(false);
@@ -4791,7 +4791,7 @@ static blender::ui::Block *block_create__close_file_dialog(bContext *C,
     if (path_info) {
       uiItemL_ex(&row, path_info, ICON_NONE, false, true);
     }
-    MEM_freeN(message);
+    MEM_delete(message);
   }
 
   /* Used to determine if extra separators are needed. */

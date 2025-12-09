@@ -501,7 +501,7 @@ static void movieclip_convert_multilayer_add_pass(void * /*layer*/,
   MultilayerConvertContext *ctx = static_cast<MultilayerConvertContext *>(ctx_v);
   /* If we've found a first combined pass, skip all the rest ones. */
   if (ctx->combined_pass != nullptr) {
-    MEM_freeN(rect);
+    MEM_delete(rect);
     return;
   }
   if (STREQ(pass_name, RE_PASSNAME_COMBINED) || STR_ELEM(chan_id, "RGBA", "RGB")) {
@@ -509,7 +509,7 @@ static void movieclip_convert_multilayer_add_pass(void * /*layer*/,
     ctx->num_combined_channels = num_channels;
   }
   else {
-    MEM_freeN(rect);
+    MEM_delete(rect);
   }
 }
 
@@ -793,7 +793,7 @@ static void moviecache_prioritydeleter(void *priority_data_v)
 {
   MovieClipCachePriorityData *priority_data = (MovieClipCachePriorityData *)priority_data_v;
 
-  MEM_freeN(priority_data);
+  MEM_delete(priority_data);
 }
 
 static ImBuf *get_imbuf_cache(MovieClip *clip, const MovieClipUser *user, int flag)
@@ -1631,7 +1631,7 @@ static void free_buffers(MovieClip *clip)
       IMB_freeImBuf(clip->cache->stabilized.ibuf);
     }
 
-    MEM_freeN(clip->cache);
+    MEM_delete(clip->cache);
     clip->cache = nullptr;
   }
 
@@ -2075,7 +2075,7 @@ void BKE_movieclip_free_gputexture(MovieClip *clip)
         tex->gputexture[i] = nullptr;
       }
     }
-    MEM_freeN(tex);
+    MEM_delete(tex);
   }
 }
 

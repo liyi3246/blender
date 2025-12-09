@@ -1158,9 +1158,9 @@ void SIM_hair_volume_free_vertex_grid(HairGrid *grid)
 {
   if (grid) {
     if (grid->verts) {
-      MEM_freeN(grid->verts);
+      MEM_delete(grid->verts);
     }
-    MEM_freeN(grid);
+    MEM_delete(grid);
   }
 }
 

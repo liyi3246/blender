@@ -2564,7 +2564,7 @@ static const EnumPropertyItem *enum_items_from_py(PyObject *seq_fast,
       items[i].identifier = "";
     }
     else {
-      MEM_freeN(items);
+      MEM_delete(items);
       PyErr_SetString(PyExc_TypeError,
                       "EnumProperty(...): expected a tuple containing "
                       "(identifier, name, description) and optionally an "
@@ -2576,7 +2576,7 @@ static const EnumPropertyItem *enum_items_from_py(PyObject *seq_fast,
   if (is_enum_flag) {
     /* strict check that all set members were used */
     if (default_py && default_used != PySet_GET_SIZE(default_py)) {
-      MEM_freeN(items);
+      MEM_delete(items);
 
       PyErr_Format(PyExc_TypeError,
                    "EnumProperty(..., default={...}): set has %d unused member(s)",
@@ -2586,7 +2586,7 @@ static const EnumPropertyItem *enum_items_from_py(PyObject *seq_fast,
   }
   else {
     if (default_py && default_used == 0) {
-      MEM_freeN(items);
+      MEM_delete(items);
 
       if (default_str_cmp) {
         PyErr_Format(PyExc_TypeError,
@@ -2617,7 +2617,7 @@ static const EnumPropertyItem *enum_items_from_py(PyObject *seq_fast,
       buf += strswapbufcpy(buf, &items_ptr->name);
       buf += strswapbufcpy(buf, &items_ptr->description);
     }
-    MEM_freeN(items);
+    MEM_delete(items);
     items = items_dup;
   }
 /* end string duplication */
@@ -5214,7 +5214,7 @@ static PyObject *BPy_EnumProperty(PyObject *self, PyObject *args, PyObject *kw)
      * otherwise if this is a generator it may free the strings before we copy them */
     Py_DECREF(items_fast);
 
-    MEM_freeN(eitems);
+    MEM_delete(eitems);
   }
 
   Py_RETURN_NONE;

@@ -494,5 +494,5 @@ void BLI_mmap_free(BLI_mmap_file *file)
   CloseHandle(file->handle);
 #endif
 
-  MEM_freeN(file);
+  MEM_delete(file);
 }

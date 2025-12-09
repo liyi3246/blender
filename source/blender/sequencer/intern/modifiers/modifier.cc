@@ -413,7 +413,7 @@ void modifier_free(StripModifierData *smd)
     smti->free_data(smd);
   }
 
-  MEM_freeN(smd);
+  MEM_delete(smd);
 }
 
 void modifier_unique_name(Strip *strip, StripModifierData *smd)

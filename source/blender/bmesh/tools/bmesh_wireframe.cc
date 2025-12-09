@@ -509,11 +509,11 @@ void BM_mesh_wireframe(BMesh *bm,
   }
 
   if (use_boundary) {
-    MEM_freeN(verts_boundary);
+    MEM_delete(verts_boundary);
   }
 
   if (verts_relfac) {
-    MEM_freeN(verts_relfac);
+    MEM_delete(verts_relfac);
   }
 
   if (use_replace) {
@@ -579,8 +579,8 @@ void BM_mesh_wireframe(BMesh *bm,
     }
   }
 
-  MEM_freeN(verts_src);
-  MEM_freeN(verts_neg);
-  MEM_freeN(verts_pos);
-  MEM_freeN(verts_loop);
+  MEM_delete(verts_src);
+  MEM_delete(verts_neg);
+  MEM_delete(verts_pos);
+  MEM_delete(verts_loop);
 }

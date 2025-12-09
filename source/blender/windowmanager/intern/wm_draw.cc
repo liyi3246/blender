@@ -650,7 +650,7 @@ void WM_draw_cb_exit(wmWindow *win, void *handle)
   LISTBASE_FOREACH (WindowDrawCB *, wdc, &win->drawcalls) {
     if (wdc == (WindowDrawCB *)handle) {
       BLI_remlink(&win->drawcalls, wdc);
-      MEM_freeN(wdc);
+      MEM_delete(wdc);
       return;
     }
   }
@@ -685,7 +685,7 @@ static void wm_draw_region_buffer_free(ARegion *region)
       GPU_offscreen_free(region->runtime->draw_buffer->offscreen);
     }
 
-    MEM_freeN(region->runtime->draw_buffer);
+    MEM_delete(region->runtime->draw_buffer);
     region->runtime->draw_buffer = nullptr;
   }
 }

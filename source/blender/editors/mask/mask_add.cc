@@ -234,7 +234,7 @@ static void mask_spline_add_point_at_index(MaskSpline *spline, int point_index)
          spline->points + point_index + 1,
          sizeof(MaskSplinePoint) * (spline->tot_point - point_index - 1));
 
-  MEM_freeN(spline->points);
+  MEM_delete(spline->points);
   spline->points = new_point_array;
   spline->tot_point++;
 }
@@ -801,7 +801,7 @@ static int create_primitive_from_points(
     }
   }
 
-  MEM_freeN(bezier_points);
+  MEM_delete(bezier_points);
 
   if (added_mask) {
     WM_event_add_notifier(C, NC_MASK | NA_ADDED, nullptr);

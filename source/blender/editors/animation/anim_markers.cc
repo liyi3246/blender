@@ -1028,8 +1028,8 @@ static void ed_marker_move_exit(bContext *C, wmOperator *op)
   MarkerMove *mm = static_cast<MarkerMove *>(op->customdata);
 
   /* free data */
-  MEM_freeN(mm->oldframe);
-  MEM_freeN(mm);
+  MEM_delete(mm->oldframe);
+  MEM_delete(mm);
   op->customdata = nullptr;
 
   /* clear custom header prints */
@@ -1794,7 +1794,7 @@ static wmOperatorStatus ed_marker_delete_exec(bContext *C, wmOperator * /*op*/)
     if (marker->flag & SELECT) {
       if (marker->prop != nullptr) {
         IDP_FreePropertyContent(marker->prop);
-        MEM_freeN(marker->prop);
+        MEM_delete(marker->prop);
       }
       BLI_freelinkN(markers, marker);
       changed = true;

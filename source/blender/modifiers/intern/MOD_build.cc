@@ -230,9 +230,9 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
     }
   }
 
-  MEM_freeN(vertMap);
-  MEM_freeN(edgeMap);
-  MEM_freeN(faceMap);
+  MEM_delete(vertMap);
+  MEM_delete(edgeMap);
+  MEM_delete(faceMap);
 
   /* TODO(sybren): also copy flags & tags? */
   return result;

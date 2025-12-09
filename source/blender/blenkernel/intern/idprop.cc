@@ -92,7 +92,7 @@ IDProperty *IDP_CopyIDPArray(const IDProperty *array, const int flag)
      * in this loop. */
     IDProperty *tmp = IDP_CopyProperty_ex(GETPROP(narray, i), flag);
     memcpy(GETPROP(narray, i), tmp, sizeof(IDProperty));
-    MEM_freeN(tmp);
+    MEM_delete(tmp);
   }
 
   return narray;
@@ -457,11 +457,11 @@ static void IDP_int_ui_data_free_enum_items(IDPropertyUIDataInt *ui_data)
 {
   for (const int64_t i : blender::IndexRange(ui_data->enum_items_num)) {
     IDPropertyUIDataEnumItem &item = ui_data->enum_items[i];
-    MEM_SAFE_FREE(item.identifier);
-    MEM_SAFE_FREE(item.name);
-    MEM_SAFE_FREE(item.description);
+    MEM_SAFE_DELETE(item.identifier);
+    MEM_SAFE_DELETE(item.name);
+    MEM_SAFE_DELETE(item.description);
   }
-  MEM_SAFE_FREE(ui_data->enum_items);
+  MEM_SAFE_DELETE(ui_data->enum_items);
 }
 
 const IDPropertyUIDataEnumItem *IDP_EnumItemFind(const IDProperty *prop)
@@ -1115,7 +1115,7 @@ void IDP_ui_data_free_unique_contents(IDPropertyUIData *ui_data,
                                       const IDPropertyUIData *other)
 {
   if (ui_data->description != other->description) {
-    MEM_SAFE_FREE(ui_data->description);
+    MEM_SAFE_DELETE(ui_data->description);
   }
 
   switch (type) {
@@ -1123,7 +1123,7 @@ void IDP_ui_data_free_unique_contents(IDPropertyUIData *ui_data,
       const IDPropertyUIDataString *other_string = (const IDPropertyUIDataString *)other;
       IDPropertyUIDataString *ui_data_string = (IDPropertyUIDataString *)ui_data;
       if (ui_data_string->default_value != other_string->default_value) {
-        MEM_SAFE_FREE(ui_data_string->default_value);
+        MEM_SAFE_DELETE(ui_data_string->default_value);
       }
       break;
     }
@@ -1134,7 +1134,7 @@ void IDP_ui_data_free_unique_contents(IDPropertyUIData *ui_data,
       const IDPropertyUIDataInt *other_int = (const IDPropertyUIDataInt *)other;
       IDPropertyUIDataInt *ui_data_int = (IDPropertyUIDataInt *)ui_data;
       if (ui_data_int->default_array != other_int->default_array) {
-        MEM_SAFE_FREE(ui_data_int->default_array);
+        MEM_SAFE_DELETE(ui_data_int->default_array);
       }
       if (ui_data_int->enum_items != other_int->enum_items) {
         IDP_int_ui_data_free_enum_items(ui_data_int);
@@ -1145,7 +1145,7 @@ void IDP_ui_data_free_unique_contents(IDPropertyUIData *ui_data,
       const IDPropertyUIDataBool *other_bool = (const IDPropertyUIDataBool *)other;
       IDPropertyUIDataBool *ui_data_bool = (IDPropertyUIDataBool *)ui_data;
       if (ui_data_bool->default_array != other_bool->default_array) {
-        MEM_SAFE_FREE(ui_data_bool->default_array);
+        MEM_SAFE_DELETE(ui_data_bool->default_array);
       }
       break;
     }
@@ -1153,7 +1153,7 @@ void IDP_ui_data_free_unique_contents(IDPropertyUIData *ui_data,
       const IDPropertyUIDataFloat *other_float = (const IDPropertyUIDataFloat *)other;
       IDPropertyUIDataFloat *ui_data_float = (IDPropertyUIDataFloat *)ui_data;
       if (ui_data_float->default_array != other_float->default_array) {
-        MEM_SAFE_FREE(ui_data_float->default_array);
+        MEM_SAFE_DELETE(ui_data_float->default_array);
       }
       break;
     }
@@ -1168,7 +1168,7 @@ static void ui_data_free(IDPropertyUIData *ui_data, const eIDPropertyUIDataType 
   switch (type) {
     case IDP_UI_DATA_TYPE_STRING: {
       IDPropertyUIDataString *ui_data_string = (IDPropertyUIDataString *)ui_data;
-      MEM_SAFE_FREE(ui_data_string->default_value);
+      MEM_SAFE_DELETE(ui_data_string->default_value);
       break;
     }
     case IDP_UI_DATA_TYPE_ID: {
@@ -1176,18 +1176,18 @@ static void ui_data_free(IDPropertyUIData *ui_data, const eIDPropertyUIDataType 
     }
     case IDP_UI_DATA_TYPE_INT: {
       IDPropertyUIDataInt *ui_data_int = (IDPropertyUIDataInt *)ui_data;
-      MEM_SAFE_FREE(ui_data_int->default_array);
+      MEM_SAFE_DELETE(ui_data_int->default_array);
       IDP_int_ui_data_free_enum_items(ui_data_int);
       break;
     }
     case IDP_UI_DATA_TYPE_BOOLEAN: {
       IDPropertyUIDataBool *ui_data_bool = (IDPropertyUIDataBool *)ui_data;
-      MEM_SAFE_FREE(ui_data_bool->default_array);
+      MEM_SAFE_DELETE(ui_data_bool->default_array);
       break;
     }
     case IDP_UI_DATA_TYPE_FLOAT: {
       IDPropertyUIDataFloat *ui_data_float = (IDPropertyUIDataFloat *)ui_data;
-      MEM_SAFE_FREE(ui_data_float->default_array);
+      MEM_SAFE_DELETE(ui_data_float->default_array);
       break;
     }
     case IDP_UI_DATA_TYPE_UNSUPPORTED: {
@@ -1195,9 +1195,9 @@ static void ui_data_free(IDPropertyUIData *ui_data, const eIDPropertyUIDataType 
     }
   }
 
-  MEM_SAFE_FREE(ui_data->description);
+  MEM_SAFE_DELETE(ui_data->description);
 
-  MEM_freeN(ui_data);
+  MEM_delete(ui_data);
 }
 
 void IDP_ui_data_free(IDProperty *prop)
@@ -1241,13 +1241,13 @@ void IDP_FreePropertyContent(IDProperty *prop)
 void IDP_FreeProperty_ex(IDProperty *prop, const bool do_id_user)
 {
   IDP_FreePropertyContent_ex(prop, do_id_user);
-  MEM_freeN(prop);
+  MEM_delete(prop);
 }
 
 void IDP_FreeProperty(IDProperty *prop)
 {
   IDP_FreePropertyContent(prop);
-  MEM_freeN(prop);
+  MEM_delete(prop);
 }
 
 void IDP_ClearProperty(IDProperty *prop)

@@ -254,7 +254,7 @@ static void bm_uidwalk_free(UIDWalk *uidwalk)
   BLI_ghash_free(uidwalk->cache.verts_uid, nullptr, nullptr);
   MEM_delete(uidwalk->cache.faces_step);
   BLI_ghash_free(uidwalk->cache.faces_from_uid, nullptr, nullptr);
-  MEM_SAFE_FREE(uidwalk->cache.rehash_store);
+  MEM_SAFE_DELETE(uidwalk->cache.rehash_store);
 
   BLI_mempool_destroy(uidwalk->link_pool);
   BLI_mempool_destroy(uidwalk->step_pool);
@@ -1288,7 +1288,7 @@ static UIDFashMatch *bm_vert_fasthash_create(BMesh *bm, const uint depth)
       }
     }
   }
-  MEM_freeN(id_prev);
+  MEM_delete(id_prev);
 
   return id_curr;
 }
@@ -1318,7 +1318,7 @@ static bool bm_vert_fasthash_edge_is_match(UIDFashMatch *fm, const BMEdge *e_a, 
 
 static void bm_vert_fasthash_destroy(UIDFashMatch *fm)
 {
-  MEM_freeN(fm);
+  MEM_delete(fm);
 }
 
 /** \} */

@@ -642,7 +642,7 @@ static void insert_bezt_to_nurb(Nurb *nu, const CutData *data, Curve *cu)
                              next_bezt->vec[1],
                              data->parameter);
 
-  MEM_freeN(nu->bezt);
+  MEM_delete(nu->bezt);
   nu->bezt = new_bezt_array;
   ED_curve_deselect_all(editnurb);
   BKE_nurb_handles_calc(nu);
@@ -687,7 +687,7 @@ static void insert_bp_to_nurb(Nurb *nu, const CutData *data, Curve *cu)
   new_bp->radius = interpf(next_bp->radius, (new_bp - 1)->radius, data->parameter);
   new_bp->weight = interpf(next_bp->weight, (new_bp - 1)->weight, data->parameter);
 
-  MEM_freeN(nu->bp);
+  MEM_delete(nu->bp);
   nu->bp = new_bp_array;
   ED_curve_deselect_all(editnurb);
   BKE_nurb_knot_calc_u(nu);
@@ -787,7 +787,7 @@ static void update_cut_data_for_nurb(
         copy_v2_v2(point1, point2);
       }
 
-      MEM_freeN(points);
+      MEM_delete(points);
     }
     if (cd->min_dist > min_dist) {
       cd->min_dist = min_dist;
@@ -953,7 +953,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
 
           move_bezt_by_displacement(new_bezt, disp_3d);
           move_bezt_by_displacement(new_bezt + nu1->pntsu + 1, disp_3d);
-          MEM_freeN(nu1->bezt);
+          MEM_delete(nu1->bezt);
           nu1->bezt = new_bezt;
           nu1->pntsu += 2;
 
@@ -970,7 +970,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
           BEZT_DESEL_ALL(nu1->bezt);
           ED_curve_beztcpy(editnurb, new_bezt + 1, nu1->bezt, nu1->pntsu);
           move_bezt_by_displacement(new_bezt, disp_3d);
-          MEM_freeN(nu1->bezt);
+          MEM_delete(nu1->bezt);
           nu1->bezt = new_bezt;
           nu1->pntsu++;
 
@@ -987,7 +987,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
         BEZT_DESEL_ALL(last_bezt);
         ED_curve_beztcpy(editnurb, new_bezt, nu1->bezt, nu1->pntsu);
         move_bezt_by_displacement(new_bezt + nu1->pntsu, disp_3d);
-        MEM_freeN(nu1->bezt);
+        MEM_delete(nu1->bezt);
         nu1->bezt = new_bezt;
         nu1->pntsu++;
         cu->actnu = nu_index;
@@ -1012,7 +1012,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
           ED_curve_bpcpy(editnurb, new_bp + 1, nu1->bp, nu1->pntsu);
           add_v3_v3(new_bp->vec, disp_3d);
           add_v3_v3((new_bp + nu1->pntsu + 1)->vec, disp_3d);
-          MEM_freeN(nu1->bp);
+          MEM_delete(nu1->bp);
           nu1->bp = new_bp;
           nu1->pntsu += 2;
         }
@@ -1022,7 +1022,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
           nu1->bp->f1 &= ~SELECT;
           ED_curve_bpcpy(editnurb, new_bp + 1, nu1->bp, nu1->pntsu);
           add_v3_v3(new_bp->vec, disp_3d);
-          MEM_freeN(nu1->bp);
+          MEM_delete(nu1->bp);
           nu1->bp = new_bp;
           nu1->pntsu++;
         }
@@ -1037,7 +1037,7 @@ static void extrude_vertices_from_selected_endpoints(EditNurb *editnurb,
         last_bp->f1 &= ~SELECT;
         ED_curve_bpcpy(editnurb, new_bp, nu1->bp, nu1->pntsu);
         add_v3_v3((new_bp + nu1->pntsu)->vec, disp_3d);
-        MEM_freeN(nu1->bp);
+        MEM_delete(nu1->bp);
         nu1->bp = new_bp;
         nu1->pntsu++;
         BKE_nurb_knot_calc_u(nu1);
@@ -1724,9 +1724,9 @@ static wmOperatorStatus curve_pen_modal(bContext *C, wmOperator *op, const wmEve
       }
 
       if (cpd->msd != nullptr) {
-        MEM_freeN(cpd->msd);
+        MEM_delete(cpd->msd);
       }
-      MEM_freeN(cpd);
+      MEM_delete(cpd);
       ret = OPERATOR_FINISHED;
     }
   }

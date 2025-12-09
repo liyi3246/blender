@@ -145,7 +145,7 @@ static void text_free_data(ID *id)
 
   BKE_text_free_lines(text);
 
-  MEM_SAFE_FREE(text->filepath);
+  MEM_SAFE_DELETE(text->filepath);
 #ifdef WITH_PYTHON
   BPY_text_free_code(text);
 #endif
@@ -266,11 +266,11 @@ void BKE_text_free_lines(Text *text)
   for (TextLine *tmp = static_cast<TextLine *>(text->lines.first), *tmp_next; tmp; tmp = tmp_next)
   {
     tmp_next = tmp->next;
-    MEM_freeN(tmp->line);
+    MEM_delete(tmp->line);
     if (tmp->format) {
-      MEM_freeN(tmp->format);
+      MEM_delete(tmp->format);
     }
-    MEM_freeN(tmp);
+    MEM_delete(tmp);
   }
 
   BLI_listbase_clear(&text->lines);
@@ -325,7 +325,7 @@ int txt_extended_ascii_as_utf8(char **str)
       mi += bad_char + 2;
     }
     newstr[length + added] = '\0';
-    MEM_freeN(*str);
+    MEM_delete(*str);
     *str = newstr;
   }
 
@@ -445,7 +445,7 @@ bool BKE_text_reload(Text *text)
 
   text_from_buf(text, buffer, buffer_len);
 
-  MEM_freeN(buffer);
+  MEM_delete(buffer);
   return true;
 }
 
@@ -498,7 +498,7 @@ Text *BKE_text_load_ex(Main *bmain,
 
   text_from_buf(ta, buffer, buffer_len);
 
-  MEM_freeN(buffer);
+  MEM_delete(buffer);
 
   return ta;
 }
@@ -599,10 +599,10 @@ static TextLine *txt_line_malloc()
 static void make_new_line(TextLine *line, char *newline)
 {
   if (line->line) {
-    MEM_freeN(line->line);
+    MEM_delete(line->line);
   }
   if (line->format) {
-    MEM_freeN(line->format);
+    MEM_delete(line->format);
   }
 
   line->line = newline;
@@ -1380,7 +1380,7 @@ void txt_from_buf_for_undo(Text *text, const char *buf, size_t buf_len)
       l->line = static_cast<char *>(MEM_reallocN(l->line, len + 1));
       l->len = len;
     }
-    MEM_SAFE_FREE(l->format);
+    MEM_SAFE_DELETE(l->format);
 
     memcpy(l->line, buf_step, len);
     l->line[len] = '\0';
@@ -1391,11 +1391,11 @@ void txt_from_buf_for_undo(Text *text, const char *buf, size_t buf_len)
   /* If we have extra lines. */
   while (l_src != nullptr) {
     TextLine *l_src_next = l_src->next;
-    MEM_freeN(l_src->line);
+    MEM_delete(l_src->line);
     if (l_src->format) {
-      MEM_freeN(l_src->format);
+      MEM_delete(l_src->format);
     }
-    MEM_freeN(l_src);
+    MEM_delete(l_src);
     l_src = l_src_next;
   }
 
@@ -1583,7 +1583,7 @@ void txt_insert_buf(Text *text, const char *in_buffer, int in_buffer_len)
     }
   }
 
-  MEM_freeN(buffer);
+  MEM_delete(buffer);
 }
 
 /** \} */
@@ -1673,9 +1673,9 @@ void txt_split_curline(Text *text)
                                   "textline_string");
   memcpy(right, text->curl->line + text->curc, text->curl->len - text->curc + 1);
 
-  MEM_freeN(text->curl->line);
+  MEM_delete(text->curl->line);
   if (text->curl->format) {
-    MEM_freeN(text->curl->format);
+    MEM_delete(text->curl->format);
   }
 
   /* Make the new TextLine */
@@ -1708,13 +1708,13 @@ static void txt_delete_line(Text *text, TextLine *line)
   BLI_remlink(&text->lines, line);
 
   if (line->line) {
-    MEM_freeN(line->line);
+    MEM_delete(line->line);
   }
   if (line->format) {
-    MEM_freeN(line->format);
+    MEM_delete(line->format);
   }
 
-  MEM_freeN(line);
+  MEM_delete(line);
 
   txt_make_dirty(text);
   txt_clean_text(text);
@@ -1959,7 +1959,7 @@ bool txt_replace_char(Text *text, uint add)
     memcpy(tmp + text->curc + add_size,
            text->curl->line + text->curc + del_size,
            text->curl->len - text->curc - del_size + 1);
-    MEM_freeN(text->curl->line);
+    MEM_delete(text->curl->line);
     text->curl->line = tmp;
   }
   else if (add_size < del_size) {

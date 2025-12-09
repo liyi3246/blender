@@ -348,5 +348,5 @@ void ED_view3d_cameracontrol_release(View3DCameraControl *vctrl, const bool rest
     MEM_freeN(vctrl->obtfm);
   }
 
-  MEM_freeN(vctrl);
+  MEM_delete(vctrl);
 }

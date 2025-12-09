@@ -103,7 +103,7 @@ static void tracking_plane_tracks_free(ListBase *plane_tracks)
 static void tracking_reconstruction_free(MovieTrackingReconstruction *reconstruction)
 {
   if (reconstruction->cameras) {
-    MEM_freeN(reconstruction->cameras);
+    MEM_delete(reconstruction->cameras);
   }
 }
 
@@ -142,7 +142,7 @@ static void tracking_dopesheet_free(MovieTrackingDopesheet *dopesheet)
   channel = static_cast<MovieTrackingDopesheetChannel *>(dopesheet->channels.first);
   while (channel) {
     if (channel->segments) {
-      MEM_freeN(channel->segments);
+      MEM_delete(channel->segments);
     }
 
     channel = channel->next;
@@ -452,7 +452,7 @@ void BKE_tracking_clipboard_free()
     next_track = track->next;
 
     BKE_tracking_track_free(track);
-    MEM_freeN(track);
+    MEM_delete(track);
 
     track = next_track;
   }
@@ -598,7 +598,7 @@ void BKE_tracking_track_unique_name(ListBase *tracksbase, MovieTrackingTrack *tr
 void BKE_tracking_track_free(MovieTrackingTrack *track)
 {
   if (track->markers) {
-    MEM_freeN(track->markers);
+    MEM_delete(track->markers);
   }
 }
 
@@ -765,7 +765,7 @@ static void path_clear_all(MovieTrackingTrack *track, const int ref_frame)
   marker = BKE_tracking_marker_get(track, ref_frame);
   marker_new = *marker;
 
-  MEM_freeN(track->markers);
+  MEM_delete(track->markers);
   track->markers = nullptr;
   track->markersnr = 0;
 
@@ -894,14 +894,14 @@ void BKE_tracking_tracks_join(MovieTracking *tracking,
     i++;
   }
 
-  MEM_freeN(dst_track->markers);
+  MEM_delete(dst_track->markers);
 
   dst_track->markers = MEM_calloc_arrayN<MovieTrackingMarker>(i, "tracking joined tracks");
   memcpy(dst_track->markers, markers, i * sizeof(MovieTrackingMarker));
 
   dst_track->markersnr = i;
 
-  MEM_freeN(markers);
+  MEM_delete(markers);
 
   BKE_tracking_dopesheet_tag_update(tracking);
 }
@@ -994,8 +994,8 @@ static void tracking_average_markers(MovieTrackingTrack *dst_track,
   }
 
   /* Free memory. */
-  MEM_freeN(accumulator);
-  MEM_freeN(counters);
+  MEM_delete(accumulator);
+  MEM_delete(counters);
 }
 
 /* Helper function for BKE_tracking_tracks_average which takes care of averaging fields of
@@ -1295,7 +1295,7 @@ void BKE_tracking_marker_delete(MovieTrackingTrack *track, int framenr)
             MEM_reallocN(track->markers, sizeof(MovieTrackingMarker) * track->markersnr));
       }
       else {
-        MEM_freeN(track->markers);
+        MEM_delete(track->markers);
         track->markers = nullptr;
         track->markersnr = 0;
       }
@@ -1627,10 +1627,10 @@ void BKE_tracking_plane_track_unique_name(ListBase *plane_tracks_base,
 void BKE_tracking_plane_track_free(MovieTrackingPlaneTrack *plane_track)
 {
   if (plane_track->markers) {
-    MEM_freeN(plane_track->markers);
+    MEM_delete(plane_track->markers);
   }
 
-  MEM_freeN(plane_track->point_tracks);
+  MEM_delete(plane_track->point_tracks);
 }
 
 void BKE_tracking_plane_tracks_deselect_all(ListBase *plane_tracks_base)
@@ -1667,7 +1667,7 @@ bool BKE_tracking_plane_track_remove_point_track(MovieTrackingPlaneTrack *plane_
     }
   }
 
-  MEM_freeN(plane_track->point_tracks);
+  MEM_delete(plane_track->point_tracks);
   plane_track->point_tracks = new_point_tracks;
   plane_track->point_tracksnr--;
 
@@ -1774,7 +1774,7 @@ void BKE_tracking_plane_marker_delete(MovieTrackingPlaneTrack *plane_track, int 
             plane_track->markers, sizeof(MovieTrackingMarker) * plane_track->markersnr));
       }
       else {
-        MEM_freeN(plane_track->markers);
+        MEM_delete(plane_track->markers);
         plane_track->markers = nullptr;
         plane_track->markersnr = 0;
       }
@@ -2413,7 +2413,7 @@ void BKE_tracking_distortion_free(MovieDistortion *distortion)
 {
   libmv_cameraIntrinsicsDestroy(distortion->intrinsics);
 
-  MEM_freeN(distortion);
+  MEM_delete(distortion);
 }
 
 void BKE_tracking_distort_v2(
@@ -2727,7 +2727,7 @@ ImBuf *BKE_tracking_sample_pattern(const int frame_width,
   }
 
   if (mask) {
-    MEM_freeN(mask);
+    MEM_delete(mask);
   }
 
   return pattern_ibuf;
@@ -3439,7 +3439,7 @@ static void tracking_dopesheet_calc_coverage(MovieTracking *tracking)
     prev_coverage = coverage;
   }
 
-  MEM_freeN(per_frame_counter);
+  MEM_delete(per_frame_counter);
 }
 
 void BKE_tracking_dopesheet_tag_update(MovieTracking *tracking)

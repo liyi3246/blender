@@ -48,7 +48,7 @@ static void file_close(FileReader *reader)
 {
   RawFileReader *rawfile = (RawFileReader *)reader;
   close(rawfile->filedes);
-  MEM_freeN(rawfile);
+  MEM_delete(rawfile);
 }
 
 FileReader *BLI_filereader_new_file(int filedes)

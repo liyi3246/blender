@@ -1973,8 +1973,8 @@ static Array<Face *> polyfill_triangulate_poly(Face *f, IMeshArena *arena)
     }
   }
 
-  MEM_freeN(tris);
-  MEM_freeN(projverts);
+  MEM_delete(tris);
+  MEM_delete(projverts);
 
   return ans;
 }
@@ -2346,7 +2346,7 @@ class TriOverlaps {
       BLI_bvhtree_free(tree_b_);
     }
     if (overlap_) {
-      MEM_freeN(overlap_);
+      MEM_delete(overlap_);
     }
   }
 

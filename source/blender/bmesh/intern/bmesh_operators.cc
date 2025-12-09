@@ -608,7 +608,7 @@ void BMO_mesh_selected_remap(BMesh *bm,
                    (check_select && (BM_elem_flag_test(ese->ele, BM_ELEM_SELECT) == false))))
       {
         BLI_remlink(&bm->selected, ese);
-        MEM_freeN(ese);
+        MEM_delete(ese);
       }
     }
   }
@@ -1540,7 +1540,7 @@ bool BMO_error_pop(BMesh *bm, const char **r_msg, BMOperator **r_op, eBMOpErrorL
     BMOpError *err = static_cast<BMOpError *>(bm->errorstack.first);
 
     BLI_remlink(&bm->errorstack, bm->errorstack.first);
-    MEM_freeN(err);
+    MEM_delete(err);
   }
 
   return result;
@@ -1637,7 +1637,7 @@ bool BMO_op_vinitf(BMesh *bm, BMOperator *op, const int flag, const char *_fmt, 
   i = BMO_opcode_from_opname_check(opname);
 
   if (i == -1) {
-    MEM_freeN(ofmt);
+    MEM_delete(ofmt);
     BLI_assert(0);
     return false;
   }
@@ -1833,7 +1833,7 @@ bool BMO_op_vinitf(BMesh *bm, BMOperator *op, const int flag, const char *_fmt, 
     fmt++;
   }
 
-  MEM_freeN(ofmt);
+  MEM_delete(ofmt);
   return true;
 error:
 
@@ -1854,7 +1854,7 @@ error:
 
   fprintf(stderr, "reason: %s\n", err_reason);
 
-  MEM_freeN(ofmt);
+  MEM_delete(ofmt);
 
   BMO_op_finish(bm, op);
   return false;

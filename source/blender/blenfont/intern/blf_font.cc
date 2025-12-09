@@ -1973,7 +1973,7 @@ bool blf_ensure_face(FontBLF *font)
                 font->filepath,
                 int(err));
       }
-      MEM_freeN(mfile);
+      MEM_delete(mfile);
     }
   }
 
@@ -2131,7 +2131,7 @@ void blf_font_free(FontBLF *font)
   blf_glyph_cache_clear(font);
 
   if (font->kerning_cache) {
-    MEM_freeN(font->kerning_cache);
+    MEM_delete(font->kerning_cache);
   }
 
   if (font->variations) {
@@ -2149,10 +2149,10 @@ void blf_font_free(FontBLF *font)
     font->face = nullptr;
   }
   if (font->filepath) {
-    MEM_freeN(font->filepath);
+    MEM_delete(font->filepath);
   }
   if (font->mem_name) {
-    MEM_freeN(font->mem_name);
+    MEM_delete(font->mem_name);
   }
 
   MEM_delete(font);

@@ -119,8 +119,8 @@ static bool zstd_read_seek_table(ZstdReader *zstd)
 
   /* Seek to the end of the previous frame for the following #BHead frame detection. */
   if (seek_frame_start != compressed_ofs || base->seek(base, seek_frame_start, SEEK_SET) < 0) {
-    MEM_freeN(zstd->seek.compressed_ofs);
-    MEM_freeN(zstd->seek.uncompressed_ofs);
+    MEM_delete(zstd->seek.compressed_ofs);
+    MEM_delete(zstd->seek.uncompressed_ofs);
     memset(&zstd->seek, 0, sizeof(zstd->seek));
     return false;
   }
@@ -162,7 +162,7 @@ static const char *zstd_ensure_cache(ZstdReader *zstd, int frame)
   }
 
   /* Cached frame doesn't match, so discard it and cache the wanted one instead. */
-  MEM_SAFE_FREE(zstd->seek.cached_content);
+  MEM_SAFE_DELETE(zstd->seek.cached_content);
 
   size_t compressed_size = zstd->seek.compressed_ofs[frame + 1] - zstd->seek.compressed_ofs[frame];
   size_t uncompressed_size = zstd->seek.uncompressed_ofs[frame + 1] -
@@ -173,16 +173,16 @@ static const char *zstd_ensure_cache(ZstdReader *zstd, int frame)
   if (zstd->base->seek(zstd->base, zstd->seek.compressed_ofs[frame], SEEK_SET) < 0 ||
       zstd->base->read(zstd->base, compressed_data, compressed_size) < compressed_size)
   {
-    MEM_freeN(compressed_data);
-    MEM_freeN(uncompressed_data);
+    MEM_delete(compressed_data);
+    MEM_delete(uncompressed_data);
     return nullptr;
   }
 
   size_t res = ZSTD_decompressDCtx(
       zstd->ctx, uncompressed_data, uncompressed_size, compressed_data, compressed_size);
-  MEM_freeN(compressed_data);
+  MEM_delete(compressed_data);
   if (ZSTD_isError(res) || res < uncompressed_size) {
-    MEM_freeN(uncompressed_data);
+    MEM_delete(uncompressed_data);
     return nullptr;
   }
 
@@ -279,11 +279,11 @@ static void zstd_close(FileReader *reader)
 
   ZSTD_freeDCtx(zstd->ctx);
   if (zstd->reader.seek) {
-    MEM_freeN(zstd->seek.uncompressed_ofs);
-    MEM_freeN(zstd->seek.compressed_ofs);
+    MEM_delete(zstd->seek.uncompressed_ofs);
+    MEM_delete(zstd->seek.compressed_ofs);
     /* When an error has occurred this may be nullptr, see: #99744. */
     if (zstd->seek.cached_content) {
-      MEM_freeN(zstd->seek.cached_content);
+      MEM_delete(zstd->seek.cached_content);
     }
   }
   else {
@@ -291,7 +291,7 @@ static void zstd_close(FileReader *reader)
   }
 
   zstd->base->close(zstd->base);
-  MEM_freeN(zstd);
+  MEM_delete(zstd);
 }
 
 FileReader *BLI_filereader_new_zstd(FileReader *base)

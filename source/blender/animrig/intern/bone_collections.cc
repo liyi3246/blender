@@ -1448,9 +1448,9 @@ void ANIM_bonecoll_array_free(BoneCollection ***bcoll_array,
      * list, in which case this of Bone pointers may not be empty. */
     BLI_freelistN(&bcoll->bones);
 
-    MEM_freeN(bcoll);
+    MEM_delete(bcoll);
   }
-  MEM_SAFE_FREE(*bcoll_array);
+  MEM_SAFE_DELETE(*bcoll_array);
 
   *bcoll_array_num = 0;
 }

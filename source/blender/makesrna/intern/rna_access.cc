@@ -1171,7 +1171,7 @@ bool RNA_struct_available_or_report(ReportList *reports, const char *identifier)
     char *result = BLI_dynstr_get_cstring(dynstr);
     BLI_dynstr_free(dynstr);
     BKE_report(reports, RPT_ERROR, result);
-    MEM_freeN(result);
+    MEM_delete(result);
     return false;
   }
   return true;
@@ -1946,7 +1946,7 @@ void RNA_property_enum_items_gettexted_all(bContext *C,
       }
 
       if (free) {
-        MEM_freeN(item);
+        MEM_delete(item);
       }
     }
   }
@@ -1977,7 +1977,7 @@ bool RNA_property_enum_value(
     }
 
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
   }
   else {
@@ -2116,7 +2116,7 @@ bool RNA_property_enum_identifier(
     bool result;
     result = RNA_enum_identifier(item, value, r_identifier);
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
     return result;
   }
@@ -2134,7 +2134,7 @@ bool RNA_property_enum_name(
     bool result;
     result = RNA_enum_name(item, value, r_name);
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
 
     return result;
@@ -2178,7 +2178,7 @@ bool RNA_property_enum_item_from_value(
     }
 
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
 
     return result;
@@ -2210,7 +2210,7 @@ int RNA_property_enum_bitflag_identifiers(
     int result;
     result = RNA_enum_bitflag_identifiers(item, value, r_identifier);
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
 
     return result;
@@ -2818,7 +2818,7 @@ bool RNA_property_boolean_get_index(PointerRNA *ptr, PropertyRNA *prop, int inde
     tmparray = MEM_malloc_arrayN<bool>(size_t(len), __func__);
     RNA_property_boolean_get_array(ptr, prop, tmparray);
     value = tmparray[index];
-    MEM_freeN(tmparray);
+    MEM_delete(tmparray);
   }
 
   BLI_assert(ELEM(value, false, true));
@@ -2967,7 +2967,7 @@ void RNA_property_boolean_set_index(PointerRNA *ptr, PropertyRNA *prop, int inde
     RNA_property_boolean_get_array(ptr, prop, tmparray);
     tmparray[index] = value;
     RNA_property_boolean_set_array(ptr, prop, tmparray);
-    MEM_freeN(tmparray);
+    MEM_delete(tmparray);
   }
 }
 
@@ -3080,7 +3080,7 @@ bool RNA_property_boolean_get_default_index(PointerRNA *ptr, PropertyRNA *prop, 
   tmparray = MEM_malloc_arrayN<bool>(size_t(len), __func__);
   RNA_property_boolean_get_default_array(ptr, prop, tmparray);
   value = tmparray[index];
-  MEM_freeN(tmparray);
+  MEM_delete(tmparray);
 
   return value;
 }
@@ -3298,7 +3298,7 @@ void RNA_property_int_get_array_range(PointerRNA *ptr, PropertyRNA *prop, int va
     }
 
     if (arr != arr_stack) {
-      MEM_freeN(arr);
+      MEM_delete(arr);
     }
   }
 }
@@ -3322,7 +3322,7 @@ int RNA_property_int_get_index(PointerRNA *ptr, PropertyRNA *prop, int index)
   tmparray = MEM_malloc_arrayN<int>(size_t(len), __func__);
   RNA_property_int_get_array(ptr, prop, tmparray);
   value = tmparray[index];
-  MEM_freeN(tmparray);
+  MEM_delete(tmparray);
 
   return value;
 }
@@ -3434,7 +3434,7 @@ void RNA_property_int_set_index(PointerRNA *ptr, PropertyRNA *prop, int index, i
     RNA_property_int_get_array(ptr, prop, tmparray);
     tmparray[index] = value;
     RNA_property_int_set_array(ptr, prop, tmparray);
-    MEM_freeN(tmparray);
+    MEM_delete(tmparray);
   }
 }
 
@@ -3525,7 +3525,7 @@ int RNA_property_int_get_default_index(PointerRNA *ptr, PropertyRNA *prop, int i
   tmparray = MEM_malloc_arrayN<int>(size_t(len), __func__);
   RNA_property_int_get_default_array(ptr, prop, tmparray);
   value = tmparray[index];
-  MEM_freeN(tmparray);
+  MEM_delete(tmparray);
 
   return value;
 }
@@ -3779,7 +3779,7 @@ void RNA_property_float_get_array_range(PointerRNA *ptr, PropertyRNA *prop, floa
     }
 
     if (arr != arr_stack) {
-      MEM_freeN(arr);
+      MEM_delete(arr);
     }
   }
 }
@@ -3803,7 +3803,7 @@ float RNA_property_float_get_index(PointerRNA *ptr, PropertyRNA *prop, int index
   tmparray = MEM_malloc_arrayN<float>(size_t(len), __func__);
   RNA_property_float_get_array(ptr, prop, tmparray);
   value = tmparray[index];
-  MEM_freeN(tmparray);
+  MEM_delete(tmparray);
 
   return value;
 }
@@ -3926,7 +3926,7 @@ void RNA_property_float_set_index(PointerRNA *ptr, PropertyRNA *prop, int index,
     RNA_property_float_get_array(ptr, prop, tmparray);
     tmparray[index] = value;
     RNA_property_float_set_array(ptr, prop, tmparray);
-    MEM_freeN(tmparray);
+    MEM_delete(tmparray);
   }
 }
 
@@ -4015,7 +4015,7 @@ float RNA_property_float_get_default_index(PointerRNA *ptr, PropertyRNA *prop, i
   tmparray = MEM_malloc_arrayN<float>(size_t(len), __func__);
   RNA_property_float_get_default_array(ptr, prop, tmparray);
   value = tmparray[index];
-  MEM_freeN(tmparray);
+  MEM_delete(tmparray);
 
   return value;
 }
@@ -4482,7 +4482,7 @@ int RNA_property_enum_step(
   }
 
   if (free) {
-    MEM_freeN(item_array);
+    MEM_delete(item_array);
   }
 
   return result_value;
@@ -4952,7 +4952,7 @@ void RNA_property_collection_add(PointerRNA *ptr, PropertyRNA *prop, PointerRNA 
     IDP_AppendArray(idprop, item);
     /* IDP_AppendArray does a shallow copy (memcpy), only free memory. */
     // IDP_FreePropertyContent(item);
-    MEM_freeN(item);
+    MEM_delete(item);
     rna_idproperty_touch(idprop);
   }
   else if (prop->flag & PROP_IDPROPERTY) {
@@ -4970,7 +4970,7 @@ void RNA_property_collection_add(PointerRNA *ptr, PropertyRNA *prop, PointerRNA 
       IDP_AppendArray(idprop, item);
       /* #IDP_AppendArray does a shallow copy (memcpy), only free memory. */
       // IDP_FreePropertyContent(item);
-      MEM_freeN(item);
+      MEM_delete(item);
     }
   }
 
@@ -5231,7 +5231,7 @@ bool RNA_property_collection_lookup_string_index(
       }
 
       if (name != name_buf) {
-        MEM_freeN(name);
+        MEM_delete(name);
       }
 
       if (found) {
@@ -6206,7 +6206,7 @@ bool RNA_enum_is_equal(bContext *C, PointerRNA *ptr, const char *name, const cha
     }
 
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
 
     if (i != -1) {
@@ -6819,9 +6819,9 @@ std::string RNA_property_as_string(
       buf_esc = MEM_malloc_arrayN<char>(size_t(length) * 2 + 1, "RNA_property_as_string esc");
       RNA_property_string_get(ptr, prop, buf);
       BLI_str_escape(buf_esc, buf, length * 2 + 1);
-      MEM_freeN(buf);
+      MEM_delete(buf);
       ss << fmt::format("\"{}\"", buf_esc);
-      MEM_freeN(buf_esc);
+      MEM_delete(buf_esc);
       break;
     }
     case PROP_ENUM: {
@@ -6849,7 +6849,7 @@ std::string RNA_property_as_string(
             }
 
             if (free) {
-              MEM_freeN(item_array);
+              MEM_delete(item_array);
             }
           }
 
@@ -7355,7 +7355,7 @@ bool RNA_property_reset(PointerRNA *ptr, PropertyRNA *prop, int index)
           RNA_property_boolean_get_default_array(ptr, prop, tmparray);
           RNA_property_boolean_set_array(ptr, prop, tmparray);
 
-          MEM_freeN(tmparray);
+          MEM_delete(tmparray);
         }
         else {
           int value = RNA_property_boolean_get_default_index(ptr, prop, index);
@@ -7375,7 +7375,7 @@ bool RNA_property_reset(PointerRNA *ptr, PropertyRNA *prop, int index)
           RNA_property_int_get_default_array(ptr, prop, tmparray);
           RNA_property_int_set_array(ptr, prop, tmparray);
 
-          MEM_freeN(tmparray);
+          MEM_delete(tmparray);
         }
         else {
           int value = RNA_property_int_get_default_index(ptr, prop, index);
@@ -7395,7 +7395,7 @@ bool RNA_property_reset(PointerRNA *ptr, PropertyRNA *prop, int index)
           RNA_property_float_get_default_array(ptr, prop, tmparray);
           RNA_property_float_set_array(ptr, prop, tmparray);
 
-          MEM_freeN(tmparray);
+          MEM_delete(tmparray);
         }
         else {
           float value = RNA_property_float_get_default_index(ptr, prop, index);
@@ -7416,7 +7416,7 @@ bool RNA_property_reset(PointerRNA *ptr, PropertyRNA *prop, int index)
     case PROP_STRING: {
       char *value = RNA_property_string_get_default_alloc(ptr, prop, nullptr, 0, nullptr);
       RNA_property_string_set(ptr, prop, value);
-      MEM_freeN(value);
+      MEM_delete(value);
       return true;
     }
 

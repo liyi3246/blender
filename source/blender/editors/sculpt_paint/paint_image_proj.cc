@@ -3935,8 +3935,8 @@ static void proj_paint_state_cavity_init(ProjPaintState *ps)
       }
     }
 
-    MEM_freeN(counter);
-    MEM_freeN(edges);
+    MEM_delete(counter);
+    MEM_delete(edges);
   }
 }
 
@@ -4673,24 +4673,24 @@ static void project_paint_end(ProjPaintState *ps)
   }
   BKE_image_release_ibuf(ps->reproject_image, ps->reproject_ibuf, nullptr);
 
-  MEM_freeN(ps->screenCoords);
-  MEM_freeN(ps->bucketRect);
-  MEM_freeN(ps->bucketFaces);
-  MEM_freeN(ps->bucketFlags);
+  MEM_delete(ps->screenCoords);
+  MEM_delete(ps->bucketRect);
+  MEM_delete(ps->bucketFaces);
+  MEM_delete(ps->bucketFlags);
 
   if (ps->is_shared_user == false) {
     if (ps->mat_array != nullptr) {
-      MEM_freeN(ps->mat_array);
+      MEM_delete(ps->mat_array);
     }
 
     /* must be set for non-shared */
     BLI_assert(ps->poly_to_loop_uv || ps->is_shared_user);
     if (ps->poly_to_loop_uv) {
-      MEM_freeN(ps->poly_to_loop_uv);
+      MEM_delete(ps->poly_to_loop_uv);
     }
 
     if (ps->do_layer_clone) {
-      MEM_freeN(ps->poly_to_loop_uv_clone);
+      MEM_delete(ps->poly_to_loop_uv_clone);
     }
     if (ps->thread_tot > 1) {
       BLI_spin_end(ps->tile_lock);
@@ -4702,16 +4702,16 @@ static void project_paint_end(ProjPaintState *ps)
 
 #ifndef PROJ_DEBUG_NOSEAMBLEED
     if (ps->seam_bleed_px > 0.0f) {
-      MEM_freeN(ps->vertFaces);
-      MEM_freeN(ps->faceSeamFlags);
-      MEM_freeN(ps->faceWindingFlags);
-      MEM_freeN(ps->loopSeamData);
-      MEM_freeN(ps->vertSeams);
+      MEM_delete(ps->vertFaces);
+      MEM_delete(ps->faceSeamFlags);
+      MEM_delete(ps->faceWindingFlags);
+      MEM_delete(ps->loopSeamData);
+      MEM_delete(ps->vertSeams);
     }
 #endif
 
     if (ps->do_mask_cavity) {
-      MEM_freeN(ps->cavities);
+      MEM_delete(ps->cavities);
     }
 
     ps->mesh_eval = nullptr;
@@ -4723,7 +4723,7 @@ static void project_paint_end(ProjPaintState *ps)
   }
 
   if (ps->vertFlags) {
-    MEM_freeN(ps->vertFlags);
+    MEM_delete(ps->vertFlags);
   }
 
   for (a = 0; a < ps->thread_tot; a++) {
@@ -6739,7 +6739,7 @@ static void default_paint_slot_color_get(int layer_type, Material *ma, float col
       /* Cleanup */
       if (ntree) {
         blender::bke::node_tree_free_tree(*ntree);
-        MEM_freeN(ntree);
+        MEM_delete(ntree);
       }
       return;
     }

@@ -333,7 +333,7 @@ static bool rule_avoid_collision(BoidRule *rule,
       }
     }
   }
-  MEM_SAFE_FREE(ptn);
+  MEM_SAFE_DELETE(ptn);
 
   /* check boids in other systems */
   LISTBASE_FOREACH (ParticleTarget *, pt, &bbd->sim->psys->targets) {
@@ -389,12 +389,12 @@ static bool rule_avoid_collision(BoidRule *rule,
         }
       }
 
-      MEM_SAFE_FREE(ptn);
+      MEM_SAFE_DELETE(ptn);
     }
   }
 
   if (ptn && nearest == 0) {
-    MEM_freeN(ptn);
+    MEM_delete(ptn);
   }
 
   return ret;
@@ -419,7 +419,7 @@ static bool rule_separate(BoidRule * /*rule*/,
     len = ptn[1].dist;
     ret = true;
   }
-  MEM_SAFE_FREE(ptn);
+  MEM_SAFE_DELETE(ptn);
 
   /* check other boid systems */
   LISTBASE_FOREACH (ParticleTarget *, pt, &bbd->sim->psys->targets) {
@@ -438,7 +438,7 @@ static bool rule_separate(BoidRule * /*rule*/,
         ret = true;
       }
 
-      MEM_SAFE_FREE(ptn);
+      MEM_SAFE_DELETE(ptn);
     }
   }
   return ret;
@@ -702,7 +702,7 @@ static bool rule_fight(BoidRule *rule, BoidBrainData *bbd, BoidValues *val, Part
 
   f_strength += bbd->part->boids->strength * health;
 
-  MEM_SAFE_FREE(ptn);
+  MEM_SAFE_DELETE(ptn);
 
   /* add other friendlies and calculate enemy strength and find closest enemy */
   LISTBASE_FOREACH (ParticleTarget *, pt, &bbd->sim->psys->targets) {
@@ -732,7 +732,7 @@ static bool rule_fight(BoidRule *rule, BoidBrainData *bbd, BoidValues *val, Part
         f_strength += epsys->part->boids->strength * health;
       }
 
-      MEM_SAFE_FREE(ptn);
+      MEM_SAFE_DELETE(ptn);
     }
   }
   /* decide action if enemy presence found */
@@ -1706,7 +1706,7 @@ void boid_free_settings(BoidSettings *boids)
 
     BLI_freelistN(&boids->states);
 
-    MEM_freeN(boids);
+    MEM_delete(boids);
   }
 }
 BoidSettings *boid_copy_settings(const BoidSettings *boids)

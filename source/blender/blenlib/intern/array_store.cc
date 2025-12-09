@@ -406,7 +406,7 @@ static void bchunk_decref(BArrayMemory *bs_mem, BChunk *chunk)
 {
   BLI_assert(chunk->users > 0);
   if (chunk->users == 1) {
-    MEM_freeN(chunk->data);
+    MEM_delete(chunk->data);
     BLI_mempool_free(bs_mem->chunk, chunk);
   }
   else {
@@ -1566,7 +1566,7 @@ static BChunkList *bchunk_list_from_data_merge(const BArrayInfo *info,
       BLI_assert(table_ref_stack_n <= chunk_list_reference_remaining_len);
 
 #ifdef USE_HASH_TABLE_ACCUMULATE
-      MEM_freeN(hash_store);
+      MEM_delete(hash_store);
 #endif
     }
     /* Done making the table. */
@@ -1622,10 +1622,10 @@ static BChunkList *bchunk_list_from_data_merge(const BArrayInfo *info,
     }
 
 #ifdef USE_HASH_TABLE_ACCUMULATE
-    MEM_freeN(table_hash_array);
+    MEM_delete(table_hash_array);
 #endif
-    MEM_freeN(table);
-    MEM_freeN(table_ref_stack);
+    MEM_delete(table);
+    MEM_delete(table_ref_stack);
 
     /* End Table Lookup
      * ---------------- */
@@ -1771,7 +1771,7 @@ static void array_store_free_data(BArrayStore *bs)
     BLI_mempool_iternew(bs->memory.chunk, &iter);
     while ((chunk = static_cast<BChunk *>(BLI_mempool_iterstep(&iter)))) {
       BLI_assert(chunk->users > 0);
-      MEM_freeN(chunk->data);
+      MEM_delete(chunk->data);
     }
   }
 
@@ -1780,7 +1780,7 @@ static void array_store_free_data(BArrayStore *bs)
        state = state_next)
   {
     state_next = state->next;
-    MEM_freeN(state);
+    MEM_delete(state);
   }
 }
 
@@ -1792,7 +1792,7 @@ void BLI_array_store_destroy(BArrayStore *bs)
   BLI_mempool_destroy(bs->memory.chunk_ref);
   BLI_mempool_destroy(bs->memory.chunk);
 
-  MEM_freeN(bs);
+  MEM_delete(bs);
 }
 
 void BLI_array_store_clear(BArrayStore *bs)
@@ -1881,7 +1881,7 @@ BArrayState *BLI_array_store_state_add(BArrayStore *bs,
     void *data_test = BLI_array_store_state_data_get_alloc(state, &data_test_len);
     BLI_assert(data_test_len == data_len);
     BLI_assert(memcmp(data_test, data, data_len) == 0);
-    MEM_freeN(data_test);
+    MEM_delete(data_test);
   }
 #endif
 
@@ -1897,7 +1897,7 @@ void BLI_array_store_state_remove(BArrayStore *bs, BArrayState *state)
   bchunk_list_decref(&bs->memory, state->chunk_list);
   BLI_remlink(&bs->states, state);
 
-  MEM_freeN(state);
+  MEM_delete(state);
 }
 
 size_t BLI_array_store_state_size_get(const BArrayState *state)

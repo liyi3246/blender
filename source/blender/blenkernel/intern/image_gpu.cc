@@ -124,7 +124,7 @@ static blender::gpu::Texture *gpu_texture_create_tile_mapping(Image *ima, const 
       data);
   GPU_texture_mipmap_mode(tex, false, false);
 
-  MEM_freeN(data);
+  MEM_delete(data);
 
   return tex;
 }
@@ -876,10 +876,10 @@ static void gpu_texture_update_from_ibuf(blender::gpu::Texture *tex,
 
   /* Free buffers if needed. */
   if (rect && rect != ibuf->byte_buffer.data) {
-    MEM_freeN(rect);
+    MEM_delete(rect);
   }
   if (rect_float && rect_float != ibuf->float_buffer.data) {
-    MEM_freeN(rect_float);
+    MEM_delete(rect_float);
   }
 
   if (GPU_mipmap_enabled()) {

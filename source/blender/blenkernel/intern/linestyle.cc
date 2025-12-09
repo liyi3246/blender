@@ -115,13 +115,13 @@ static void linestyle_free_data(ID *id)
   LineStyleModifier *linestyle_modifier;
 
   for (int material_slot_index = 0; material_slot_index < MAX_MTEX; material_slot_index++) {
-    MEM_SAFE_FREE(linestyle->mtex[material_slot_index]);
+    MEM_SAFE_DELETE(linestyle->mtex[material_slot_index]);
   }
 
   /* is no lib link block, but linestyle extension */
   if (linestyle->nodetree) {
     blender::bke::node_tree_free_embedded_tree(linestyle->nodetree);
-    MEM_freeN(linestyle->nodetree);
+    MEM_delete(linestyle->nodetree);
     linestyle->nodetree = nullptr;
   }
 
@@ -934,28 +934,28 @@ int BKE_linestyle_color_modifier_remove(FreestyleLineStyle *linestyle, LineStyle
   }
   switch (m->type) {
     case LS_MODIFIER_ALONG_STROKE:
-      MEM_freeN(((LineStyleColorModifier_AlongStroke *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_AlongStroke *)m)->color_ramp);
       break;
     case LS_MODIFIER_DISTANCE_FROM_CAMERA:
-      MEM_freeN(((LineStyleColorModifier_DistanceFromCamera *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_DistanceFromCamera *)m)->color_ramp);
       break;
     case LS_MODIFIER_DISTANCE_FROM_OBJECT:
-      MEM_freeN(((LineStyleColorModifier_DistanceFromObject *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_DistanceFromObject *)m)->color_ramp);
       break;
     case LS_MODIFIER_MATERIAL:
-      MEM_freeN(((LineStyleColorModifier_Material *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_Material *)m)->color_ramp);
       break;
     case LS_MODIFIER_TANGENT:
-      MEM_freeN(((LineStyleColorModifier_Tangent *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_Tangent *)m)->color_ramp);
       break;
     case LS_MODIFIER_NOISE:
-      MEM_freeN(((LineStyleColorModifier_Noise *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_Noise *)m)->color_ramp);
       break;
     case LS_MODIFIER_CREASE_ANGLE:
-      MEM_freeN(((LineStyleColorModifier_CreaseAngle *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_CreaseAngle *)m)->color_ramp);
       break;
     case LS_MODIFIER_CURVATURE_3D:
-      MEM_freeN(((LineStyleColorModifier_Curvature_3D *)m)->color_ramp);
+      MEM_delete(((LineStyleColorModifier_Curvature_3D *)m)->color_ramp);
       break;
   }
   BLI_freelinkN(&linestyle->color_modifiers, m);

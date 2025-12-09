@@ -159,7 +159,7 @@ static void button2d_draw_intern(const bContext *C,
             (const uchar *)polys, polys_len, nullptr);
         button->shape_batch[1] = GPU_batch_wire_from_poly_2d_encoded(
             (const uchar *)polys, polys_len, nullptr);
-        MEM_freeN(polys);
+        MEM_delete(polys);
       }
     }
   }

@@ -1352,7 +1352,7 @@ ImBuf *seq_render_mask(Depsgraph *depsgraph,
     }
   }
 
-  MEM_freeN(maskbuf);
+  MEM_delete(maskbuf);
 
   return ibuf;
 }

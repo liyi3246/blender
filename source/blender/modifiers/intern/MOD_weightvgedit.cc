@@ -274,9 +274,9 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
 #endif
 
   /* Freeing stuff. */
-  MEM_freeN(org_w);
-  MEM_freeN(new_w);
-  MEM_freeN(dw);
+  MEM_delete(org_w);
+  MEM_delete(new_w);
+  MEM_delete(dw);
 
   mesh->runtime->is_original_bmesh = false;
 

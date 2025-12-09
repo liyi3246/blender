@@ -124,7 +124,7 @@ void animviz_build_motionpath_targets(Object *ob, blender::Vector<MPathTarget *>
 void animviz_free_motionpath_targets(blender::Vector<MPathTarget *> &targets)
 {
   for (MPathTarget *mpt : targets) {
-    MEM_freeN(mpt);
+    MEM_delete(mpt);
   }
   targets.clear_and_shrink();
 }

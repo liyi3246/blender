@@ -571,7 +571,7 @@ static wmOperatorStatus pose_visual_transform_apply_exec(bContext *C, wmOperator
       WM_event_add_notifier(C, NC_OBJECT | ND_POSE, ob);
     }
 
-    MEM_freeN(pchan_xform_array);
+    MEM_delete(pchan_xform_array);
   }
   FOREACH_OBJECT_IN_MODE_END;
 
@@ -1405,7 +1405,7 @@ static wmOperatorStatus pose_clear_user_transforms_exec(bContext *C, wmOperator 
 
       /* was copied without constraints */
       BLI_freelistN(&dummyPose->chanbase);
-      MEM_freeN(dummyPose);
+      MEM_delete(dummyPose);
     }
     else {
       /* No animation, so just reset to the rest pose. */

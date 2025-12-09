@@ -480,10 +480,10 @@ void BM_mesh_copy_init_customdata_from_mesh_array(BMesh *bm_dst,
       CustomData_merge_layout(&mesh_ldata, &bm_dst->ldata, CD_MASK_BMESH.lmask, CD_SET_DEFAULT, 0);
     }
 
-    MEM_SAFE_FREE(mesh_vdata.layers);
-    MEM_SAFE_FREE(mesh_edata.layers);
-    MEM_SAFE_FREE(mesh_pdata.layers);
-    MEM_SAFE_FREE(mesh_ldata.layers);
+    MEM_SAFE_DELETE(mesh_vdata.layers);
+    MEM_SAFE_DELETE(mesh_edata.layers);
+    MEM_SAFE_DELETE(mesh_pdata.layers);
+    MEM_SAFE_DELETE(mesh_ldata.layers);
   }
 
   CustomData_bmesh_init_pool(&bm_dst->vdata, allocsize->totvert, BM_VERT);
@@ -668,9 +668,9 @@ BMesh *BM_mesh_copy(BMesh *bm_old)
     }
   }
 
-  MEM_freeN(etable);
-  MEM_freeN(vtable);
-  MEM_freeN(ftable);
+  MEM_delete(etable);
+  MEM_delete(vtable);
+  MEM_delete(ftable);
 
   /* Copy various settings. */
   bm_new->shapenr = bm_old->shapenr;

@@ -456,7 +456,7 @@ static void multires_grid_paint_mask_downsample(GridPaintMask *gpm, const int le
       }
     }
 
-    MEM_freeN(gpm->data);
+    MEM_delete(gpm->data);
     gpm->data = data;
     gpm->level = level;
   }
@@ -498,11 +498,11 @@ static void multires_del_higher(MultiresModifierData *mmd, Object *ob, const int
             multires_copy_grid(ndisps, hdisps, nsize, hsize);
             if (mdisp->hidden) {
               BLI_bitmap *gh = multires_mdisps_downsample_hidden(mdisp->hidden, mdisp->level, lvl);
-              MEM_freeN(mdisp->hidden);
+              MEM_delete(mdisp->hidden);
               mdisp->hidden = gh;
             }
 
-            MEM_freeN(mdisp->disps);
+            MEM_delete(mdisp->disps);
           }
 
           mdisp->disps = disps;
@@ -782,7 +782,7 @@ void multires_ensure_external_read(Mesh *mesh, const int top_level)
 
   for (int i = 0; i < totloop; ++i) {
     if (mdisps[i].level != top_level) {
-      MEM_SAFE_FREE(mdisps[i].disps);
+      MEM_SAFE_DELETE(mdisps[i].disps);
     }
 
     /* NOTE: CustomData_external_read will take care of allocation of displacement vectors if

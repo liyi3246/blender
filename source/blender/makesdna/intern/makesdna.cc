@@ -689,7 +689,7 @@ static int preprocess_include(char *maindata, const int maindata_len)
 
   BLI_assert(square_bracket_level == 0);
 
-  MEM_freeN(temp);
+  MEM_delete(temp);
   return newlen;
 }
 
@@ -926,7 +926,7 @@ static int convert_include(const char *filepath)
     md++;
   }
 
-  MEM_freeN(maindata);
+  MEM_delete(maindata);
 
   return 0;
 }
@@ -1557,15 +1557,15 @@ static int make_structDNA(
     }
   }
 
-  MEM_freeN(structdata);
-  MEM_freeN(members);
-  MEM_freeN(types);
-  MEM_freeN(types_size_native);
-  MEM_freeN(types_size_32);
-  MEM_freeN(types_size_64);
-  MEM_freeN(types_align_32);
-  MEM_freeN(types_align_64);
-  MEM_freeN(structs);
+  MEM_delete(structdata);
+  MEM_delete(members);
+  MEM_delete(types);
+  MEM_delete(types_size_native);
+  MEM_delete(types_size_32);
+  MEM_delete(types_size_64);
+  MEM_delete(types_align_32);
+  MEM_delete(types_align_64);
+  MEM_delete(structs);
 
   BLI_memarena_free(mem_arena);
 

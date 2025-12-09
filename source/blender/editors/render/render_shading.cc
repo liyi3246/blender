@@ -591,7 +591,7 @@ static wmOperatorStatus material_slot_copy_exec(bContext *C, wmOperator * /*op*/
   }
   CTX_DATA_END;
 
-  MEM_freeN(matar);
+  MEM_delete(matar);
 
   return OPERATOR_FINISHED;
 }
@@ -655,7 +655,7 @@ static wmOperatorStatus material_slot_move_exec(bContext *C, wmOperator *op)
 
   BKE_object_material_remap(ob, slot_remap);
 
-  MEM_freeN(slot_remap);
+  MEM_delete(slot_remap);
 
   DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
   WM_event_add_notifier(C, NC_OBJECT | ND_DRAW, ob);
@@ -2880,7 +2880,7 @@ static wmOperatorStatus paste_material_exec(bContext *C, wmOperator *op)
         bmain, &nodetree->id, paste_material_nodetree_ids_decref, nullptr, IDWALK_NOP);
 
     blender::bke::node_tree_free_embedded_tree(nodetree);
-    MEM_freeN(nodetree);
+    MEM_delete(nodetree);
     ma->nodetree = nullptr;
   }
 

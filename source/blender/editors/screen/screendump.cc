@@ -91,9 +91,9 @@ static void screenshot_data_free(wmOperator *op)
 
   if (scd) {
     if (scd->dumprect) {
-      MEM_freeN(scd->dumprect);
+      MEM_delete(scd->dumprect);
     }
-    MEM_freeN(scd);
+    MEM_delete(scd);
     op->customdata = nullptr;
   }
 }

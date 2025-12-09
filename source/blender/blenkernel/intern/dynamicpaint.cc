@@ -642,19 +642,19 @@ static void freeGrid(PaintSurfaceData *data)
   DynamicPaintVolumeGrid *grid = bData->grid;
 
   if (grid->bounds) {
-    MEM_freeN(grid->bounds);
+    MEM_delete(grid->bounds);
   }
   if (grid->s_pos) {
-    MEM_freeN(grid->s_pos);
+    MEM_delete(grid->s_pos);
   }
   if (grid->s_num) {
-    MEM_freeN(grid->s_num);
+    MEM_delete(grid->s_num);
   }
   if (grid->t_index) {
-    MEM_freeN(grid->t_index);
+    MEM_delete(grid->t_index);
   }
 
-  MEM_freeN(bData->grid);
+  MEM_delete(bData->grid);
   bData->grid = nullptr;
 }
 
@@ -790,7 +790,7 @@ static void surfaceGenerateGrid(DynamicPaintSurface *surface)
     }
 
     if (axis == 0 || max_fff(td[0], td[1], td[2]) < 0.0001f) {
-      MEM_freeN(bData->grid);
+      MEM_delete(bData->grid);
       bData->grid = nullptr;
       return;
     }
@@ -861,9 +861,9 @@ static void surfaceGenerateGrid(DynamicPaintSurface *surface)
     }
 
     if (temp_s_num) {
-      MEM_freeN(temp_s_num);
+      MEM_delete(temp_s_num);
     }
-    MEM_SAFE_FREE(temp_t_index);
+    MEM_SAFE_DELETE(temp_t_index);
 
     if (error || !grid->s_num) {
       setError(surface->canvas, N_("Not enough free memory"));
@@ -878,13 +878,13 @@ void dynamicPaint_freeBrush(DynamicPaintModifierData *pmd)
 {
   if (pmd->brush) {
     if (pmd->brush->paint_ramp) {
-      MEM_freeN(pmd->brush->paint_ramp);
+      MEM_delete(pmd->brush->paint_ramp);
     }
     if (pmd->brush->vel_ramp) {
-      MEM_freeN(pmd->brush->vel_ramp);
+      MEM_delete(pmd->brush->vel_ramp);
     }
 
-    MEM_freeN(pmd->brush);
+    MEM_delete(pmd->brush);
     pmd->brush = nullptr;
   }
 }
@@ -893,21 +893,21 @@ static void dynamicPaint_freeAdjData(PaintSurfaceData *data)
 {
   if (data->adj_data) {
     if (data->adj_data->n_index) {
-      MEM_freeN(data->adj_data->n_index);
+      MEM_delete(data->adj_data->n_index);
     }
     if (data->adj_data->n_num) {
-      MEM_freeN(data->adj_data->n_num);
+      MEM_delete(data->adj_data->n_num);
     }
     if (data->adj_data->n_target) {
-      MEM_freeN(data->adj_data->n_target);
+      MEM_delete(data->adj_data->n_target);
     }
     if (data->adj_data->flags) {
-      MEM_freeN(data->adj_data->flags);
+      MEM_delete(data->adj_data->flags);
     }
     if (data->adj_data->border) {
-      MEM_freeN(data->adj_data->border);
+      MEM_delete(data->adj_data->border);
     }
-    MEM_freeN(data->adj_data);
+    MEM_delete(data->adj_data);
     data->adj_data = nullptr;
   }
 }
@@ -917,34 +917,34 @@ static void free_bakeData(PaintSurfaceData *data)
   PaintBakeData *bData = data->bData;
   if (bData) {
     if (bData->bNormal) {
-      MEM_freeN(bData->bNormal);
+      MEM_delete(bData->bNormal);
     }
     if (bData->s_pos) {
-      MEM_freeN(bData->s_pos);
+      MEM_delete(bData->s_pos);
     }
     if (bData->s_num) {
-      MEM_freeN(bData->s_num);
+      MEM_delete(bData->s_num);
     }
     if (bData->realCoord) {
-      MEM_freeN(bData->realCoord);
+      MEM_delete(bData->realCoord);
     }
     if (bData->bNeighs) {
-      MEM_freeN(bData->bNeighs);
+      MEM_delete(bData->bNeighs);
     }
     if (bData->grid) {
       freeGrid(data);
     }
     if (bData->prev_positions) {
-      MEM_freeN(bData->prev_positions);
+      MEM_delete(bData->prev_positions);
     }
     if (bData->velocity) {
-      MEM_freeN(bData->velocity);
+      MEM_delete(bData->velocity);
     }
     if (bData->prev_velocity) {
-      MEM_freeN(bData->prev_velocity);
+      MEM_delete(bData->prev_velocity);
     }
 
-    MEM_freeN(data->bData);
+    MEM_delete(data->bData);
     data->bData = nullptr;
   }
 }
@@ -976,10 +976,10 @@ void dynamicPaint_freeSurfaceData(DynamicPaintSurface *surface)
     if (surface->format == MOD_DPAINT_SURFACE_F_IMAGESEQ) {
       ImgSeqFormatData *format_data = (ImgSeqFormatData *)data->format_data;
       if (format_data->uv_p) {
-        MEM_freeN(format_data->uv_p);
+        MEM_delete(format_data->uv_p);
       }
       if (format_data->barycentricWeights) {
-        MEM_freeN(format_data->barycentricWeights);
+        MEM_delete(format_data->barycentricWeights);
       }
     }
     MEM_freeN(data->format_data);
@@ -992,7 +992,7 @@ void dynamicPaint_freeSurfaceData(DynamicPaintSurface *surface)
   /* bake data */
   free_bakeData(data);
 
-  MEM_freeN(surface->data);
+  MEM_delete(surface->data);
   surface->data = nullptr;
 }
 
@@ -1004,11 +1004,11 @@ void dynamicPaint_freeSurface(const DynamicPaintModifierData *pmd, DynamicPaintS
   }
   surface->pointcache = nullptr;
 
-  MEM_SAFE_FREE(surface->effector_weights);
+  MEM_SAFE_DELETE(surface->effector_weights);
 
   BLI_remlink(&(surface->canvas->surfaces), surface);
   dynamicPaint_freeSurfaceData(surface);
-  MEM_freeN(surface);
+  MEM_delete(surface);
 }
 
 void dynamicPaint_freeCanvas(DynamicPaintModifierData *pmd)
@@ -1024,7 +1024,7 @@ void dynamicPaint_freeCanvas(DynamicPaintModifierData *pmd)
       surface = next_surface;
     }
 
-    MEM_freeN(pmd->canvas);
+    MEM_delete(pmd->canvas);
     pmd->canvas = nullptr;
   }
 }
@@ -1253,7 +1253,7 @@ void dynamicPaint_Modifier_copy(const DynamicPaintModifierData *pmd,
 
       /* surface settings */
       t_surface->brush_group = surface->brush_group;
-      MEM_freeN(t_surface->effector_weights);
+      MEM_delete(t_surface->effector_weights);
       t_surface->effector_weights = static_cast<EffectorWeights *>(
           MEM_dupallocN(surface->effector_weights));
 
@@ -1427,7 +1427,7 @@ static void dynamicPaint_initAdjacencyData(DynamicPaintSurface *surface, const b
   if (!ad->n_index || !ad->n_num || !ad->n_target || !temp_data) {
     dynamicPaint_freeAdjData(sData);
     if (temp_data) {
-      MEM_freeN(temp_data);
+      MEM_delete(temp_data);
     }
     setError(surface->canvas, N_("Not enough free memory"));
     return;
@@ -1496,7 +1496,7 @@ static void dynamicPaint_initAdjacencyData(DynamicPaintSurface *surface, const b
      * bake initialization takes care of rest */
   }
 
-  MEM_freeN(temp_data);
+  MEM_delete(temp_data);
 }
 
 struct DynamicPaintSetInitColorData {
@@ -2012,7 +2012,7 @@ static Mesh *dynamicPaint_Modifier_apply(DynamicPaintModifierData *pmd, Object *
             mloopcol.finish();
             mloopcol_wet.finish();
 
-            MEM_freeN(fcolor);
+            MEM_delete(fcolor);
           }
           /* vertex group paint */
           else if (surface->type == MOD_DPAINT_SURFACE_T_WEIGHT) {
@@ -2800,13 +2800,13 @@ static bool dynamicPaint_symmetrizeAdjData(PaintAdjData *ed, int active_points)
       }
 
       /* Swap maps */
-      MEM_freeN(ed->n_target);
+      MEM_delete(ed->n_target);
       ed->n_target = new_n_target;
 
-      MEM_freeN(ed->n_index);
+      MEM_delete(ed->n_index);
       ed->n_index = new_n_index;
 
-      MEM_freeN(ed->n_num);
+      MEM_delete(ed->n_num);
       ed->n_num = new_n_num;
 
       ed->total_targets = total_targets;
@@ -2815,10 +2815,10 @@ static bool dynamicPaint_symmetrizeAdjData(PaintAdjData *ed, int active_points)
   }
 
   if (new_n_index) {
-    MEM_freeN(new_n_index);
+    MEM_delete(new_n_index);
   }
   if (new_n_num) {
-    MEM_freeN(new_n_num);
+    MEM_delete(new_n_num);
   }
 
   return false;
@@ -3044,8 +3044,8 @@ int dynamicPaint_createUVSurface(Scene *scene,
           }
         }
 
-        MEM_freeN(vert_to_tri_map);
-        MEM_freeN(vert_to_tri_map_mem);
+        MEM_delete(vert_to_tri_map);
+        MEM_delete(vert_to_tri_map_mem);
 
         /* Make neighbors symmetric */
         if (!dynamicPaint_symmetrizeAdjData(ed, active_points)) {
@@ -3103,7 +3103,7 @@ int dynamicPaint_createUVSurface(Scene *scene,
             }
           }
         }
-        MEM_freeN(tmp);
+        MEM_delete(tmp);
         fclose(dump_file);
 #endif
       }
@@ -3131,12 +3131,12 @@ int dynamicPaint_createUVSurface(Scene *scene,
     if (error) {
       if (f_data) {
         if (f_data->uv_p) {
-          MEM_freeN(f_data->uv_p);
+          MEM_delete(f_data->uv_p);
         }
         if (f_data->barycentricWeights) {
-          MEM_freeN(f_data->barycentricWeights);
+          MEM_delete(f_data->barycentricWeights);
         }
-        MEM_freeN(f_data);
+        MEM_delete(f_data);
       }
       sData->total_points = 0;
     }
@@ -3160,16 +3160,16 @@ int dynamicPaint_createUVSurface(Scene *scene,
   }
 
   if (faceBB) {
-    MEM_freeN(faceBB);
+    MEM_delete(faceBB);
   }
   if (tempPoints) {
-    MEM_freeN(tempPoints);
+    MEM_delete(tempPoints);
   }
   if (tempWeights) {
-    MEM_freeN(tempWeights);
+    MEM_delete(tempWeights);
   }
   if (final_index) {
-    MEM_freeN(final_index);
+    MEM_delete(final_index);
   }
 
   /* Init surface type data */
@@ -4425,7 +4425,7 @@ static bool dynamicPaint_paintMesh(Depsgraph *depsgraph,
 
   /* free brush velocity data */
   if (brushVelocity) {
-    MEM_freeN(brushVelocity);
+    MEM_delete(brushVelocity);
   }
 
   return true;
@@ -4548,7 +4548,7 @@ static void dynamic_paint_paint_particle_cell_point_cb_ex(
     }
 
     if (nearest) {
-      MEM_freeN(nearest);
+      MEM_delete(nearest);
     }
 
     /* now calculate influence for this particle */
@@ -4907,7 +4907,7 @@ static void dynamicPaint_prepareAdjacencyData(DynamicPaintSurface *surface, cons
   }
 
   if (bData->bNeighs) {
-    MEM_freeN(bData->bNeighs);
+    MEM_delete(bData->bNeighs);
   }
   bNeighs = bData->bNeighs = MEM_malloc_arrayN<BakeAdjPoint>(
       size_t(sData->adj_data->total_targets), "PaintEffectBake");
@@ -5582,7 +5582,7 @@ static void dynamicPaint_doEffectStep(
     BLI_task_parallel_range(
         0, sData->total_points, &data, dynamic_paint_effect_drip_cb, &settings);
 
-    MEM_freeN(point_locks);
+    MEM_delete(point_locks);
   }
 }
 
@@ -5828,7 +5828,7 @@ static void dynamicPaint_doWaveStep(DynamicPaintSurface *surface, float timescal
     BLI_task_parallel_range(0, sData->total_points, &data, dynamic_paint_wave_step_cb, &settings);
   }
 
-  MEM_freeN(prevPoint);
+  MEM_delete(prevPoint);
 }
 
 /* Do dissolve and fading effects */
@@ -6139,7 +6139,7 @@ static bool dynamicPaint_generateBakeData(DynamicPaintSurface *surface,
     sData->bData = bData = MEM_callocN<PaintBakeData>("Dynamic Paint bake data");
     if (!bData) {
       if (canvas_verts) {
-        MEM_freeN(canvas_verts);
+        MEM_delete(canvas_verts);
       }
       return false;
     }
@@ -6159,19 +6159,19 @@ static bool dynamicPaint_generateBakeData(DynamicPaintSurface *surface,
     /* if any allocation failed, free everything */
     if (!bData->bNormal || !bData->s_pos || !bData->s_num || !bData->realCoord || !canvas_verts) {
       if (bData->bNormal) {
-        MEM_freeN(bData->bNormal);
+        MEM_delete(bData->bNormal);
       }
       if (bData->s_pos) {
-        MEM_freeN(bData->s_pos);
+        MEM_delete(bData->s_pos);
       }
       if (bData->s_num) {
-        MEM_freeN(bData->s_num);
+        MEM_delete(bData->s_num);
       }
       if (bData->realCoord) {
-        MEM_freeN(bData->realCoord);
+        MEM_delete(bData->realCoord);
       }
       if (canvas_verts) {
-        MEM_freeN(canvas_verts);
+        MEM_delete(canvas_verts);
       }
 
       return setError(surface->canvas, N_("Not enough free memory"));
@@ -6220,7 +6220,7 @@ static bool dynamicPaint_generateBakeData(DynamicPaintSurface *surface,
   BLI_task_parallel_range(
       0, sData->total_points, &data, dynamic_paint_generate_bake_data_cb, &settings);
 
-  MEM_freeN(canvas_verts);
+  MEM_delete(canvas_verts);
 
   /* generate surface space partitioning grid */
   surfaceGenerateGrid(surface);
@@ -6364,7 +6364,7 @@ static int dynamicPaint_doStep(Depsgraph *depsgraph,
             {
               dynamicPaint_doSmudge(surface, brush, timescale);
             }
-            MEM_freeN(bData->brush_velocity);
+            MEM_delete(bData->brush_velocity);
             bData->brush_velocity = nullptr;
           }
         }
@@ -6402,10 +6402,10 @@ static int dynamicPaint_doStep(Depsgraph *depsgraph,
 
       /* Free temporary effect data */
       if (prevPoint) {
-        MEM_freeN(prevPoint);
+        MEM_delete(prevPoint);
       }
       if (force) {
-        MEM_freeN(force);
+        MEM_delete(force);
       }
     }
 

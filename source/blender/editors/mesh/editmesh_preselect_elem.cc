@@ -98,24 +98,24 @@ void EDBM_preselect_elem_destroy(EditMesh_PreSelElem *psel)
 {
   EDBM_preselect_elem_clear(psel);
   EDBM_preselect_preview_clear(psel);
-  MEM_freeN(psel);
+  MEM_delete(psel);
 }
 
 void EDBM_preselect_preview_clear(EditMesh_PreSelElem *psel)
 {
-  MEM_SAFE_FREE(psel->preview_tris);
+  MEM_SAFE_DELETE(psel->preview_tris);
   psel->preview_tris_len = 0;
 
-  MEM_SAFE_FREE(psel->preview_lines);
+  MEM_SAFE_DELETE(psel->preview_lines);
   psel->preview_lines_len = 0;
 }
 
 void EDBM_preselect_elem_clear(EditMesh_PreSelElem *psel)
 {
-  MEM_SAFE_FREE(psel->edges);
+  MEM_SAFE_DELETE(psel->edges);
   psel->edges_len = 0;
 
-  MEM_SAFE_FREE(psel->verts);
+  MEM_SAFE_DELETE(psel->verts);
   psel->verts_len = 0;
 }
 

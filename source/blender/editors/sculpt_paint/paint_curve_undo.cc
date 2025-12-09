@@ -51,7 +51,7 @@ static void undocurve_from_paintcurve(UndoCurve *uc, const PaintCurve *pc)
 
 static void undocurve_to_paintcurve(const UndoCurve *uc, PaintCurve *pc)
 {
-  MEM_SAFE_FREE(pc->points);
+  MEM_SAFE_DELETE(pc->points);
   pc->points = static_cast<PaintCurvePoint *>(MEM_dupallocN(uc->points));
   pc->tot_points = uc->tot_points;
   pc->add_index = uc->add_index;
@@ -59,7 +59,7 @@ static void undocurve_to_paintcurve(const UndoCurve *uc, PaintCurve *pc)
 
 static void undocurve_free_data(UndoCurve *uc)
 {
-  MEM_SAFE_FREE(uc->points);
+  MEM_SAFE_DELETE(uc->points);
 }
 
 /** \} */

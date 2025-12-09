@@ -213,7 +213,7 @@ int insert_bezt_fcurve(FCurve *fcu, const BezTriple *bezt, eInsertKeyFlags flag)
       }
 
       /* Replace (+ free) old with new, only if necessary to do so. */
-      MEM_freeN(fcu->bezt);
+      MEM_delete(fcu->bezt);
       fcu->bezt = newb;
 
       fcu->totvert++;
@@ -600,13 +600,13 @@ void bake_fcurve(FCurve *fcu,
 
   if (fcu->bezt != nullptr) {
     /* Can happen if we removed all keys beforehand. */
-    MEM_freeN(fcu->bezt);
+    MEM_delete(fcu->bezt);
   }
-  MEM_freeN(baked_keys);
+  MEM_delete(baked_keys);
   fcu->bezt = merged_bezt;
   fcu->totvert = merged_size;
 
-  MEM_freeN(samples);
+  MEM_delete(samples);
   BKE_fcurve_handles_recalc(fcu);
 }
 
@@ -669,7 +669,7 @@ void bake_fcurve_segments(FCurve *fcu)
                 fcu, {fp->frame, fp->val}, settings, INSERTKEY_NOFLAGS);
           }
 
-          MEM_freeN(value_cache);
+          MEM_delete(value_cache);
 
           /* As we added keyframes, we need to compensate so that bezt is at the right place. */
           bezt = fcu->bezt + i + range - 1;

@@ -1167,7 +1167,7 @@ static opj_image_t *ibuftoimage(ImBuf *ibuf, opj_cparameters_t *parameters)
   }
 
   if (img_fol.rates) {
-    MEM_freeN(img_fol.rates);
+    MEM_delete(img_fol.rates);
   }
 
   return image;

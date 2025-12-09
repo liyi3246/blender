@@ -118,7 +118,7 @@ static bool is_sampled_curve_valid(const CurveMaskCache *curve_mask_cache, const
 
 static void sampled_curve_free(CurveMaskCache *curve_mask_cache)
 {
-  MEM_SAFE_FREE(curve_mask_cache->sampled_curve);
+  MEM_SAFE_DELETE(curve_mask_cache->sampled_curve);
   curve_mask_cache->last_curve_timestamp = 0;
 }
 
@@ -149,7 +149,7 @@ static bool is_curve_mask_size_valid(const CurveMaskCache *curve_mask_cache, con
 static void curve_mask_free(CurveMaskCache *curve_mask_cache)
 {
   curve_mask_cache->curve_mask_size = 0;
-  MEM_SAFE_FREE(curve_mask_cache->curve_mask);
+  MEM_SAFE_DELETE(curve_mask_cache->curve_mask);
 }
 
 static void curve_mask_allocate(CurveMaskCache *curve_mask_cache, const int diameter)

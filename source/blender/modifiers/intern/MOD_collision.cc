@@ -54,13 +54,13 @@ static void free_data(ModifierData *md)
       collmd->bvhtree = nullptr;
     }
 
-    MEM_SAFE_FREE(collmd->x);
-    MEM_SAFE_FREE(collmd->xnew);
-    MEM_SAFE_FREE(collmd->current_x);
-    MEM_SAFE_FREE(collmd->current_xnew);
-    MEM_SAFE_FREE(collmd->current_v);
+    MEM_SAFE_DELETE(collmd->x);
+    MEM_SAFE_DELETE(collmd->xnew);
+    MEM_SAFE_DELETE(collmd->current_x);
+    MEM_SAFE_DELETE(collmd->current_xnew);
+    MEM_SAFE_DELETE(collmd->current_v);
 
-    MEM_SAFE_FREE(collmd->vert_tris);
+    MEM_SAFE_DELETE(collmd->vert_tris);
 
     collmd->time_x = collmd->time_xnew = -1000;
     collmd->mvert_num = 0;

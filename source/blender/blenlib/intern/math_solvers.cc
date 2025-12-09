@@ -82,7 +82,7 @@ bool BLI_tridiagonal_solve(
     r_x[i] = float(x_prev);
   }
 
-  MEM_freeN(c1);
+  MEM_delete(c1);
 
   return isfinite(x_prev);
 }
@@ -145,7 +145,7 @@ bool BLI_tridiagonal_solve_cyclic(
     }
   }
 
-  MEM_freeN(tmp);
+  MEM_delete(tmp);
 
   return success;
 }

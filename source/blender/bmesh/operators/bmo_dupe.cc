@@ -704,6 +704,6 @@ void bmo_spin_exec(BMesh *bm, BMOperator *op)
   }
 
   if (vtable) {
-    MEM_freeN(vtable);
+    MEM_delete(vtable);
   }
 }

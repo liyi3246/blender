@@ -325,7 +325,7 @@ wmOperatorStatus wm_stereo3d_set_exec(bContext *C, wmOperator *op)
     }
   }
 
-  MEM_freeN(s3dd);
+  MEM_delete(s3dd);
   op->customdata = nullptr;
 
   if (ok) {
@@ -401,6 +401,6 @@ bool wm_stereo3d_set_check(bContext * /*C*/, wmOperator * /*op*/)
 void wm_stereo3d_set_cancel(bContext * /*C*/, wmOperator *op)
 {
   Stereo3dData *s3dd = static_cast<Stereo3dData *>(op->customdata);
-  MEM_freeN(s3dd);
+  MEM_delete(s3dd);
   op->customdata = nullptr;
 }

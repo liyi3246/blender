@@ -514,13 +514,13 @@ static LoopPairStore *bm_edgering_pair_store_create(BMesh *bm,
 static void bm_edgering_pair_store_free(LoopPairStore *lpair, const int interp_mode)
 {
   if (interp_mode == SUBD_RING_INTERP_SURF) {
-    MEM_freeN(lpair->nors_a);
-    MEM_freeN(lpair->nors_b);
+    MEM_delete(lpair->nors_a);
+    MEM_delete(lpair->nors_b);
 
     MEM_delete(lpair->nors_gh_a);
     MEM_delete(lpair->nors_gh_b);
   }
-  MEM_freeN(lpair);
+  MEM_delete(lpair);
 }
 
 /** \} */
@@ -648,7 +648,7 @@ static void bm_edgering_pair_interpolate(BMesh *bm,
           }
         }
 
-        MEM_freeN(coord_array);
+        MEM_delete(coord_array);
       }
 
       break;
@@ -742,9 +742,9 @@ static void bm_edgering_pair_interpolate(BMesh *bm,
         }
       }
 
-      MEM_freeN(direction_array);
-      MEM_freeN(quat_array);
-      MEM_freeN(tri_array);
+      MEM_delete(direction_array);
+      MEM_delete(quat_array);
+      MEM_delete(tri_array);
       break;
     }
     case SUBD_RING_INTERP_SURF: {
@@ -817,14 +817,14 @@ static void bm_edgering_pair_interpolate(BMesh *bm,
         }
       }
 
-      MEM_freeN(coord_array);
+      MEM_delete(coord_array);
 
       break;
     }
   }
 
   if (coord_array_main) {
-    MEM_freeN(coord_array_main);
+    MEM_delete(coord_array_main);
   }
 }
 

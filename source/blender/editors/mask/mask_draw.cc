@@ -248,7 +248,7 @@ static void draw_spline_points(const bContext *C,
       fp++;
     }
   }
-  MEM_freeN(feather_points);
+  MEM_delete(feather_points);
 
   immUnbindProgram();
 
@@ -491,7 +491,7 @@ static void mask_draw_curve_type(const bContext *C,
   }
 
   if (points != orig_points) {
-    MEM_freeN(points);
+    MEM_delete(points);
   }
 }
 
@@ -551,13 +551,13 @@ static void draw_spline_curve(const bContext *C,
         C, spline, feather_points, tot_feather_point, true, is_active, rgb_tmp, draw_type);
   }
 
-  MEM_freeN(feather_points);
+  MEM_delete(feather_points);
 
   /* draw main curve */
   mask_spline_color_get(mask_layer, spline, is_spline_sel, rgb_tmp);
   mask_draw_curve_type(
       C, spline, diff_points, tot_diff_point, false, is_active, rgb_tmp, draw_type);
-  MEM_freeN(diff_points);
+  MEM_delete(diff_points);
 
   GPU_line_smooth(false);
 }
@@ -759,7 +759,7 @@ void ED_mask_draw_region(
       GPU_blend(GPU_BLEND_NONE);
     }
 
-    MEM_freeN(buffer);
+    MEM_delete(buffer);
   }
 
   /* apply transformation so mask editing tools will assume drawing from the

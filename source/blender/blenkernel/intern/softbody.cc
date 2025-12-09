@@ -384,7 +384,7 @@ static void ccd_mesh_update(Object *ob, ccd_Mesh *pccd_M)
 
   /* rotate current to previous */
   if (pccd_M->vert_positions_prev) {
-    MEM_freeN(pccd_M->vert_positions_prev);
+    MEM_delete(pccd_M->vert_positions_prev);
   }
   pccd_M->vert_positions_prev = pccd_M->vert_positions;
   /* Allocate and copy verts. */
@@ -478,13 +478,13 @@ static void ccd_mesh_free(ccd_Mesh *ccdm)
 {
   /* Make sure we're not nuking objects we don't know. */
   if (ccdm && (ccdm->safety == CCD_SAFETY)) {
-    MEM_freeN(ccdm->vert_positions);
-    MEM_freeN(ccdm->vert_tris);
+    MEM_delete(ccdm->vert_positions);
+    MEM_delete(ccdm->vert_tris);
     if (ccdm->vert_positions_prev) {
-      MEM_freeN(ccdm->vert_positions_prev);
+      MEM_delete(ccdm->vert_positions_prev);
     }
-    MEM_freeN(ccdm->mima);
-    MEM_freeN(ccdm);
+    MEM_delete(ccdm->mima);
+    MEM_delete(ccdm);
   }
 }
 
@@ -693,7 +693,7 @@ static void add_2nd_order_springs(Object *ob, float stiffness)
     memcpy(bs_new, ob->soft->bspring, (ob->soft->totspring) * sizeof(BodySpring));
 
     if (ob->soft->bspring) {
-      MEM_freeN(ob->soft->bspring);
+      MEM_delete(ob->soft->bspring);
     }
     ob->soft->bspring = bs_new;
 
@@ -715,7 +715,7 @@ static void add_bp_springlist(BodyPoint *bp, int springID)
     bp->nofsprings++;
     newlist = MEM_calloc_arrayN<int>(bp->nofsprings, "bpsprings");
     memcpy(newlist, bp->springs, (bp->nofsprings - 1) * sizeof(int));
-    MEM_freeN(bp->springs);
+    MEM_delete(bp->springs);
     bp->springs = newlist;
     bp->springs[bp->nofsprings - 1] = springID;
   }
@@ -739,7 +739,7 @@ static void build_bps_springlist(Object *ob)
   for (a = sb->totpoint, bp = sb->bpoint; a > 0; a--, bp++) {
     /* throw away old list */
     if (bp->springs) {
-      MEM_freeN(bp->springs);
+      MEM_delete(bp->springs);
       bp->springs = nullptr;
     }
     /* scan for attached inner springs */
@@ -866,10 +866,10 @@ static void free_softbody_baked(SoftBody *sb)
   for (k = 0; k < sb->totkey; k++) {
     key = *(sb->keys + k);
     if (key) {
-      MEM_freeN(key);
+      MEM_delete(key);
     }
   }
-  MEM_SAFE_FREE(sb->keys);
+  MEM_SAFE_DELETE(sb->keys);
   sb->totkey = 0;
 }
 static void free_scratch(SoftBody *sb)
@@ -884,12 +884,12 @@ static void free_scratch(SoftBody *sb)
       sb->scratch->colliderhash = nullptr;
     }
     if (sb->scratch->bodyface) {
-      MEM_freeN(sb->scratch->bodyface);
+      MEM_delete(sb->scratch->bodyface);
     }
     if (sb->scratch->Ref.ivert) {
-      MEM_freeN(sb->scratch->Ref.ivert);
+      MEM_delete(sb->scratch->Ref.ivert);
     }
-    MEM_freeN(sb->scratch);
+    MEM_delete(sb->scratch);
     sb->scratch = nullptr;
   }
 }
@@ -905,14 +905,14 @@ static void free_softbody_intern(SoftBody *sb)
       for (a = sb->totpoint, bp = sb->bpoint; a > 0; a--, bp++) {
         /* free spring list */
         if (bp->springs != nullptr) {
-          MEM_freeN(bp->springs);
+          MEM_delete(bp->springs);
         }
       }
-      MEM_freeN(sb->bpoint);
+      MEM_delete(sb->bpoint);
     }
 
     if (sb->bspring) {
-      MEM_freeN(sb->bspring);
+      MEM_delete(sb->bspring);
     }
 
     sb->totpoint = sb->totspring = 0;
@@ -1528,7 +1528,7 @@ static void sb_sfesf_threads_run(Depsgraph *depsgraph,
     exec_scan_for_ext_spring_forces(&sb_threads[0]);
   }
   /* clean up */
-  MEM_freeN(sb_threads);
+  MEM_delete(sb_threads);
 
   BKE_effectors_free(effectors);
 }
@@ -2200,7 +2200,7 @@ static void sb_cf_threads_run(Scene *scene,
     exec_softbody_calc_forces(&sb_threads[0]);
   }
   /* clean up */
-  MEM_freeN(sb_threads);
+  MEM_delete(sb_threads);
 }
 
 static void softbody_calc_forces(
@@ -3120,12 +3120,12 @@ void sbFree(Object *ob)
     /* Only free shared data on non-evaluated copies */
     BKE_ptcache_free_list(&sb->shared->ptcaches);
     sb->shared->pointcache = nullptr;
-    MEM_freeN(sb->shared);
+    MEM_delete(sb->shared);
   }
   if (sb->effector_weights) {
-    MEM_freeN(sb->effector_weights);
+    MEM_delete(sb->effector_weights);
   }
-  MEM_freeN(sb);
+  MEM_delete(sb);
 
   ob->soft = nullptr;
 }
@@ -3223,8 +3223,8 @@ void SB_estimate_transform(Object *ob, float lloc[3], float lrot[3][3], float ls
     copy_m3_m3(sb->lrot, lrot);
   }
 
-  MEM_freeN(opos);
-  MEM_freeN(rpos);
+  MEM_delete(opos);
+  MEM_delete(rpos);
 }
 
 static void softbody_reset(Object *ob, SoftBody *sb, float (*vertexCos)[3], int numVerts)

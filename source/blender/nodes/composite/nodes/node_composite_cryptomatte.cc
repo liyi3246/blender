@@ -156,7 +156,7 @@ static void cryptomatte_remove(NodeCryptomatte &n, float encoded_hash)
     return;
   }
   BLI_remlink(&n.entries, entry);
-  MEM_freeN(entry);
+  MEM_delete(entry);
 }
 
 void ntreeCompositCryptomatteSyncFromAdd(bNode *node)
@@ -610,10 +610,10 @@ static void node_free_cryptomatte(bNode *node)
   NodeCryptomatte *nc = static_cast<NodeCryptomatte *>(node->storage);
 
   if (nc) {
-    MEM_SAFE_FREE(nc->matte_id);
+    MEM_SAFE_DELETE(nc->matte_id);
     BLI_freelistN(&nc->runtime.layers);
     BLI_freelistN(&nc->entries);
-    MEM_freeN(nc);
+    MEM_delete(nc);
   }
 }
 

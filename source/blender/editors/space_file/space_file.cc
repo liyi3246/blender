@@ -122,14 +122,14 @@ static void file_free(SpaceLink *sl)
 
   folder_history_list_free(sfile);
 
-  MEM_SAFE_FREE(sfile->params);
-  MEM_SAFE_FREE(sfile->asset_params);
+  MEM_SAFE_DELETE(sfile->params);
+  MEM_SAFE_DELETE(sfile->asset_params);
   if (sfile->runtime != nullptr) {
     BKE_reports_free(&sfile->runtime->is_blendfile_readable_reports);
   }
-  MEM_SAFE_FREE(sfile->runtime);
+  MEM_SAFE_DELETE(sfile->runtime);
 
-  MEM_SAFE_FREE(sfile->layout);
+  MEM_SAFE_DELETE(sfile->layout);
 }
 
 /* spacetype; init callback, area size changes, screen set, etc */

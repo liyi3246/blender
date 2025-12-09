@@ -985,7 +985,7 @@ static bool view3d_localview_exit(const Depsgraph *depsgraph,
   v3d->local_view_uid = 0;
   v3d->camera = v3d->localvd->camera;
 
-  MEM_freeN(v3d->localvd);
+  MEM_delete(v3d->localvd);
   v3d->localvd = nullptr;
   ED_view3d_local_stats_free(v3d);
 
@@ -1021,7 +1021,7 @@ static bool view3d_localview_exit(const Depsgraph *depsgraph,
             depsgraph, wm, win, area, v3d, region, smooth_viewtx, &sview_params);
       }
 
-      MEM_freeN(rv3d->localvd);
+      MEM_delete(rv3d->localvd);
       rv3d->localvd = nullptr;
       changed = true;
     }

@@ -86,7 +86,7 @@ static void screen_free_data(ID *id)
   BKE_previewimg_free(&screen->preview);
 
   /* Region and timer are freed by the window manager. */
-  /* Cannot use MEM_SAFE_FREE, as #wmTooltipState type is only defined in `WM_types.hh`, which is
+  /* Cannot use MEM_SAFE_DELETE, as #wmTooltipState type is only defined in `WM_types.hh`, which is
    * currently not included here. */
   if (screen->tool_tip) {
     MEM_freeN(static_cast<void *>(screen->tool_tip));
@@ -556,14 +556,14 @@ Panel *BKE_panel_new(PanelType *panel_type)
 
 static void layout_panel_state_delete(LayoutPanelState *state)
 {
-  MEM_freeN(state->idname);
-  MEM_freeN(state);
+  MEM_delete(state->idname);
+  MEM_delete(state);
 }
 
 void BKE_panel_free(Panel *panel)
 {
   MEM_SAFE_FREE(panel->activedata);
-  MEM_SAFE_FREE(panel->drawname);
+  MEM_SAFE_DELETE(panel->drawname);
 
   LISTBASE_FOREACH_MUTABLE (LayoutPanelState *, state, &panel->layout_panel_states) {
     BLI_remlink(&panel->layout_panel_states, state);
@@ -571,7 +571,7 @@ void BKE_panel_free(Panel *panel)
   }
 
   MEM_delete(panel->runtime);
-  MEM_freeN(panel);
+  MEM_delete(panel);
 }
 
 static void area_region_panels_free_recursive(Panel *panel)
@@ -620,7 +620,7 @@ void BKE_area_region_free(SpaceType *st, ARegion *region)
     if (uilst->properties) {
       IDP_FreeProperty(uilst->properties);
     }
-    MEM_SAFE_FREE(uilst->dyn_data);
+    MEM_SAFE_DELETE(uilst->dyn_data);
   }
 
   if (region->runtime->gizmo_map != nullptr) {
@@ -643,7 +643,7 @@ void BKE_screen_area_free(ScrArea *area)
     BKE_area_region_free(st, region);
   }
 
-  MEM_SAFE_FREE(area->global);
+  MEM_SAFE_DELETE(area->global);
   BLI_freelistN(&area->regionbase);
 
   BKE_spacedata_freelist(&area->spacedata);
@@ -741,7 +741,7 @@ void BKE_screen_remove_double_scrverts(bScreen *screen)
   LISTBASE_FOREACH_MUTABLE (ScrVert *, verg, &screen->vertbase) {
     if (verg->newv) {
       BLI_remlink(&screen->vertbase, verg);
-      MEM_freeN(verg);
+      MEM_delete(verg);
     }
   }
 }
@@ -755,7 +755,7 @@ void BKE_screen_remove_double_scredges(bScreen *screen)
       ScrEdge *sn = se->next;
       if (verg->v1 == se->v1 && verg->v2 == se->v2) {
         BLI_remlink(&screen->edgebase, se);
-        MEM_freeN(se);
+        MEM_delete(se);
       }
       se = sn;
     }
@@ -799,7 +799,7 @@ void BKE_screen_remove_unused_scredges(bScreen *screen)
   LISTBASE_FOREACH_MUTABLE (ScrEdge *, se, &screen->edgebase) {
     if (se->flag == 0) {
       BLI_remlink(&screen->edgebase, se);
-      MEM_freeN(se);
+      MEM_delete(se);
     }
     else {
       se->flag = 0;
@@ -818,7 +818,7 @@ void BKE_screen_remove_unused_scrverts(bScreen *screen)
   LISTBASE_FOREACH_MUTABLE (ScrVert *, sv, &screen->vertbase) {
     if (sv->flag == 0) {
       BLI_remlink(&screen->vertbase, sv);
-      MEM_freeN(sv);
+      MEM_delete(sv);
     }
     else {
       sv->flag = 0;

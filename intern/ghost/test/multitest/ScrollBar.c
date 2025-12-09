@@ -132,5 +132,5 @@ void scrollbar_get_rect(ScrollBar *sb, int rect_r[2][2])
 
 void scrollbar_free(ScrollBar *sb)
 {
-  MEM_freeN(sb);
+  MEM_delete(sb);
 }

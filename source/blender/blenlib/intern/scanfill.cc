@@ -765,7 +765,7 @@ static uint scanfill(ScanFillContext *sf_ctx, PolyFill *pf, const int flag)
     sc++;
   }
 
-  MEM_freeN(scdata);
+  MEM_delete(scdata);
 
   BLI_assert(totface <= maxface);
 
@@ -1089,7 +1089,7 @@ uint BLI_scanfill_calc_ex(ScanFillContext *sf_ctx, const int flag, const float n
       }
     }
 
-    MEM_freeN(target_map);
+    MEM_delete(target_map);
   }
 
 #if 0
@@ -1123,7 +1123,7 @@ uint BLI_scanfill_calc_ex(ScanFillContext *sf_ctx, const int flag, const float n
 
   /* FREE */
 
-  MEM_freeN(pflist);
+  MEM_delete(pflist);
 
   return totfaces;
 }

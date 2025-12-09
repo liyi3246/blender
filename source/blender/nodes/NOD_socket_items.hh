@@ -93,7 +93,7 @@ template<typename Accessor> inline void destruct_array(bNode &node)
     ItemT &item = (*ref.items)[i];
     Accessor::destruct_item(&item);
   }
-  MEM_SAFE_FREE(*ref.items);
+  MEM_SAFE_DELETE(*ref.items);
 }
 
 /**
@@ -179,7 +179,7 @@ inline void set_item_name_and_make_unique(bNode &node,
   BLI_assert(unique_name == get_validated_name<Accessor>(unique_name));
 
   char **item_name = Accessor::get_name(item);
-  MEM_SAFE_FREE(*item_name);
+  MEM_SAFE_DELETE(*item_name);
   *item_name = BLI_strdup(unique_name.c_str());
 }
 
@@ -198,7 +198,7 @@ template<typename Accessor> inline typename Accessor::ItemT &add_item_to_array(b
   std::copy_n(old_items, old_items_num, new_items);
   ItemT &new_item = new_items[old_items_num];
 
-  MEM_SAFE_FREE(old_items);
+  MEM_SAFE_DELETE(old_items);
   *array.items = new_items;
   *array.items_num = new_items_num;
   if (array.active_index) {

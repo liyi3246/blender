@@ -84,8 +84,8 @@ static void icon_free(void *val)
       MEM_freeN(const_cast<void *>(obj->mem));
     }
     else {
-      MEM_freeN(obj->coords);
-      MEM_freeN(obj->colors);
+      MEM_delete(obj->coords);
+      MEM_delete(obj->colors);
     }
     MEM_freeN(icon->obj);
   }
@@ -96,7 +96,7 @@ static void icon_free(void *val)
   else if (icon->drawinfo) {
     MEM_freeN(icon->drawinfo);
   }
-  MEM_freeN(icon);
+  MEM_delete(icon);
 }
 
 static void icon_free_data(int icon_id, Icon *icon)

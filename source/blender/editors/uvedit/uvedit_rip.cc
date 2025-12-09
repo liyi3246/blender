@@ -422,7 +422,7 @@ static UVRipSingle *uv_rip_single_from_loop(BMLoop *l_init_orig,
 static void uv_rip_single_free(UVRipSingle *rip)
 {
   MEM_delete(rip->loops);
-  MEM_freeN(rip);
+  MEM_delete(rip);
 }
 
 /** \} */
@@ -677,7 +677,7 @@ static UVRipPairs *uv_rip_pairs_from_loop(BMLoop *l_init,
 static void uv_rip_pairs_free(UVRipPairs *rip)
 {
   MEM_delete(rip->loops);
-  MEM_freeN(rip);
+  MEM_delete(rip);
 }
 
 /**

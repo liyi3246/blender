@@ -899,7 +899,7 @@ static void add_bezt_vertices(BezTriple *bezt,
     const float y = *(fp + 1);
     curve_vertices.append({x, y});
   }
-  MEM_freeN(bezier_diff_points);
+  MEM_delete(bezier_diff_points);
 }
 
 static void add_extrapolation_point_left(const FCurve *fcu,

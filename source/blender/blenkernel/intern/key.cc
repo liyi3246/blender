@@ -93,7 +93,7 @@ static void shapekey_free_data(ID *id)
     if (kb->data) {
       MEM_freeN(kb->data);
     }
-    MEM_freeN(kb);
+    MEM_delete(kb);
   }
 }
 
@@ -218,7 +218,7 @@ void BKE_key_free_nolib(Key *key)
     if (kb->data) {
       MEM_freeN(kb->data);
     }
-    MEM_freeN(kb);
+    MEM_delete(kb);
   }
 }
 
@@ -757,10 +757,10 @@ static void copy_key(const int start,
         default:
           BLI_assert_unreachable();
           if (free_k1) {
-            MEM_freeN(free_k1);
+            MEM_delete(free_k1);
           }
           if (free_kref) {
-            MEM_freeN(free_kref);
+            MEM_delete(free_kref);
           }
           BLI_assert_msg(0, "invalid 'cp[1]'");
           return;
@@ -787,10 +787,10 @@ static void copy_key(const int start,
   }
 
   if (free_k1) {
-    MEM_freeN(free_k1);
+    MEM_delete(free_k1);
   }
   if (free_kref) {
-    MEM_freeN(free_kref);
+    MEM_delete(free_kref);
   }
 }
 
@@ -915,7 +915,7 @@ static void key_evaluate_relative_float3(Key *key,
     }
 
     if (freefrom) {
-      MEM_freeN(freefrom);
+      MEM_delete(freefrom);
     }
   }
 }
@@ -1112,16 +1112,16 @@ static void do_key(const int start,
         default:
           BLI_assert_unreachable();
           if (freek1) {
-            MEM_freeN(freek1);
+            MEM_delete(freek1);
           }
           if (freek2) {
-            MEM_freeN(freek2);
+            MEM_delete(freek2);
           }
           if (freek3) {
-            MEM_freeN(freek3);
+            MEM_delete(freek3);
           }
           if (freek4) {
-            MEM_freeN(freek4);
+            MEM_delete(freek4);
           }
           BLI_assert_msg(0, "invalid 'cp[1]'");
           return;
@@ -1183,16 +1183,16 @@ static void do_key(const int start,
   }
 
   if (freek1) {
-    MEM_freeN(freek1);
+    MEM_delete(freek1);
   }
   if (freek2) {
-    MEM_freeN(freek2);
+    MEM_delete(freek2);
   }
   if (freek3) {
-    MEM_freeN(freek3);
+    MEM_delete(freek3);
   }
   if (freek4) {
-    MEM_freeN(freek4);
+    MEM_delete(freek4);
   }
 }
 
@@ -1293,22 +1293,22 @@ static void keyblock_free_per_block_weights(Key *key,
     if (cache->num_defgroup_weights) {
       for (int a = 0; a < cache->num_defgroup_weights; a++) {
         if (cache->defgroup_weights[a]) {
-          MEM_freeN(cache->defgroup_weights[a]);
+          MEM_delete(cache->defgroup_weights[a]);
         }
       }
-      MEM_freeN(cache->defgroup_weights);
+      MEM_delete(cache->defgroup_weights);
     }
     cache->defgroup_weights = nullptr;
   }
   else {
     for (int a = 0; a < key->totkey; a++) {
       if (per_keyblock_weights[a]) {
-        MEM_freeN(per_keyblock_weights[a]);
+        MEM_delete(per_keyblock_weights[a]);
       }
     }
   }
 
-  MEM_freeN(per_keyblock_weights);
+  MEM_delete(per_keyblock_weights);
 }
 
 static void do_mesh_key(Object *ob, Key *key, char *out, const int tot)
@@ -1521,7 +1521,7 @@ float *BKE_key_evaluate_object_ex(
       copy_key(0, tot, tot, out, key, actkb, kb, weights, 0);
 
       if (weights) {
-        MEM_freeN(weights);
+        MEM_delete(weights);
       }
     }
     else if (ELEM(ob->type, OB_CURVES_LEGACY, OB_SURF)) {
@@ -2214,10 +2214,10 @@ void BKE_keyblock_mesh_calc_normals(const KeyBlock *kb,
   }
 
   if (free_vert_normals) {
-    MEM_freeN(vert_normals);
+    MEM_delete(vert_normals);
   }
   if (free_face_normals) {
-    MEM_freeN(face_normals);
+    MEM_delete(face_normals);
   }
 }
 

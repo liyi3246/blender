@@ -48,7 +48,7 @@ static void *wm_msg_remote_io_gset_key_duplicate(const void *key_p)
 static void wm_msg_remote_io_gset_key_free(void *key_p)
 {
   wmMsgSubscribeKey_RemoteIO *key = static_cast<wmMsgSubscribeKey_RemoteIO *>(key_p);
-  MEM_freeN(key->msg.params.remote_url);
+  MEM_delete(key->msg.params.remote_url);
   wmMsgSubscribeValueLink *msg_lnk_next;
   for (wmMsgSubscribeValueLink *msg_lnk =
            static_cast<wmMsgSubscribeValueLink *>(key->head.values.first);
@@ -57,9 +57,9 @@ static void wm_msg_remote_io_gset_key_free(void *key_p)
   {
     msg_lnk_next = msg_lnk->next;
     BLI_remlink(&key->head.values, msg_lnk);
-    MEM_freeN(msg_lnk);
+    MEM_delete(msg_lnk);
   }
-  MEM_freeN(key);
+  MEM_delete(key);
 }
 
 static void wm_msg_remote_io_repr(FILE *stream, const wmMsgSubscribeKey *msg_key)
@@ -111,7 +111,7 @@ void WM_msg_publish_remote_io(wmMsgBus *mbus, const blender::StringRef remote_ur
   WM_msg_publish_remote_io_params(mbus, &params);
 
   /* Value was copied into the publish key. */
-  MEM_freeN(params.remote_url);
+  MEM_delete(params.remote_url);
 }
 
 void WM_msg_subscribe_remote_io_params(wmMsgBus *mbus,
@@ -140,5 +140,5 @@ void WM_msg_subscribe_remote_io(wmMsgBus *mbus,
   WM_msg_subscribe_remote_io_params(mbus, &params, msg_val_params, id_repr);
 
   /* Value was copied into the subscribe key. */
-  MEM_freeN(params.remote_url);
+  MEM_delete(params.remote_url);
 }

@@ -243,11 +243,11 @@ static void py_bvhtree__tp_dealloc(PyBVHTree *self)
     BLI_bvhtree_free(self->tree);
   }
 
-  MEM_SAFE_FREE(self->coords);
-  MEM_SAFE_FREE(self->tris);
+  MEM_SAFE_DELETE(self->coords);
+  MEM_SAFE_DELETE(self->tris);
 
-  MEM_SAFE_FREE(self->orig_index);
-  MEM_SAFE_FREE(self->orig_normal);
+  MEM_SAFE_DELETE(self->orig_index);
+  MEM_SAFE_DELETE(self->orig_normal);
 
   Py_TYPE(self)->tp_free((PyObject *)self);
 }
@@ -618,7 +618,7 @@ static PyObject *py_bvhtree_overlap(PyBVHTree *self, PyBVHTree *other)
   }
 
   if (overlap) {
-    MEM_freeN(overlap);
+    MEM_delete(overlap);
   }
 
   return ret;
@@ -911,10 +911,10 @@ static PyObject *C_BVHTree_FromPolygons(PyObject * /*cls*/, PyObject *args, PyOb
   }
 
   if (coords) {
-    MEM_freeN(coords);
+    MEM_delete(coords);
   }
   if (tris) {
-    MEM_freeN(tris);
+    MEM_delete(tris);
   }
 
   return nullptr;

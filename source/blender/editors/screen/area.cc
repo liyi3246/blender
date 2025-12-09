@@ -881,7 +881,7 @@ void ED_area_status_text(ScrArea *area, const char *str)
       BLI_str_rstrip(ar->runtime->headerstr);
     }
     else {
-      MEM_SAFE_FREE(ar->runtime->headerstr);
+      MEM_SAFE_DELETE(ar->runtime->headerstr);
     }
     ED_region_tag_redraw(ar);
   }
@@ -2293,7 +2293,7 @@ static void area_offscreen_exit(wmWindowManager *wm, wmWindow *win, ScrArea *are
     WM_draw_region_free(region);
     region->runtime->visible = false;
 
-    MEM_SAFE_FREE(region->runtime->headerstr);
+    MEM_SAFE_DELETE(region->runtime->headerstr);
 
     if (region->runtime->regiontimer) {
       WM_event_timer_remove(wm, win, region->runtime->regiontimer);
@@ -2313,7 +2313,7 @@ void ED_area_offscreen_free(wmWindowManager *wm, wmWindow *win, ScrArea *area)
   area_offscreen_exit(wm, win, area);
 
   BKE_screen_area_free(area);
-  MEM_freeN(area);
+  MEM_delete(area);
 }
 
 static void region_update_rect(ARegion *region)

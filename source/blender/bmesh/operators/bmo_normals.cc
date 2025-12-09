@@ -293,8 +293,8 @@ void bmo_recalc_face_normals_exec(BMesh *bm, BMOperator *op)
     }
   }
 
-  MEM_freeN(faces_grp);
+  MEM_delete(faces_grp);
 
-  MEM_freeN(groups_array);
-  MEM_freeN(group_index);
+  MEM_delete(groups_array);
+  MEM_delete(group_index);
 }

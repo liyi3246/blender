@@ -35,7 +35,7 @@ Vector<float> get_rna_values(PointerRNA *ptr, PropertyRNA *prop)
         for (int i = 0; i < length; i++) {
           values.append(float(tmp_bool[i]));
         }
-        MEM_freeN(tmp_bool);
+        MEM_delete(tmp_bool);
         break;
       }
       case PROP_INT: {
@@ -44,7 +44,7 @@ Vector<float> get_rna_values(PointerRNA *ptr, PropertyRNA *prop)
         for (int i = 0; i < length; i++) {
           values.append(float(tmp_int[i]));
         }
-        MEM_freeN(tmp_int);
+        MEM_delete(tmp_int);
         break;
       }
       case PROP_FLOAT: {

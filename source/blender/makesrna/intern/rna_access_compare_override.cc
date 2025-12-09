@@ -1022,7 +1022,7 @@ static bool rna_property_override_collection_subitem_name_id_match(
   is_match = ((item_name_len == namelen) && STREQ(item_name, name));
 
   if (UNLIKELY(name != name_buf)) {
-    MEM_freeN(name);
+    MEM_delete(name);
   }
 
   return is_match;

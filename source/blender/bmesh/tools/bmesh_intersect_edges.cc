@@ -796,7 +796,7 @@ bool BM_mesh_intersect_edges(
         }
       }
 
-      MEM_freeN(e_map);
+      MEM_delete(e_map);
     }
   }
 #endif
@@ -1023,7 +1023,7 @@ bool BM_mesh_intersect_edges(
         }
 
         if (edgenet) {
-          MEM_freeN(edgenet);
+          MEM_delete(edgenet);
         }
       }
       ok = true;
@@ -1036,7 +1036,7 @@ bool BM_mesh_intersect_edges(
     }
   }
   if (pair_array) {
-    MEM_freeN(pair_array);
+    MEM_delete(pair_array);
   }
 
   return ok;

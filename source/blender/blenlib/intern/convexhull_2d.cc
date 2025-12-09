@@ -356,8 +356,8 @@ int BLI_convexhull_2d(blender::Span<float2> points, int r_points[])
     r_points[i] = points_map[r_points[i]];
   }
 
-  MEM_freeN(points_map);
-  MEM_freeN(points_sort);
+  MEM_delete(points_map);
+  MEM_delete(points_sort);
 
   const int points_hull_num = (points_hull_range[1] - points_hull_range[0]) + 1;
   BLI_assert(points_hull_num <= points_num);
@@ -804,10 +804,10 @@ float BLI_convexhull_aabb_fit_points_2d(blender::Span<float2> points)
     }
 
     angle = convexhull_aabb_fit_hull_2d(points_hull, points_hull_num);
-    MEM_freeN(points_hull);
+    MEM_delete(points_hull);
   }
 
-  MEM_freeN(index_map);
+  MEM_delete(index_map);
 
   return angle;
 }

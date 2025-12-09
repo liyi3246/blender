@@ -234,7 +234,7 @@ static void hull_final_edges_free(HullFinalEdges *final_edges)
   MEM_delete(final_edges->edges);
   BLI_mempool_destroy(final_edges->base_pool);
   BLI_mempool_destroy(final_edges->link_pool);
-  MEM_freeN(final_edges);
+  MEM_delete(final_edges);
 }
 
 /**************************** Final Output ****************************/
@@ -507,9 +507,9 @@ static void hull_from_bullet(BMesh *bm, BMOperator *op, BLI_mempool *hull_triang
 
   plConvexHullDelete(hull);
 
-  MEM_freeN(hull_verts);
-  MEM_freeN(coords);
-  MEM_freeN(input_verts);
+  MEM_delete(hull_verts);
+  MEM_delete(coords);
+  MEM_delete(input_verts);
 }
 
 /* Check that there are at least three vertices in the input */

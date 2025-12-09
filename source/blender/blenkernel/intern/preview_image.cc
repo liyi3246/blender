@@ -93,7 +93,7 @@ void BKE_previewimg_free(PreviewImage **prv)
   if (prv && (*prv)) {
     for (int i = 0; i < NUM_ICON_SIZES; i++) {
       if ((*prv)->rect[i]) {
-        MEM_freeN((*prv)->rect[i]);
+        MEM_delete((*prv)->rect[i]);
       }
       if ((*prv)->runtime->gputexture[i]) {
         GPU_texture_free((*prv)->runtime->gputexture[i]);
@@ -101,7 +101,7 @@ void BKE_previewimg_free(PreviewImage **prv)
     }
 
     MEM_delete((*prv)->runtime);
-    MEM_freeN(*prv);
+    MEM_delete(*prv);
     *prv = nullptr;
   }
 }
@@ -119,7 +119,7 @@ void BKE_preview_images_free()
 
 void BKE_previewimg_clear_single(PreviewImage *prv, enum eIconSizes size)
 {
-  MEM_SAFE_FREE(prv->rect[size]);
+  MEM_SAFE_DELETE(prv->rect[size]);
   if (prv->runtime->gputexture[size]) {
     GPU_texture_free(prv->runtime->gputexture[size]);
   }

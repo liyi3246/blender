@@ -519,11 +519,11 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
   psys_sim_data_free(&sim);
 
   if (size) {
-    MEM_freeN(size);
+    MEM_delete(size);
   }
 
-  MEM_SAFE_FREE(vert_part_index);
-  MEM_SAFE_FREE(vert_part_value);
+  MEM_SAFE_DELETE(vert_part_index);
+  MEM_SAFE_DELETE(vert_part_value);
 
   mloopcols_index.finish();
   mloopcols_value.finish();

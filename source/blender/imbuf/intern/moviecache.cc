@@ -180,7 +180,7 @@ static void moviecache_destructor(void *p)
     item->c_handle = nullptr;
 
     /* force cached segments to be updated */
-    MEM_SAFE_FREE(cache->points);
+    MEM_SAFE_DELETE(cache->points);
   }
 }
 
@@ -360,7 +360,7 @@ static void do_moviecache_put(MovieCache *cache, void *userkey, ImBuf *ibuf, boo
   /* cache limiter can't remove unused keys which points to destroyed values */
   check_unused_keys(cache);
 
-  MEM_SAFE_FREE(cache->points);
+  MEM_SAFE_DELETE(cache->points);
 }
 
 void IMB_moviecache_put(MovieCache *cache, void *userkey, ImBuf *ibuf)
@@ -451,14 +451,14 @@ void IMB_moviecache_free(MovieCache *cache)
   BLI_mempool_destroy(cache->userkeys_pool);
 
   if (cache->points) {
-    MEM_freeN(cache->points);
+    MEM_delete(cache->points);
   }
 
   if (cache->last_userkey) {
     MEM_freeN(cache->last_userkey);
   }
 
-  MEM_freeN(cache);
+  MEM_delete(cache);
 }
 
 void IMB_moviecache_cleanup(MovieCache *cache,
@@ -496,7 +496,7 @@ void IMB_moviecache_get_cache_segments(
   }
 
   if (cache->proxy != proxy || cache->render_flags != render_flags) {
-    MEM_SAFE_FREE(cache->points);
+    MEM_SAFE_DELETE(cache->points);
   }
 
   if (cache->points) {
@@ -567,7 +567,7 @@ void IMB_moviecache_get_cache_segments(
       cache->render_flags = render_flags;
     }
 
-    MEM_freeN(frames);
+    MEM_delete(frames);
   }
 }
 

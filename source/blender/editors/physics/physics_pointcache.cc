@@ -96,8 +96,8 @@ struct PointCacheJob {
 static void ptcache_job_free(void *customdata)
 {
   PointCacheJob *job = static_cast<PointCacheJob *>(customdata);
-  MEM_freeN(job->baker);
-  MEM_freeN(job);
+  MEM_delete(job->baker);
+  MEM_delete(job);
 }
 
 static int ptcache_job_break(void *customdata)
@@ -204,7 +204,7 @@ static wmOperatorStatus ptcache_bake_exec(bContext *C, wmOperator *op)
 
   PTCacheBaker *baker = ptcache_baker_create(C, op, all);
   BKE_ptcache_bake(baker);
-  MEM_freeN(baker);
+  MEM_delete(baker);
 
   return OPERATOR_FINISHED;
 }

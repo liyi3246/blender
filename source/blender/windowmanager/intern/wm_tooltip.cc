@@ -89,7 +89,7 @@ void WM_tooltip_clear(bContext *C, wmWindow *win)
       screen->tool_tip->region = nullptr;
       g_tooltip_time_closed = BLI_time_now_seconds();
     }
-    MEM_freeN(screen->tool_tip);
+    MEM_delete(screen->tool_tip);
     screen->tool_tip = nullptr;
   }
 }

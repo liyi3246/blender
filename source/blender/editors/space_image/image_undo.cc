@@ -137,9 +137,9 @@ static void ptile_free(PaintTile *ptile)
     MEM_freeN(ptile->rect.pt);
   }
   if (ptile->mask) {
-    MEM_freeN(ptile->mask);
+    MEM_delete(ptile->mask);
   }
-  MEM_freeN(ptile);
+  MEM_delete(ptile);
 }
 
 struct PaintTileMap {
@@ -565,8 +565,8 @@ static void ubuf_free(UndoImageBuf *ubuf)
     UndoImageTile *utile = ubuf->tiles[i];
     utile_decref(utile);
   }
-  MEM_freeN(ubuf->tiles);
-  MEM_freeN(ubuf);
+  MEM_delete(ubuf->tiles);
+  MEM_delete(ubuf);
   if (ubuf_post) {
     ubuf_free(ubuf_post);
   }
@@ -650,7 +650,7 @@ static void uhandle_free_list(ListBase *undo_handles)
     LISTBASE_FOREACH_MUTABLE (UndoImageBuf *, ubuf, &uh->buffers) {
       ubuf_free(ubuf);
     }
-    MEM_freeN(uh);
+    MEM_delete(uh);
   }
   BLI_listbase_clear(undo_handles);
 }

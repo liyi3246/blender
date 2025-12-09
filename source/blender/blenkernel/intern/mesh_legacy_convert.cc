@@ -190,7 +190,7 @@ static void mesh_calc_edges_mdata(const MVert * /*allvert*/,
   edge->v1 = ed->v1;
   edge->v2 = ed->v2;
 
-  MEM_freeN(edsort);
+  MEM_delete(edsort);
 
   /* set edge members of mloops */
   blender::Map<blender::OrderedEdge, int> hash;
@@ -430,7 +430,7 @@ static void bm_corners_to_loops_ex(ID *id,
         ld->level = int(logf(float(side) - 1.0f) / float(M_LN2)) + 1;
 
         if (ld->disps) {
-          MEM_freeN(ld->disps);
+          MEM_delete(ld->disps);
         }
 
         ld->disps = MEM_malloc_arrayN<float[3]>(size_t(side_sq), "converted loop mdisps");
@@ -1217,7 +1217,7 @@ static int mesh_tessface_calc(Mesh &mesh,
   }
 #endif
 
-  MEM_freeN(lindices);
+  MEM_delete(lindices);
 
   return totface;
 

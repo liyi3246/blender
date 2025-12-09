@@ -261,7 +261,7 @@ static bool configure_and_run_tracker(ImBuf *destination_ibuf,
                               dst_pixel_x,
                               dst_pixel_y);
 
-  MEM_freeN(patch_new);
+  MEM_delete(patch_new);
 
   return tracked;
 }
@@ -369,9 +369,9 @@ void BKE_tracking_refine_marker(MovieClip *clip,
   }
 
   /* Free memory used for refining */
-  MEM_freeN(search_area);
+  MEM_delete(search_area);
   if (mask) {
-    MEM_freeN(mask);
+    MEM_delete(mask);
   }
   IMB_freeImBuf(reference_ibuf);
   IMB_freeImBuf(destination_ibuf);

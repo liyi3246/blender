@@ -293,9 +293,9 @@ static void object_free_data(ID *id)
   BKE_object_free_modifiers(ob, LIB_ID_CREATE_NO_USER_REFCOUNT);
   BKE_object_free_shaderfx(ob, LIB_ID_CREATE_NO_USER_REFCOUNT);
 
-  MEM_SAFE_FREE(ob->mat);
-  MEM_SAFE_FREE(ob->matbits);
-  MEM_SAFE_FREE(ob->iuser);
+  MEM_SAFE_DELETE(ob->mat);
+  MEM_SAFE_DELETE(ob->matbits);
+  MEM_SAFE_DELETE(ob->iuser);
 
   if (ob->pose) {
     BKE_pose_free_ex(ob->pose, false);
@@ -322,15 +322,15 @@ static void object_free_data(ID *id)
   if (ob->runtime->curve_cache) {
     BKE_curve_bevelList_free(&ob->runtime->curve_cache->bev);
     if (ob->runtime->curve_cache->anim_path_accum_length) {
-      MEM_freeN(ob->runtime->curve_cache->anim_path_accum_length);
+      MEM_delete(ob->runtime->curve_cache->anim_path_accum_length);
     }
-    MEM_freeN(ob->runtime->curve_cache);
+    MEM_delete(ob->runtime->curve_cache);
     ob->runtime->curve_cache = nullptr;
   }
 
   BKE_previewimg_free(&ob->preview);
 
-  MEM_SAFE_FREE(ob->lightgroup);
+  MEM_SAFE_DELETE(ob->lightgroup);
   BKE_light_linking_delete(ob, LIB_ID_CREATE_NO_USER_REFCOUNT);
 
   BKE_lightprobe_cache_free(ob);
@@ -759,7 +759,7 @@ static void object_blend_read_data(BlendDataReader *reader, ID *id)
       BKE_modifiers_persistent_uid_init(*ob, wmd->modifier);
 
       BLI_remlink(&ob->effect, paf);
-      MEM_freeN(paf);
+      MEM_delete(paf);
 
       paf = next;
       continue;
@@ -778,7 +778,7 @@ static void object_blend_read_data(BlendDataReader *reader, ID *id)
       BKE_modifiers_persistent_uid_init(*ob, bmd->modifier);
 
       BLI_remlink(&ob->effect, paf);
-      MEM_freeN(paf);
+      MEM_delete(paf);
 
       paf = next;
       continue;
@@ -865,7 +865,7 @@ static void object_blend_read_data(BlendDataReader *reader, ID *id)
     BKE_modifier_unique_name(&ob->modifiers, (ModifierData *)hmd);
     BKE_modifiers_persistent_uid_init(*ob, hmd->modifier);
 
-    MEM_freeN(hook);
+    MEM_delete(hook);
   }
 
   BLO_read_struct(reader, ImageUser, &ob->iuser);
@@ -1130,10 +1130,10 @@ void BKE_object_free_curve_cache(Object *ob)
     BKE_displist_free(&ob->runtime->curve_cache->disp);
     BKE_curve_bevelList_free(&ob->runtime->curve_cache->bev);
     if (ob->runtime->curve_cache->anim_path_accum_length) {
-      MEM_freeN(ob->runtime->curve_cache->anim_path_accum_length);
+      MEM_delete(ob->runtime->curve_cache->anim_path_accum_length);
     }
     BKE_nurbList_free(&ob->runtime->curve_cache->deformed_nurbs);
-    MEM_freeN(ob->runtime->curve_cache);
+    MEM_delete(ob->runtime->curve_cache);
     ob->runtime->curve_cache = nullptr;
   }
 }
@@ -1626,7 +1626,7 @@ void BKE_object_free_derived_caches(Object *ob)
       else {
         BKE_libblock_free_data(data_eval, false);
         BKE_libblock_free_datablock(data_eval, 0);
-        MEM_freeN(data_eval);
+        MEM_delete(data_eval);
       }
     }
     ob->runtime->data_eval = nullptr;
@@ -3637,7 +3637,7 @@ void BKE_object_empty_draw_type_set(Object *ob, const int value)
     }
   }
   else {
-    MEM_SAFE_FREE(ob->iuser);
+    MEM_SAFE_DELETE(ob->iuser);
   }
 }
 
@@ -4571,7 +4571,7 @@ bool BKE_object_shapekey_remove(Main *bmain, Object *ob, KeyBlock *kb)
   if (kb->data) {
     MEM_freeN(kb->data);
   }
-  MEM_freeN(kb);
+  MEM_delete(kb);
 
   /* Unset active when all are freed. */
   if (BLI_listbase_is_empty(&key->block)) {

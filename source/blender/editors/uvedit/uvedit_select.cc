@@ -2733,8 +2733,8 @@ static void uv_select_linked_multi(const Scene *scene,
 
 #undef SET_SELECTION
 
-    MEM_freeN(stack);
-    MEM_freeN(flag);
+    MEM_delete(stack);
+    MEM_delete(flag);
     BM_uv_vert_map_free(vmap);
 
     if (uv_select_sync) {
@@ -5560,8 +5560,8 @@ static wmOperatorStatus uv_select_overlap(bContext *C, const bool extend)
       const uint tri_len = face_len - 2;
 
       if (face_len_alloc < face_len) {
-        MEM_freeN(uv_verts);
-        MEM_freeN(indices);
+        MEM_delete(uv_verts);
+        MEM_delete(indices);
         uv_verts = static_cast<float (*)[2]>(
             MEM_mallocN(sizeof(*uv_verts) * face_len, "UvOverlapCoords"));
         indices = static_cast<uint(*)[3]>(
@@ -5611,8 +5611,8 @@ static wmOperatorStatus uv_select_overlap(bContext *C, const bool extend)
 
   BLI_memarena_free(arena);
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(uv_verts);
-  MEM_freeN(indices);
+  MEM_delete(uv_verts);
+  MEM_delete(indices);
 
   BLI_bvhtree_balance(uv_tree);
 
@@ -5737,7 +5737,7 @@ static wmOperatorStatus uv_select_overlap(bContext *C, const bool extend)
   BLI_bvhtree_free(uv_tree);
   BLI_bvhtree_free(probe_tree);
 
-  MEM_freeN(overlap_data);
+  MEM_delete(overlap_data);
 
   return OPERATOR_FINISHED;
 }
@@ -6425,12 +6425,12 @@ static wmOperatorStatus uv_select_similar_island_exec(bContext *C, wmOperator *o
 
   BLI_assert(tot_island_index == island_list_len);
   for (int i = 0; i < island_list_len; i++) {
-    MEM_SAFE_FREE(island_array[i]->faces);
-    MEM_SAFE_FREE(island_array[i]);
+    MEM_SAFE_DELETE(island_array[i]->faces);
+    MEM_SAFE_DELETE(island_array[i]);
   }
 
-  MEM_SAFE_FREE(island_array);
-  MEM_SAFE_FREE(island_list_ptr);
+  MEM_SAFE_DELETE(island_array);
+  MEM_SAFE_DELETE(island_list_ptr);
   blender::kdtree_1d_free(tree_1d);
 
   return OPERATOR_FINISHED;

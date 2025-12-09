@@ -217,7 +217,7 @@ void *BLI_linklist_pop(LinkNode **listp)
   void *link = (*listp)->link;
   LinkNode *next = (*listp)->next;
 
-  MEM_freeN(*listp);
+  MEM_delete(*listp);
 
   *listp = next;
   return link;
@@ -260,7 +260,7 @@ void BLI_linklist_free(LinkNode *list, LinkNodeFreeFP freefunc)
     if (freefunc) {
       freefunc(list->link);
     }
-    MEM_freeN(list);
+    MEM_delete(list);
 
     list = next;
   }
@@ -286,7 +286,7 @@ void BLI_linklist_freeN(LinkNode *list)
     LinkNode *next = list->next;
 
     MEM_freeN(list->link);
-    MEM_freeN(list);
+    MEM_delete(list);
 
     list = next;
   }

@@ -118,7 +118,7 @@ static void bli_windows_get_module_version(const char *file, char *buffer, size_
         }
       }
     }
-    MEM_freeN(verData);
+    MEM_delete(verData);
   }
 }
 
@@ -248,7 +248,7 @@ static bool BLI_windows_system_backtrace_run_trace(FILE *fp, HANDLE hThread, PCO
       break;
     }
   }
-  MEM_freeN(symbolinfo);
+  MEM_delete(symbolinfo);
   fprintf(fp, "\n\n");
   return result;
 }

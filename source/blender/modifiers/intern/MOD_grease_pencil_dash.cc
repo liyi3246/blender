@@ -77,7 +77,7 @@ static void free_data(ModifierData *md)
   auto *dmd = reinterpret_cast<GreasePencilDashModifierData *>(md);
   modifier::greasepencil::free_influence_data(&dmd->influence);
 
-  MEM_SAFE_FREE(dmd->segments_array);
+  MEM_SAFE_DELETE(dmd->segments_array);
 }
 
 static void foreach_ID_link(ModifierData *md, Object *ob, IDWalkFunc walk, void *user_data)

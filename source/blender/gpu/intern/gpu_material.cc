@@ -115,7 +115,7 @@ struct GPUMaterial {
       GPU_uniformbuf_free(ubo);
     }
     if (coba_builder != nullptr) {
-      MEM_freeN(coba_builder);
+      MEM_delete(coba_builder);
     }
     if (coba_tex != nullptr) {
       GPU_texture_free(coba_tex);
@@ -496,7 +496,7 @@ static void gpu_material_ramp_texture_build(GPUMaterial *mat)
                                               GPU_TEXTURE_USAGE_SHADER_READ,
                                               (float *)builder->pixels);
 
-  MEM_freeN(builder);
+  MEM_delete(builder);
   mat->coba_builder = nullptr;
 }
 
@@ -515,7 +515,7 @@ static void gpu_material_sky_texture_build(GPUMaterial *mat)
                                              GPU_TEXTURE_USAGE_SHADER_READ,
                                              (float *)mat->sky_builder->pixels);
 
-  MEM_freeN(mat->sky_builder);
+  MEM_delete(mat->sky_builder);
   mat->sky_builder = nullptr;
 }
 

@@ -963,7 +963,7 @@ static void version_nodes_insert_item(bNodeTreeInterfacePanel &parent,
   parent.items()[position] = &socket.item;
 
   if (old_items.data()) {
-    MEM_freeN(old_items.data());
+    MEM_delete(old_items.data());
   }
 }
 
@@ -1500,22 +1500,22 @@ void blo_do_versions_400(FileData *fd, Library * /*lib*/, Main *bmain)
      * but have to be freed after loading and versioning. */
     FOREACH_NODETREE_BEGIN (bmain, ntree, id) {
       LISTBASE_FOREACH_MUTABLE (bNodeSocket *, legacy_socket, &ntree->inputs_legacy) {
-        MEM_SAFE_FREE(legacy_socket->default_attribute_name);
+        MEM_SAFE_DELETE(legacy_socket->default_attribute_name);
         MEM_SAFE_FREE(legacy_socket->default_value);
         if (legacy_socket->prop) {
           IDP_FreeProperty(legacy_socket->prop);
         }
         MEM_delete(legacy_socket->runtime);
-        MEM_freeN(legacy_socket);
+        MEM_delete(legacy_socket);
       }
       LISTBASE_FOREACH_MUTABLE (bNodeSocket *, legacy_socket, &ntree->outputs_legacy) {
-        MEM_SAFE_FREE(legacy_socket->default_attribute_name);
+        MEM_SAFE_DELETE(legacy_socket->default_attribute_name);
         MEM_SAFE_FREE(legacy_socket->default_value);
         if (legacy_socket->prop) {
           IDP_FreeProperty(legacy_socket->prop);
         }
         MEM_delete(legacy_socket->runtime);
-        MEM_freeN(legacy_socket);
+        MEM_delete(legacy_socket);
       }
       BLI_listbase_clear(&ntree->inputs_legacy);
       BLI_listbase_clear(&ntree->outputs_legacy);

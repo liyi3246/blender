@@ -204,7 +204,7 @@ static void paint_curve_free_data(ID *id)
 {
   PaintCurve *paint_curve = (PaintCurve *)id;
 
-  MEM_SAFE_FREE(paint_curve->points);
+  MEM_SAFE_DELETE(paint_curve->points);
   paint_curve->tot_points = 0;
 }
 
@@ -1405,7 +1405,7 @@ void BKE_palette_color_remove(Palette *palette, PaletteColor *color)
     palette->active_color = 0;
   }
 
-  MEM_freeN(color);
+  MEM_delete(color);
 }
 
 void BKE_palette_clear(Palette *palette)
@@ -1632,7 +1632,7 @@ bool BKE_palette_from_hash(Main *bmain, GHash *color_table, const char *name)
   }
 
   if (totpal > 0) {
-    MEM_SAFE_FREE(color_array);
+    MEM_SAFE_DELETE(color_array);
   }
 
   return done;
@@ -2248,7 +2248,7 @@ void BKE_sculptsession_free_deformMats(SculptSession *ss)
 void BKE_sculptsession_free_vwpaint_data(SculptSession *ss)
 {
   if (ss->mode_type == OB_MODE_WEIGHT_PAINT) {
-    MEM_SAFE_FREE(ss->mode.wpaint.alpha_weight);
+    MEM_SAFE_DELETE(ss->mode.wpaint.alpha_weight);
     if (!ss->mode.wpaint.dvert_prev.is_empty()) {
       BKE_defvert_array_free_elems(ss->mode.wpaint.dvert_prev.data(),
                                    ss->mode.wpaint.dvert_prev.size());
@@ -2362,7 +2362,7 @@ SculptSession::~SculptSession()
 
   BKE_sculptsession_free_vwpaint_data(this);
 
-  MEM_SAFE_FREE(this->last_paint_canvas_key);
+  MEM_SAFE_DELETE(this->last_paint_canvas_key);
 }
 
 ActiveVert SculptSession::active_vert() const
@@ -2697,12 +2697,12 @@ static void sculpt_update_object(Depsgraph *depsgraph,
       if (ss.last_paint_canvas_key == nullptr ||
           !STREQ(paint_canvas_key, ss.last_paint_canvas_key))
       {
-        MEM_SAFE_FREE(ss.last_paint_canvas_key);
+        MEM_SAFE_DELETE(ss.last_paint_canvas_key);
         ss.last_paint_canvas_key = paint_canvas_key;
         BKE_pbvh_mark_rebuild_pixels(pbvh);
       }
       else {
-        MEM_freeN(paint_canvas_key);
+        MEM_delete(paint_canvas_key);
       }
     }
 

@@ -152,7 +152,7 @@ static void clg_str_init(CLogStringBuf *cstr, char *buf_stack, uint buf_stack_le
 static void clg_str_free(CLogStringBuf *cstr)
 {
   if (cstr->is_alloc) {
-    MEM_freeN(cstr->data);
+    MEM_delete(cstr->data);
   }
 }
 
@@ -277,7 +277,7 @@ static void clg_str_indent_multiline(CLogStringBuf *cstr, const uint indent_len)
   }
 
   if (old_is_alloc) {
-    MEM_freeN(old_data);
+    MEM_delete(old_data);
   }
 }
 
@@ -391,7 +391,7 @@ static bool clg_ctx_filter_check(CLogContext *ctx, const char *identifier)
         char *match = MEM_calloc_arrayN<char>(len - 1, __func__);
         memcpy(match, flt->match + 1, len - 2);
         const bool success = (strstr(identifier, match) != nullptr);
-        MEM_freeN(match);
+        MEM_delete(match);
         if (success) {
           return (bool)i;
         }
@@ -837,7 +837,7 @@ static void CLG_ctx_free(CLogContext *ctx)
   while (ctx->types != nullptr) {
     CLG_LogType *item = ctx->types;
     ctx->types = item->next;
-    MEM_freeN(item);
+    MEM_delete(item);
   }
 
   for (CLG_LogRef *ref = *clg_all_refs_p(); ref; ref = ref->next) {
@@ -848,13 +848,13 @@ static void CLG_ctx_free(CLogContext *ctx)
     while (ctx->filters[i] != nullptr) {
       CLG_IDFilter *item = ctx->filters[i];
       ctx->filters[i] = item->next;
-      MEM_freeN(item);
+      MEM_delete(item);
     }
   }
 #ifdef WITH_CLOG_PTHREADS
   pthread_mutex_destroy(&ctx->types_lock);
 #endif
-  MEM_freeN(ctx);
+  MEM_delete(ctx);
 }
 
 /** \} */

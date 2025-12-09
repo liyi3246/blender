@@ -462,7 +462,7 @@ static void rna_userdef_extension_repo_access_token_set(PointerRNA *ptr, const c
 {
   bUserExtensionRepo *repo = (bUserExtensionRepo *)ptr->data;
   if (repo->access_token) {
-    MEM_freeN(repo->access_token);
+    MEM_delete(repo->access_token);
   }
   repo->access_token = value[0] ? BLI_strdup(value) : nullptr;
 }

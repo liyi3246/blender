@@ -183,7 +183,7 @@ static void task_mempool_iter_tls_reduce(const void *__restrict /*userdata*/,
 static void task_mempool_iter_tls_free(const void * /*userdata*/, void *__restrict userdata_chunk)
 {
   TaskMemPool_Chunk *task_data = (TaskMemPool_Chunk *)userdata_chunk;
-  MEM_freeN(task_data->accumulate_items);
+  MEM_delete(task_data->accumulate_items);
 }
 
 TEST(task, MempoolIterTLS)
@@ -226,7 +226,7 @@ TEST(task, MempoolIterTLS)
   EXPECT_EQ(number_accum, (ITEMS_NUM * (ITEMS_NUM + 1)) / 2);
 
   BLI_freelistN(tls_data.accumulate_items);
-  MEM_freeN(tls_data.accumulate_items);
+  MEM_delete(tls_data.accumulate_items);
 
   BLI_mempool_destroy(mempool);
   BLI_threadapi_exit();

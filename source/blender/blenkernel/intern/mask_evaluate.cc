@@ -479,11 +479,11 @@ void BKE_mask_spline_feather_collapse_inner_loops(MaskSpline *spline,
   /* free buckets */
   for (int i = 0; i < tot_bucket; i++) {
     if (buckets[i].segments) {
-      MEM_freeN(buckets[i].segments);
+      MEM_delete(buckets[i].segments);
     }
   }
 
-  MEM_freeN(buckets);
+  MEM_delete(buckets);
 
 #undef BUCKET_INDEX
 }

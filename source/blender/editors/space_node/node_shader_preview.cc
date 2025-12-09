@@ -743,7 +743,7 @@ static void shader_preview_free(void *customdata)
 {
   ShaderNodesPreviewJob *job_data = static_cast<ShaderNodesPreviewJob *>(customdata);
   for (bNodeTreePath *path : job_data->treepath_copy) {
-    MEM_freeN(path);
+    MEM_delete(path);
   }
   job_data->treepath_copy.clear();
   job_data->tree_previews->rendering = false;

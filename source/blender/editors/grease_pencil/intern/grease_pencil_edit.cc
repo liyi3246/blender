@@ -5189,7 +5189,7 @@ static void join_object_with_active(Main &bmain,
       LISTBASE_FOREACH (GreasePencilLayerMask *, dst_mask, &layer.masks) {
         const StringRefNull *new_mask_name = layer_name_map.lookup_ptr(dst_mask->layer_name);
         if (new_mask_name) {
-          MEM_SAFE_FREE(dst_mask->layer_name);
+          MEM_SAFE_DELETE(dst_mask->layer_name);
           dst_mask->layer_name = BLI_strdup(new_mask_name->c_str());
         }
       }

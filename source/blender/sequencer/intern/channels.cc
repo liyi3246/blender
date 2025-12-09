@@ -53,7 +53,7 @@ void channels_duplicate(ListBase *channels_dst, ListBase *channels_src)
 void channels_free(ListBase *channels)
 {
   LISTBASE_FOREACH_MUTABLE (SeqTimelineChannel *, channel, channels) {
-    MEM_freeN(channel);
+    MEM_delete(channel);
   }
 }
 

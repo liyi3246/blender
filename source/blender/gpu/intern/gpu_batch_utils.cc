@@ -106,8 +106,8 @@ blender::gpu::Batch *GPU_batch_tris_from_poly_2d_encoded(const uchar *polys_flat
   }
   blender::gpu::IndexBuf *indexbuf = GPU_indexbuf_build(&elb);
 
-  MEM_freeN(tris);
-  MEM_freeN(verts);
+  MEM_delete(tris);
+  MEM_delete(verts);
 
   return GPU_batch_create_ex(
       GPU_PRIM_TRIS, vbo, indexbuf, GPU_BATCH_OWNS_VBO | GPU_BATCH_OWNS_INDEX);
@@ -211,7 +211,7 @@ blender::gpu::Batch *GPU_batch_wire_from_poly_2d_encoded(const uchar *polys_flat
     }
   }
   BLI_assert(vbo_len_capacity == GPU_vertbuf_raw_used(&pos_step));
-  MEM_freeN(lines);
+  MEM_delete(lines);
   return GPU_batch_create_ex(GPU_PRIM_LINES, vbo, nullptr, GPU_BATCH_OWNS_VBO);
 }
 

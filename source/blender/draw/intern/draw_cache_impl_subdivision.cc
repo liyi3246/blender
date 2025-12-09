@@ -231,8 +231,8 @@ static bool draw_subdiv_cache_need_face_data(const DRWSubdivCache &cache)
 static void draw_subdiv_cache_free_material_data(DRWSubdivCache &cache)
 {
   GPU_VERTBUF_DISCARD_SAFE(cache.face_mat_offset);
-  MEM_SAFE_FREE(cache.mat_start);
-  MEM_SAFE_FREE(cache.mat_end);
+  MEM_SAFE_DELETE(cache.mat_start);
+  MEM_SAFE_DELETE(cache.mat_end);
 }
 
 static void draw_subdiv_free_edit_mode_cache(DRWSubdivCache &cache)
@@ -250,9 +250,9 @@ void draw_subdiv_cache_free(DRWSubdivCache &cache)
   GPU_VERTBUF_DISCARD_SAFE(cache.face_ptex_offset_buffer);
   GPU_VERTBUF_DISCARD_SAFE(cache.subdiv_face_offset_buffer);
   GPU_VERTBUF_DISCARD_SAFE(cache.extra_coarse_face_data);
-  MEM_SAFE_FREE(cache.subdiv_loop_subdiv_vert_index);
-  MEM_SAFE_FREE(cache.subdiv_loop_subdiv_edge_index);
-  MEM_SAFE_FREE(cache.subdiv_loop_face_index);
+  MEM_SAFE_DELETE(cache.subdiv_loop_subdiv_vert_index);
+  MEM_SAFE_DELETE(cache.subdiv_loop_subdiv_edge_index);
+  MEM_SAFE_DELETE(cache.subdiv_loop_face_index);
   cache.subdiv_face_offset = {};
   GPU_VERTBUF_DISCARD_SAFE(cache.subdiv_vert_face_adjacency_offsets);
   GPU_VERTBUF_DISCARD_SAFE(cache.subdiv_vert_face_adjacency);
@@ -746,7 +746,7 @@ static void build_vert_face_adjacency_maps(DRWSubdivCache &cache)
     }
   }
 
-  MEM_freeN(tmp_set_faces);
+  MEM_delete(tmp_set_faces);
 }
 
 static bool draw_subdiv_build_cache(DRWSubdivCache &cache,
@@ -853,9 +853,9 @@ static bool draw_subdiv_build_cache(DRWSubdivCache &cache,
   }
 
   /* Cleanup. */
-  MEM_SAFE_FREE(cache_building_context.vert_origindex_map);
-  MEM_SAFE_FREE(cache_building_context.edge_origindex_map);
-  MEM_SAFE_FREE(cache_building_context.edge_draw_flag_map);
+  MEM_SAFE_DELETE(cache_building_context.vert_origindex_map);
+  MEM_SAFE_DELETE(cache_building_context.edge_origindex_map);
+  MEM_SAFE_DELETE(cache_building_context.edge_draw_flag_map);
 
   return true;
 }
@@ -1574,7 +1574,7 @@ static void draw_subdiv_cache_ensure_mat_offsets(DRWSubdivCache &cache,
   cache.mat_start = mat_start;
   cache.mat_end = mat_end;
 
-  MEM_freeN(per_face_mat_offset);
+  MEM_delete(per_face_mat_offset);
 }
 
 /**

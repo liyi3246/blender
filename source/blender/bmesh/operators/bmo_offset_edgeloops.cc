@@ -126,7 +126,7 @@ void bmo_offset_edgeloops_exec(BMesh *bm, BMOperator *op)
 
   /* possible but unlikely we have no mixed vertices */
   if (UNLIKELY(STACK_SIZE(verts) == 0)) {
-    MEM_freeN(verts);
+    MEM_delete(verts);
     return;
   }
 
@@ -259,7 +259,7 @@ void bmo_offset_edgeloops_exec(BMesh *bm, BMOperator *op)
   }
 #endif
 
-  MEM_freeN(verts);
+  MEM_delete(verts);
 
   BMO_slot_buffer_from_enabled_flag(bm, op, op->slots_out, "edges.out", BM_EDGE, ELE_NEW);
 }

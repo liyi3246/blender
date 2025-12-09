@@ -143,7 +143,7 @@ void lineart_mem_destroy(LineartStaticMemPool *smp)
   while (LineartStaticMemPoolNode *smpn = static_cast<LineartStaticMemPoolNode *>(
              BLI_pophead(&smp->pools)))
   {
-    MEM_freeN(smpn);
+    MEM_delete(smpn);
   }
 }
 

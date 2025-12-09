@@ -267,7 +267,7 @@ static bool actkeys_is_key_at_position(bAnimContext *ac, float region_x, float r
       ac, filter, region_x, region_y, &ale, &selx, &frame, &found, &is_selected);
 
   if (ale != nullptr) {
-    MEM_freeN(ale);
+    MEM_delete(ale);
   }
   return found;
 }
@@ -2037,7 +2037,7 @@ static wmOperatorStatus mouse_action_keys(bAnimContext *ac,
     ANIM_animdata_update(ac, &anim_data);
 
     /* free this channel */
-    MEM_freeN(ale);
+    MEM_delete(ale);
   }
 
   return ret_value;

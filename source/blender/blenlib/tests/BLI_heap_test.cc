@@ -94,7 +94,7 @@ TEST(heap, RangeRemove)
   }
   EXPECT_TRUE(BLI_heap_is_empty(heap));
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(nodes);
+  MEM_delete(nodes);
 }
 
 TEST(heap, Duplicates)
@@ -125,7 +125,7 @@ static void random_heap_helper(const int items_total, const int random_seed)
   }
   EXPECT_TRUE(BLI_heap_is_empty(heap));
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(values);
+  MEM_delete(values);
 }
 
 TEST(heap, Rand1)
@@ -159,7 +159,7 @@ TEST(heap, ReInsertSimple)
 
   EXPECT_TRUE(BLI_heap_is_empty(heap));
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(nodes);
+  MEM_delete(nodes);
 }
 
 static void random_heap_reinsert_helper(const int items_total, const int random_seed)
@@ -184,7 +184,7 @@ static void random_heap_reinsert_helper(const int items_total, const int random_
   }
   EXPECT_TRUE(BLI_heap_is_empty(heap));
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(nodes);
+  MEM_delete(nodes);
 }
 
 TEST(heap, ReInsertRandom1)

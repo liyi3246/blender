@@ -137,7 +137,7 @@ static int imb_save_dpx_cineon(ImBuf *ibuf, const char *filepath, int use_cineon
 
     rvalue = (logImageSetDataRGBA(logImage, fbuf, 1) == 0);
 
-    MEM_freeN(fbuf);
+    MEM_delete(fbuf);
   }
   else {
     if (ibuf->byte_buffer.data == nullptr) {
@@ -164,7 +164,7 @@ static int imb_save_dpx_cineon(ImBuf *ibuf, const char *filepath, int use_cineon
       }
     }
     rvalue = (logImageSetDataRGBA(logImage, fbuf, 0) == 0);
-    MEM_freeN(fbuf);
+    MEM_delete(fbuf);
   }
 
   logImageClose(logImage);

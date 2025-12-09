@@ -387,7 +387,7 @@ static wmOperatorStatus geometry_attribute_add_invoke(bContext *C,
       RNA_property_enum_set(op->ptr, prop, items[0].value);
     }
     if (free) {
-      MEM_freeN(items);
+      MEM_delete(items);
     }
   }
   return WM_operator_props_popup_confirm_ex(

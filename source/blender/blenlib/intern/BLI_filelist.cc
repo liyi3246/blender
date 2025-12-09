@@ -179,7 +179,7 @@ static void bli_builddir(BuildDirCtx *dir_ctx, const char *dirname)
         dir_ctx->files = (direntry *)tmp;
       }
       else { /* Reallocation may fail. */
-        MEM_freeN(dir_ctx->files);
+        MEM_delete(dir_ctx->files);
         dir_ctx->files = nullptr;
       }
     }
@@ -431,10 +431,10 @@ void BLI_filelist_duplicate(direntry **dest_filelist,
 void BLI_filelist_entry_free(direntry *entry)
 {
   if (entry->relname) {
-    MEM_freeN(entry->relname);
+    MEM_delete(entry->relname);
   }
   if (entry->path) {
-    MEM_freeN(entry->path);
+    MEM_delete(entry->path);
   }
 }
 
@@ -446,6 +446,6 @@ void BLI_filelist_free(direntry *filelist, const uint nrentries)
   }
 
   if (filelist != nullptr) {
-    MEM_freeN(filelist);
+    MEM_delete(filelist);
   }
 }

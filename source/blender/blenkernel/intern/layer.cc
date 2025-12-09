@@ -93,7 +93,7 @@ static void layer_collection_free(ViewLayer *view_layer, LayerCollection *lc)
 
   LISTBASE_FOREACH_MUTABLE (LayerCollection *, nlc, &lc->layer_collections) {
     layer_collection_free(view_layer, nlc);
-    MEM_freeN(nlc);
+    MEM_delete(nlc);
   }
   BLI_listbase_clear(&lc->layer_collections);
 }
@@ -252,7 +252,8 @@ void BKE_view_layer_free_ex(ViewLayer *view_layer, const bool do_id_user)
   BLI_freelistN(&view_layer->lightgroups);
   view_layer->active_lightgroup = nullptr;
 
-  /* Cannot use MEM_SAFE_FREE, as #SceneStats type is only forward-declared in `DNA_layer_types.h`
+  /* Cannot use MEM_SAFE_DELETE, as #SceneStats type is only forward-declared in
+   * `DNA_layer_types.h`
    */
   if (view_layer->stats) {
     MEM_freeN(static_cast<void *>(view_layer->stats));
@@ -268,9 +269,9 @@ void BKE_view_layer_free_ex(ViewLayer *view_layer, const bool do_id_user)
     IDP_FreeProperty_ex(view_layer->system_properties, do_id_user);
   }
 
-  MEM_SAFE_FREE(view_layer->object_bases_array);
+  MEM_SAFE_DELETE(view_layer->object_bases_array);
 
-  MEM_freeN(view_layer);
+  MEM_delete(view_layer);
 }
 
 void BKE_view_layer_free_object_content(ViewLayer *view_layer)
@@ -283,7 +284,7 @@ void BKE_view_layer_free_object_content(ViewLayer *view_layer)
 
   LISTBASE_FOREACH_MUTABLE (LayerCollection *, lc, &view_layer->layer_collections) {
     layer_collection_free(view_layer, lc);
-    MEM_freeN(lc);
+    MEM_delete(lc);
   }
   BLI_listbase_clear(&view_layer->layer_collections);
 }
@@ -973,7 +974,7 @@ static void layer_collection_resync_unused_layers_free(ViewLayer *view_layer,
 
     /* We do not want to go recursive here, this is handled through the LayerCollectionResync data
      * wrapper. */
-    MEM_freeN(layer_resync->layer);
+    MEM_delete(layer_resync->layer);
     layer_resync->layer = nullptr;
     layer_resync->collection = nullptr;
     layer_resync->is_usable = false;
@@ -1356,7 +1357,7 @@ bool BKE_layer_collection_sync(const Scene *scene, ViewLayer *view_layer)
 #endif
 
   /* Free cache. */
-  MEM_SAFE_FREE(view_layer->object_bases_array);
+  MEM_SAFE_DELETE(view_layer->object_bases_array);
 
   /* Create object to base hash if it does not exist yet. */
   if (!view_layer->object_bases_hash) {
@@ -1490,7 +1491,7 @@ bool BKE_main_collection_sync_remap(const Main *bmain)
        scene = static_cast<Scene *>(scene->id.next))
   {
     LISTBASE_FOREACH (ViewLayer *, view_layer, &scene->view_layers) {
-      MEM_SAFE_FREE(view_layer->object_bases_array);
+      MEM_SAFE_DELETE(view_layer->object_bases_array);
 
       MEM_delete(view_layer->object_bases_hash);
       view_layer->object_bases_hash = nullptr;
@@ -2381,7 +2382,7 @@ static void layer_eval_view_layer(Depsgraph *depsgraph, Scene *scene, ViewLayer 
   /* Create array of bases, for fast index-based lookup. */
   BKE_view_layer_synced_ensure(scene, view_layer);
   const int num_object_bases = BLI_listbase_count(BKE_view_layer_object_bases_get(view_layer));
-  MEM_SAFE_FREE(view_layer->object_bases_array);
+  MEM_SAFE_DELETE(view_layer->object_bases_array);
   view_layer->object_bases_array = MEM_malloc_arrayN<Base *>(size_t(num_object_bases),
                                                              "view_layer->object_bases_array");
   int base_index = 0;
@@ -2763,7 +2764,7 @@ void BKE_lightgroup_membership_set(LightgroupMembership **lgm, const char *name)
   }
   else {
     if (*lgm != nullptr) {
-      MEM_freeN(*lgm);
+      MEM_delete(*lgm);
       *lgm = nullptr;
     }
   }

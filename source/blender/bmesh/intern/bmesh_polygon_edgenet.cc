@@ -702,10 +702,10 @@ bool BM_face_split_edgenet(BMesh *bm,
     *r_face_arr = std::move(face_arr);
   }
 
-  MEM_freeN(edge_order);
-  MEM_freeN(face_verts);
-  MEM_freeN(face_edges);
-  MEM_freeN(vert_queue);
+  MEM_delete(edge_order);
+  MEM_delete(face_verts);
+  MEM_delete(face_edges);
+  MEM_delete(vert_queue);
 
   return true;
 }

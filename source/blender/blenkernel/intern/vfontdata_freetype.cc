@@ -51,7 +51,7 @@ VFontData *BKE_vfontdata_from_freetypefont(PackedFile *pf)
   char *name = BLF_display_name_from_id(fontid);
   STRNCPY(vfd->name, name);
   /* BLF_display_name result must be freed. */
-  MEM_freeN(name);
+  MEM_delete(name);
 
   BLI_str_utf8_invalid_strip(vfd->name, ARRAY_SIZE(vfd->name));
 
@@ -131,7 +131,7 @@ VChar *BKE_vfontdata_char_from_freetypefont(VFont *vfont, uint character)
   {
     /* Free but add to the character cache to prevent future lookups
      * from attempting to load the font again. */
-    MEM_freeN(che);
+    MEM_delete(che);
     che = nullptr;
   }
 

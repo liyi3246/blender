@@ -112,7 +112,7 @@ void MOD_get_texture_coords(MappingInfoModifierData *dmd,
         }
       }
 
-      MEM_freeN(done);
+      MEM_delete(done);
       return;
     }
 

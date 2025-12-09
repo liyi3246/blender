@@ -480,12 +480,12 @@ static void add_verts_to_dgroups(ReportList *reports,
   ED_mesh_mirror_spatial_table_end(ob);
 
   /* free the memory allocated */
-  MEM_freeN(bonelist);
-  MEM_freeN(dgrouplist);
-  MEM_freeN(dgroupflip);
-  MEM_freeN(root);
-  MEM_freeN(tip);
-  MEM_freeN(selected);
+  MEM_delete(bonelist);
+  MEM_delete(dgrouplist);
+  MEM_delete(dgroupflip);
+  MEM_delete(root);
+  MEM_delete(tip);
+  MEM_delete(selected);
 }
 
 void ED_object_vgroup_calc_from_armature(ReportList *reports,

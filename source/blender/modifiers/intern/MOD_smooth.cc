@@ -77,7 +77,7 @@ static void smoothModifier_do(
 
   uint *accumulated_vecs_count = MEM_calloc_arrayN<uint>(verts_num, __func__);
   if (!accumulated_vecs_count) {
-    MEM_freeN(accumulated_vecs);
+    MEM_delete(accumulated_vecs);
     return;
   }
 
@@ -161,8 +161,8 @@ static void smoothModifier_do(
     }
   }
 
-  MEM_freeN(accumulated_vecs);
-  MEM_freeN(accumulated_vecs_count);
+  MEM_delete(accumulated_vecs);
+  MEM_delete(accumulated_vecs_count);
 }
 
 static void deform_verts(ModifierData *md,

@@ -164,7 +164,7 @@ void rna_freelistN(ListBase *listbase)
 
   for (link = static_cast<Link *>(listbase->first); link; link = next) {
     next = link->next;
-    MEM_freeN(link);
+    MEM_delete(link);
   }
 
   listbase->first = listbase->last = nullptr;
@@ -888,7 +888,7 @@ void RNA_free(BlenderRNA *brna)
 
     rna_freelistN(&brna->structs);
 
-    MEM_freeN(brna);
+    MEM_delete(brna);
   }
   else {
     for (srna = static_cast<StructRNA *>(brna->structs.first); srna; srna = nextsrna) {
@@ -5133,13 +5133,13 @@ void RNA_def_struct_free_pointers(BlenderRNA *brna, StructRNA *srna)
           brna->structs_map->remove(srna->identifier);
         }
       }
-      MEM_freeN(srna->identifier);
+      MEM_delete(srna->identifier);
     }
     if (srna->name) {
-      MEM_freeN(srna->name);
+      MEM_delete(srna->name);
     }
     if (srna->description) {
-      MEM_freeN(srna->description);
+      MEM_delete(srna->description);
     }
   }
 }
@@ -5160,10 +5160,10 @@ void RNA_def_func_free_pointers(FunctionRNA *func)
 {
   if (func->flag & FUNC_FREE_POINTERS) {
     if (func->identifier) {
-      MEM_freeN(func->identifier);
+      MEM_delete(func->identifier);
     }
     if (func->description) {
-      MEM_freeN(func->description);
+      MEM_delete(func->description);
     }
   }
 }
@@ -5277,40 +5277,40 @@ void RNA_def_property_free_pointers(PropertyRNA *prop)
     }
 
     if (prop->identifier) {
-      MEM_freeN(prop->identifier);
+      MEM_delete(prop->identifier);
     }
     if (prop->name) {
-      MEM_freeN(prop->name);
+      MEM_delete(prop->name);
     }
     if (prop->description) {
-      MEM_freeN(prop->description);
+      MEM_delete(prop->description);
     }
     if (prop->py_data) {
       MEM_freeN(prop->py_data);
     }
     if (prop->deprecated) {
-      MEM_freeN(prop->deprecated);
+      MEM_delete(prop->deprecated);
     }
 
     switch (prop->type) {
       case PROP_BOOLEAN: {
         BoolPropertyRNA *bprop = (BoolPropertyRNA *)prop;
         if (bprop->defaultarray) {
-          MEM_freeN(bprop->defaultarray);
+          MEM_delete(bprop->defaultarray);
         }
         break;
       }
       case PROP_INT: {
         IntPropertyRNA *iprop = (IntPropertyRNA *)prop;
         if (iprop->defaultarray) {
-          MEM_freeN(iprop->defaultarray);
+          MEM_delete(iprop->defaultarray);
         }
         break;
       }
       case PROP_FLOAT: {
         FloatPropertyRNA *fprop = (FloatPropertyRNA *)prop;
         if (fprop->defaultarray) {
-          MEM_freeN(fprop->defaultarray);
+          MEM_delete(fprop->defaultarray);
         }
         break;
       }
@@ -5319,25 +5319,25 @@ void RNA_def_property_free_pointers(PropertyRNA *prop)
 
         for (a = 0; a < eprop->totitem; a++) {
           if (eprop->item[a].identifier) {
-            MEM_freeN(eprop->item[a].identifier);
+            MEM_delete(eprop->item[a].identifier);
           }
           if (eprop->item[a].name) {
-            MEM_freeN(eprop->item[a].name);
+            MEM_delete(eprop->item[a].name);
           }
           if (eprop->item[a].description) {
-            MEM_freeN(eprop->item[a].description);
+            MEM_delete(eprop->item[a].description);
           }
         }
 
         if (eprop->item) {
-          MEM_freeN(eprop->item);
+          MEM_delete(eprop->item);
         }
         break;
       }
       case PROP_STRING: {
         StringPropertyRNA *sprop = (StringPropertyRNA *)prop;
         if (sprop->defaultvalue) {
-          MEM_freeN(sprop->defaultvalue);
+          MEM_delete(sprop->defaultvalue);
         }
         break;
       }

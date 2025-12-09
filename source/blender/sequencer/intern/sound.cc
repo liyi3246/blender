@@ -234,7 +234,7 @@ void sound_equalizermodifier_remove_graph(SoundEqualizerModifierData *semd,
                                           EQCurveMappingData *eqcmd)
 {
   BLI_remlink_safe(&semd->graphics, eqcmd);
-  MEM_freeN(eqcmd);
+  MEM_delete(eqcmd);
 }
 
 void sound_equalizermodifier_init_data(StripModifierData *smd)
@@ -249,11 +249,11 @@ void sound_equalizermodifier_free(StripModifierData *smd)
   SoundEqualizerModifierData *semd = (SoundEqualizerModifierData *)smd;
   LISTBASE_FOREACH_MUTABLE (EQCurveMappingData *, eqcmd, &semd->graphics) {
     BKE_curvemapping_free_data(&eqcmd->curve_mapping);
-    MEM_freeN(eqcmd);
+    MEM_delete(eqcmd);
   }
   BLI_listbase_clear(&semd->graphics);
   if (smd->runtime.last_buf) {
-    MEM_freeN(smd->runtime.last_buf);
+    MEM_delete(smd->runtime.last_buf);
   }
 }
 
@@ -329,7 +329,7 @@ void *sound_equalizermodifier_recreator(Strip *strip,
       smd->runtime.last_buf != nullptr &&
       std::memcmp(buf, smd->runtime.last_buf, SOUND_EQUALIZER_SIZE_DEFINITION) == 0)
   {
-    MEM_freeN(buf);
+    MEM_delete(buf);
     return smd->runtime.last_sound_out;
   }
 

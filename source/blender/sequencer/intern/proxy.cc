@@ -491,7 +491,7 @@ bool proxy_rebuild_context(Main *bmain,
                                                          build_only_on_bad_performance);
       }
       if (!context->proxy_builder) {
-        MEM_freeN(context);
+        MEM_delete(context);
         return false;
       }
     }
@@ -593,7 +593,7 @@ void proxy_rebuild_finish(IndexBuildContext *context, bool stop)
 
   seq_free_strip_recurse(nullptr, context->strip, true);
 
-  MEM_freeN(context);
+  MEM_delete(context);
 }
 
 void proxy_set(Strip *strip, bool value)

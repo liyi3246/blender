@@ -305,7 +305,7 @@ static BArrayCustomData *um_arraystore_cd_create(CustomData *cdata,
 
 #  ifdef USE_ARRAY_STORE_RLE
       if (use_rle) {
-        MEM_freeN(data_enc);
+        MEM_delete(data_enc);
       }
 #  endif
 
@@ -529,7 +529,7 @@ static void um_arraystore_compact(UndoMesh *um, const UndoMesh *um_ref)
               bs, mesh->mselect, size_t(mesh->totselect) * stride, state_reference);
 
           /* keep mesh->totselect for validation */
-          MEM_freeN(mesh->mselect);
+          MEM_delete(mesh->mselect);
           mesh->mselect = nullptr;
         }
       });
@@ -562,7 +562,7 @@ static void um_arraystore_expand_clear(UndoMesh *um)
   }
   if (mesh->mselect && mesh->totselect) {
     /* keep mesh->totselect for validation */
-    MEM_freeN(mesh->mselect);
+    MEM_delete(mesh->mselect);
     mesh->mselect = nullptr;
   }
 }
@@ -694,7 +694,7 @@ static void um_arraystore_free(UndoMesh *um)
       BArrayState *state = um->store.keyblocks[i];
       BLI_array_store_state_remove(bs, state);
     }
-    MEM_freeN(um->store.keyblocks);
+    MEM_delete(um->store.keyblocks);
     um->store.keyblocks = nullptr;
   }
 
@@ -775,7 +775,7 @@ static UndoMesh **mesh_undostep_reference_elems_from_objects(Object **object, in
   }
   BLI_assert(uuid_map_len == uuid_map.size());
   if (uuid_map_len == object_len) {
-    MEM_freeN(um_references);
+    MEM_delete(um_references);
     um_references = nullptr;
   }
   return um_references;
@@ -1089,7 +1089,7 @@ static bool mesh_undosys_step_encode(bContext *C, Main *bmain, UndoStep *us_p)
   }
 
   if (um_references != nullptr) {
-    MEM_freeN(um_references);
+    MEM_delete(um_references);
   }
 
   bmain->is_memfile_undo_flush_needed = true;
@@ -1171,7 +1171,7 @@ static void mesh_undosys_step_free(UndoStep *us_p)
     MeshUndoStep_Elem *elem = &us->elems[i];
     undomesh_free_data(&elem->data);
   }
-  MEM_freeN(us->elems);
+  MEM_delete(us->elems);
 }
 
 static void mesh_undosys_foreach_ID_ref(UndoStep *us_p,

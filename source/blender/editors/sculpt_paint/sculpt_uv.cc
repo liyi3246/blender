@@ -257,7 +257,7 @@ static void HC_relaxation_iteration_uv(UvSculptData *sculptdata,
     }
   }
 
-  MEM_SAFE_FREE(tmp_uvdata);
+  MEM_SAFE_DELETE(tmp_uvdata);
 }
 
 /* Legacy version which only does laplacian relaxation.
@@ -334,7 +334,7 @@ static void laplacian_relaxation_iteration_uv(UvSculptData *sculptdata,
     }
   }
 
-  MEM_SAFE_FREE(tmp_uvdata);
+  MEM_SAFE_DELETE(tmp_uvdata);
 }
 
 static void add_weighted_edge(float (*delta_buf)[3],
@@ -476,7 +476,7 @@ static void relaxation_iteration_uv(UvSculptData *sculptdata,
     }
   }
 
-  MEM_SAFE_FREE(delta_buf);
+  MEM_SAFE_DELETE(delta_buf);
 }
 
 static void uv_sculpt_stroke_apply(bContext *C,
@@ -599,14 +599,14 @@ static void uv_sculpt_stroke_exit(bContext *C, wmOperator *op)
   }
   BM_uv_element_map_free(data->elementMap);
   data->elementMap = nullptr;
-  MEM_SAFE_FREE(data->uv);
-  MEM_SAFE_FREE(data->uvedges);
+  MEM_SAFE_DELETE(data->uv);
+  MEM_SAFE_DELETE(data->uvedges);
   if (data->initial_stroke) {
-    MEM_SAFE_FREE(data->initial_stroke->initialSelection);
-    MEM_SAFE_FREE(data->initial_stroke);
+    MEM_SAFE_DELETE(data->initial_stroke->initialSelection);
+    MEM_SAFE_DELETE(data->initial_stroke);
   }
 
-  MEM_SAFE_FREE(data);
+  MEM_SAFE_DELETE(data);
   op->customdata = nullptr;
 }
 
@@ -732,8 +732,8 @@ static UvSculptData *uv_sculpt_stroke_init(bContext *C, wmOperator *op, const wm
   /* we have at most totalUVs edges */
   UvEdge *edges = MEM_calloc_arrayN<UvEdge>(data->elementMap->total_uvs, __func__);
   if (!data->uv || !uniqueUv || !edgeHash || !edges) {
-    MEM_SAFE_FREE(edges);
-    MEM_SAFE_FREE(uniqueUv);
+    MEM_SAFE_DELETE(edges);
+    MEM_SAFE_DELETE(uniqueUv);
     if (edgeHash) {
       BLI_ghash_free(edgeHash, nullptr, nullptr);
     }
@@ -815,13 +815,13 @@ static UvSculptData *uv_sculpt_stroke_init(bContext *C, wmOperator *op, const wm
     }
   }
 
-  MEM_SAFE_FREE(uniqueUv);
+  MEM_SAFE_DELETE(uniqueUv);
 
   /* Allocate connectivity data, we allocate edges once */
   data->uvedges = MEM_calloc_arrayN<UvEdge>(BLI_ghash_len(edgeHash), __func__);
   if (!data->uvedges) {
     BLI_ghash_free(edgeHash, nullptr, nullptr);
-    MEM_SAFE_FREE(edges);
+    MEM_SAFE_DELETE(edges);
     uv_sculpt_stroke_exit(C, op);
     return nullptr;
   }
@@ -837,7 +837,7 @@ static UvSculptData *uv_sculpt_stroke_init(bContext *C, wmOperator *op, const wm
 
   /* cleanup temporary stuff */
   BLI_ghash_free(edgeHash, nullptr, nullptr);
-  MEM_SAFE_FREE(edges);
+  MEM_SAFE_DELETE(edges);
 
   /* transfer boundary edge property to UVs */
   for (int i = 0; i < data->totalUvEdges; i++) {

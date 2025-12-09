@@ -479,8 +479,8 @@ SpreadsheetRowFilter *spreadsheet_row_filter_copy(const SpreadsheetRowFilter *sr
 
 void spreadsheet_row_filter_free(SpreadsheetRowFilter *row_filter)
 {
-  MEM_SAFE_FREE(row_filter->value_string);
-  MEM_freeN(row_filter);
+  MEM_SAFE_DELETE(row_filter->value_string);
+  MEM_delete(row_filter);
 }
 
 }  // namespace blender::ed::spreadsheet

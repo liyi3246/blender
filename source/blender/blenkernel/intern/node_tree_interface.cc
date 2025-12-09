@@ -510,14 +510,14 @@ static void item_free(bNodeTreeInterfaceItem &item, const bool do_id_user)
         MEM_SAFE_FREE(socket.socket_data);
       }
 
-      MEM_SAFE_FREE(socket.name);
-      MEM_SAFE_FREE(socket.description);
-      MEM_SAFE_FREE(socket.socket_type);
-      MEM_SAFE_FREE(socket.default_attribute_name);
-      MEM_SAFE_FREE(socket.identifier);
+      MEM_SAFE_DELETE(socket.name);
+      MEM_SAFE_DELETE(socket.description);
+      MEM_SAFE_DELETE(socket.socket_type);
+      MEM_SAFE_DELETE(socket.default_attribute_name);
+      MEM_SAFE_DELETE(socket.identifier);
       if (socket.properties) {
         IDP_FreePropertyContent_ex(socket.properties, do_id_user);
-        MEM_freeN(socket.properties);
+        MEM_delete(socket.properties);
       }
       break;
     }
@@ -525,13 +525,13 @@ static void item_free(bNodeTreeInterfaceItem &item, const bool do_id_user)
       bNodeTreeInterfacePanel &panel = reinterpret_cast<bNodeTreeInterfacePanel &>(item);
 
       panel.clear(do_id_user);
-      MEM_SAFE_FREE(panel.name);
-      MEM_SAFE_FREE(panel.description);
+      MEM_SAFE_DELETE(panel.name);
+      MEM_SAFE_DELETE(panel.description);
       break;
     }
   }
 
-  MEM_freeN(&item);
+  MEM_delete(&item);
 }
 
 void item_write_struct(BlendWriter *writer, bNodeTreeInterfaceItem &item);
@@ -713,7 +713,7 @@ bool bNodeTreeInterfaceSocket::set_socket_type(const StringRef new_socket_type)
     socket_types::socket_data_free(*this, true);
     MEM_SAFE_FREE(this->socket_data);
   }
-  MEM_SAFE_FREE(this->socket_type);
+  MEM_SAFE_DELETE(this->socket_type);
 
   this->socket_type = BLI_strdupn(new_socket_type.data(), new_socket_type.size());
   this->socket_data = socket_types::make_socket_data(new_socket_type);
@@ -738,7 +738,7 @@ void bNodeTreeInterfaceSocket::init_from_socket_instance(const bNodeSocket *sock
     socket_types::socket_data_free(*this, true);
     MEM_SAFE_FREE(this->socket_data);
   }
-  MEM_SAFE_FREE(this->socket_type);
+  MEM_SAFE_DELETE(this->socket_type);
   if (socket->flag & SOCK_HIDE_VALUE) {
     this->flag |= NODE_INTERFACE_SOCKET_HIDE_VALUE;
   }
@@ -924,7 +924,7 @@ void bNodeTreeInterfacePanel::insert_item(bNodeTreeInterfaceItem &item, int posi
   this->items()[position] = &item;
 
   if (old_items.data()) {
-    MEM_freeN(old_items.data());
+    MEM_delete(old_items.data());
   }
 }
 
@@ -942,7 +942,7 @@ bool bNodeTreeInterfacePanel::remove_item(bNodeTreeInterfaceItem &item, const bo
   this->items().drop_front(position).copy_from(old_items.drop_front(position + 1));
 
   /* Guaranteed not empty, contains at least the removed item */
-  MEM_freeN(old_items.data());
+  MEM_delete(old_items.data());
 
   if (free) {
     item_types::item_free(item, true);
@@ -956,7 +956,7 @@ void bNodeTreeInterfacePanel::clear(bool do_id_user)
   for (bNodeTreeInterfaceItem *item : this->items()) {
     item_types::item_free(*item, do_id_user);
   }
-  MEM_SAFE_FREE(items_array);
+  MEM_SAFE_DELETE(items_array);
   items_array = nullptr;
   items_num = 0;
 }

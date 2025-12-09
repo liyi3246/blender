@@ -1044,7 +1044,7 @@ static void annotation_stroke_newfrombuffer(tGPsdata *p)
     }
 
     if (depth_arr) {
-      MEM_freeN(depth_arr);
+      MEM_delete(depth_arr);
     }
   }
 
@@ -1061,7 +1061,7 @@ static void annotation_stroke_newfrombuffer(tGPsdata *p)
 static void annotation_free_stroke(bGPDframe *gpf, bGPDstroke *gps)
 {
   if (gps->points) {
-    MEM_freeN(gps->points);
+    MEM_delete(gps->points);
   }
 
   if (gps->dvert) {
@@ -1070,7 +1070,7 @@ static void annotation_free_stroke(bGPDframe *gpf, bGPDstroke *gps)
   }
 
   if (gps->triangles) {
-    MEM_freeN(gps->triangles);
+    MEM_delete(gps->triangles);
   }
 
   BLI_freelinkN(&gpf->strokes, gps);

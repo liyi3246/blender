@@ -101,7 +101,7 @@ void WM_gesture_end(wmWindow *win, wmGesture *gesture)
   BLI_remlink(&win->runtime->gesture, gesture);
   MEM_freeN(gesture->customdata);
   WM_generic_user_data_free(&gesture->user_data);
-  MEM_freeN(gesture);
+  MEM_delete(gesture);
 }
 
 void WM_gestures_free_all(wmWindow *win)
@@ -371,7 +371,7 @@ static void draw_filled_lasso(wmGesture *gt, const blender::int2 *lasso_pt_extra
 
     GPU_shader_unbind();
 
-    MEM_freeN(pixel_buf);
+    MEM_delete(pixel_buf);
 
     GPU_blend(GPU_BLEND_NONE);
   }

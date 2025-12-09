@@ -166,7 +166,7 @@ int BM_mesh_edgeloops_find(BMesh *bm,
     BM_elem_flag_disable(e->v2, BM_ELEM_INTERNAL_TAG);
   }
 
-  MEM_freeN(edges);
+  MEM_delete(edges);
   return count;
 }
 
@@ -380,7 +380,7 @@ bool BM_mesh_edgeloops_find_path(BMesh *bm,
     BM_elem_flag_disable(e->v1, BM_ELEM_INTERNAL_TAG);
     BM_elem_flag_disable(e->v2, BM_ELEM_INTERNAL_TAG);
   }
-  MEM_freeN(edges);
+  MEM_delete(edges);
 
   return found;
 }
@@ -517,7 +517,7 @@ BMEdgeLoopStore *BM_edgeloop_from_verts(BMVert **v_arr, const int v_arr_tot, boo
 void BM_edgeloop_free(BMEdgeLoopStore *el_store)
 {
   BLI_freelistN(&el_store->verts);
-  MEM_freeN(el_store);
+  MEM_delete(el_store);
 }
 
 bool BM_edgeloop_is_closed(BMEdgeLoopStore *el_store)

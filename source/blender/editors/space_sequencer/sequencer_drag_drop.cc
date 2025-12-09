@@ -591,7 +591,7 @@ static void prefetch_data_fn(void *custom_data, wmJobWorkerStatus * /*worker_sta
 static void free_prefetch_data_fn(void *custom_data)
 {
   DropJobData *job_data = (DropJobData *)custom_data;
-  MEM_freeN(job_data);
+  MEM_delete(job_data);
 }
 
 static void start_audio_video_job(bContext *C, wmDrag *drag, bool only_audio)

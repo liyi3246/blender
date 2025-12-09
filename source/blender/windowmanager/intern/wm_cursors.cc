@@ -205,7 +205,7 @@ static void cursor_bitmap_rgba_flip_y(uint8_t *buffer, const size_t size[2])
     top += x_size;
   }
 
-  MEM_freeN(line);
+  MEM_delete(line);
 }
 
 /**
@@ -324,7 +324,7 @@ static bool window_set_custom_cursor_generator(wmWindow *win, const BCursor &cur
 
   cursor_generator->user_data = (void *)&cursor;
   cursor_generator->free_fn = [](GHOST_CursorGenerator *cursor_generator) {
-    MEM_freeN(cursor_generator);
+    MEM_delete(cursor_generator);
   };
 
   GHOST_TSuccess success = GHOST_SetCustomCursorGenerator(
@@ -382,7 +382,7 @@ static bool window_set_custom_cursor_pixmap(wmWindow *win, const BCursor &cursor
                                          cursor.can_invert);
   }
 
-  MEM_freeN(bitmap_rgba);
+  MEM_delete(bitmap_rgba);
   return (success == GHOST_kSuccess) ? true : false;
 }
 
@@ -867,7 +867,7 @@ static bool wm_cursor_text_generator(wmWindow *win, const char *text, int font_i
   cursor_generator->free_fn = [](GHOST_CursorGenerator *cursor_generator) {
     const WMCursorText *cursor_text = (WMCursorText *)(cursor_generator->user_data);
     MEM_delete(cursor_text);
-    MEM_freeN(cursor_generator);
+    MEM_delete(cursor_generator);
   };
 
   GHOST_TSuccess success = GHOST_SetCustomCursorGenerator(
@@ -909,7 +909,7 @@ static bool wm_cursor_text_pixmap(wmWindow *win, const char *text, int font_id)
       hot_spot,
       /* Always use a black background. */
       false);
-  MEM_freeN(bitmap_rgba);
+  MEM_delete(bitmap_rgba);
 
   return (success == GHOST_kSuccess) ? true : false;
 }

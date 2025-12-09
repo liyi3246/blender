@@ -121,7 +121,7 @@ DO_INLINE lfVector *create_lfvector(uint verts)
 DO_INLINE void del_lfvector(float (*fLongVector)[3])
 {
   if (fLongVector != nullptr) {
-    MEM_freeN(fLongVector);
+    MEM_delete(fLongVector);
     // cloth_aligned_free(&MEMORY_BASE, fLongVector);
   }
 }
@@ -330,7 +330,7 @@ static void print_bfmatrix(fmatrix3x3 *m)
     printf("\n");
   }
 
-  MEM_freeN(t);
+  MEM_delete(t);
 }
 #  endif
 
@@ -547,7 +547,7 @@ DO_INLINE fmatrix3x3 *create_bfmatrix(uint verts, uint springs)
 DO_INLINE void del_bfmatrix(fmatrix3x3 *matrix)
 {
   if (matrix != nullptr) {
-    MEM_freeN(matrix);
+    MEM_delete(matrix);
   }
 }
 
@@ -703,7 +703,7 @@ void SIM_mass_spring_solver_free(Implicit_Data *id)
   del_lfvector(id->dV);
   del_lfvector(id->z);
 
-  MEM_freeN(id);
+  MEM_delete(id);
 }
 
 /* ==== Transformation from/to root reference frames ==== */

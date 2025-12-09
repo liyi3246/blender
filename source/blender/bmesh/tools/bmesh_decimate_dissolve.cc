@@ -423,8 +423,8 @@ void BM_mesh_decimate_dissolve_ex(BMesh *bm,
         }
       }
     }
-    MEM_freeN(vert_reverse_lookup);
-    MEM_freeN(earray);
+    MEM_delete(vert_reverse_lookup);
+    MEM_delete(earray);
 
     BLI_heap_free(eheap, nullptr);
   }
@@ -567,6 +567,6 @@ void BM_mesh_decimate_dissolve(BMesh *bm,
                                einput_len,
                                0);
 
-  MEM_freeN(vinput_arr);
-  MEM_freeN(einput_arr);
+  MEM_delete(vinput_arr);
+  MEM_delete(einput_arr);
 }

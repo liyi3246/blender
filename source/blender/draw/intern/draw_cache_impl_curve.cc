@@ -248,10 +248,10 @@ static void curve_render_data_free(CurveRenderData *rdata)
 {
 #if 0
   if (rdata->loose_verts) {
-    MEM_freeN(rdata->loose_verts);
+    MEM_delete(rdata->loose_verts);
   }
 #endif
-  MEM_freeN(rdata);
+  MEM_delete(rdata);
 }
 
 static int curve_render_data_overlay_verts_len_get(const CurveRenderData *rdata)

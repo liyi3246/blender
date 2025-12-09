@@ -49,12 +49,12 @@ GraphISO::GraphISO(int n)
 GraphISO::~GraphISO()
 {
   for (int i = 0; i < n; i++) {
-    MEM_freeN(adjmat[i]);
+    MEM_delete(adjmat[i]);
   }
-  MEM_freeN(adjmat);
-  MEM_freeN(label);
+  MEM_delete(adjmat);
+  MEM_delete(label);
   if (degree) {
-    MEM_freeN(degree);
+    MEM_delete(degree);
   }
 }
 
@@ -120,7 +120,7 @@ GraphISO *GraphISO::sort_vertices_by_degree() const
   }
   subg->calculate_degrees();
 
-  MEM_freeN(vv);
+  MEM_delete(vv);
   return subg;
 }
 
@@ -369,10 +369,10 @@ static void maximum_common_subgraph_internal(int incumbent[][2],
     }
   }
 
-  MEM_freeN(cur);
-  MEM_freeN(domains);
-  MEM_freeN(right);
-  MEM_freeN(left);
+  MEM_delete(cur);
+  MEM_delete(domains);
+  MEM_delete(right);
+  MEM_delete(left);
 }
 
 static bool check_automorphism(const GraphISO *g0,

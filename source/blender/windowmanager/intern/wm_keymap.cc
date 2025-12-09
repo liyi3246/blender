@@ -270,11 +270,11 @@ static void wm_keymap_diff_item_free(wmKeyMapDiffItem *kmdi)
 {
   if (kmdi->remove_item) {
     wm_keymap_item_free_data(kmdi->remove_item);
-    MEM_freeN(kmdi->remove_item);
+    MEM_delete(kmdi->remove_item);
   }
   if (kmdi->add_item) {
     wm_keymap_item_free_data(kmdi->add_item);
-    MEM_freeN(kmdi->add_item);
+    MEM_delete(kmdi->add_item);
   }
 }
 
@@ -352,7 +352,7 @@ void WM_keyconfig_clear(wmKeyConfig *keyconf)
 {
   LISTBASE_FOREACH_MUTABLE (wmKeyMap *, km, &keyconf->keymaps) {
     WM_keymap_clear(km);
-    MEM_freeN(km);
+    MEM_delete(km);
   }
 
   BLI_listbase_clear(&keyconf->keymaps);
@@ -361,7 +361,7 @@ void WM_keyconfig_clear(wmKeyConfig *keyconf)
 void WM_keyconfig_free(wmKeyConfig *keyconf)
 {
   WM_keyconfig_clear(keyconf);
-  MEM_freeN(keyconf);
+  MEM_delete(keyconf);
 }
 
 static wmKeyConfig *WM_keyconfig_active(wmWindowManager *wm)
@@ -447,12 +447,12 @@ void WM_keymap_clear(wmKeyMap *keymap)
 {
   LISTBASE_FOREACH_MUTABLE (wmKeyMapDiffItem *, kmdi, &keymap->diff_items) {
     wm_keymap_diff_item_free(kmdi);
-    MEM_freeN(kmdi);
+    MEM_delete(kmdi);
   }
 
   LISTBASE_FOREACH_MUTABLE (wmKeyMapItem *, kmi, &keymap->items) {
     wm_keymap_item_free_data(kmi);
-    MEM_freeN(kmi);
+    MEM_delete(kmi);
   }
 
   BLI_listbase_clear(&keymap->diff_items);
@@ -464,7 +464,7 @@ void WM_keymap_remove(wmKeyConfig *keyconf, wmKeyMap *keymap)
   BLI_assert(BLI_findindex(&keyconf->keymaps, keymap) != -1);
   WM_keymap_clear(keymap);
   BLI_remlink(&keyconf->keymaps, keymap);
-  MEM_freeN(keymap);
+  MEM_delete(keymap);
 }
 
 bool WM_keymap_poll(bContext *C, wmKeyMap *keymap)
@@ -842,13 +842,13 @@ static void wm_keymap_diff_update(ListBase *lb,
   }
   else {
     WM_keymap_clear(diffmap);
-    MEM_freeN(diffmap);
+    MEM_delete(diffmap);
   }
 
   /* Free temporary default map. */
   if (addonmap) {
     WM_keymap_clear(defaultmap);
-    MEM_freeN(defaultmap);
+    MEM_delete(defaultmap);
   }
 }
 
@@ -2119,7 +2119,7 @@ void WM_keymap_item_restore_to_default(wmWindowManager *wm, wmKeyMap *keymap, wm
   /* Free temporary keymap. */
   if (addonmap) {
     WM_keymap_clear(defaultmap);
-    MEM_freeN(defaultmap);
+    MEM_delete(defaultmap);
   }
 }
 

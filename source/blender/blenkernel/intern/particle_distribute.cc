@@ -42,7 +42,7 @@ static void alloc_child_particles(ParticleSystem *psys, int tot)
       return;
     }
 
-    MEM_freeN(psys->child);
+    MEM_delete(psys->child);
     psys->child = nullptr;
     psys->totchild = 0;
   }
@@ -374,7 +374,7 @@ static void init_mv_jit(float *jit, int num, int seed2, float amount)
     BLI_jitterate1((float (*)[2])jit, (float (*)[2])jit2, num, rad1);
     BLI_jitterate2((float (*)[2])jit, (float (*)[2])jit2, num, rad2);
   }
-  MEM_freeN(jit2);
+  MEM_delete(jit2);
   BLI_rng_free(rng);
 }
 
@@ -1149,7 +1149,7 @@ static int psys_thread_context_init_distribute(ParticleThreadContext *ctx,
         element_weight[i] *= tweight;
       }
     }
-    MEM_freeN(vweight);
+    MEM_delete(vweight);
   }
 
   /* Calculate total weight of all elements */
@@ -1169,9 +1169,9 @@ static int psys_thread_context_init_distribute(ParticleThreadContext *ctx,
     }
     blender::kdtree_3d_free(tree);
     BLI_rng_free(rng);
-    MEM_freeN(element_weight);
-    MEM_freeN(particle_element);
-    MEM_freeN(jitter_offset);
+    MEM_delete(element_weight);
+    MEM_delete(particle_element);
+    MEM_delete(jitter_offset);
     return 0;
   }
 
@@ -1243,8 +1243,8 @@ static int psys_thread_context_init_distribute(ParticleThreadContext *ctx,
     }
   }
 
-  MEM_freeN(element_sum);
-  MEM_freeN(element_map);
+  MEM_delete(element_sum);
+  MEM_delete(element_map);
 
   /* For hair, sort by #CD_ORIGINDEX (allows optimization's in rendering),
    * however with virtual parents the children need to be in random order. */

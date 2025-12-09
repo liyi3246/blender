@@ -123,7 +123,7 @@ static void knot_remove_error_recalculate(
       r = static_cast<Removal *>(BLI_heap_node_ptr(k->heap_node));
       BLI_heap_remove(heap, k->heap_node);
 
-      MEM_freeN(r);
+      MEM_delete(r);
 
       k->heap_node = nullptr;
     }
@@ -156,7 +156,7 @@ static void curve_decimate(const float (*points)[3],
       k->heap_node = nullptr;
       k->prev->handles[1] = r->handles[0];
       k->next->handles[0] = r->handles[1];
-      MEM_freeN(r);
+      MEM_delete(r);
     }
 
     Knot *k_prev = k->prev;
@@ -248,7 +248,7 @@ uint BKE_curve_decimate_bezt_array(BezTriple *bezt_array,
 
   curve_decimate(points, points_len, knots, knots_len, error_sq_max, error_target_len);
 
-  MEM_freeN(points);
+  MEM_delete(points);
 
   uint knots_len_decimated = knots_len;
 
@@ -297,7 +297,7 @@ uint BKE_curve_decimate_bezt_array(BezTriple *bezt_array,
 
 #undef HANDLE_UPDATE
 
-  MEM_freeN(knots);
+  MEM_delete(knots);
 
   return knots_len_decimated;
 }
@@ -336,7 +336,7 @@ void BKE_curve_decimate_nurb(Nurb *nu,
     i_src++;
   }
 
-  MEM_freeN(bezt_src);
+  MEM_delete(bezt_src);
 
   nu->bezt = bezt_dst;
   nu->pntsu = i_dst;

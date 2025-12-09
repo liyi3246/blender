@@ -73,7 +73,7 @@ GPUMatrixState *GPU_matrix_state_create()
 
 void GPU_matrix_state_discard(GPUMatrixState *state)
 {
-  MEM_freeN(state);
+  MEM_delete(state);
 }
 
 static void gpu_matrix_state_active_set_dirty(bool value)

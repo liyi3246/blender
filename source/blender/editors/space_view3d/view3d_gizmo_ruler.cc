@@ -1259,7 +1259,7 @@ static void gizmo_ruler_exit(bContext *C, wmGizmo *gz, const bool cancel)
   }
 
   RulerInteraction *inter = static_cast<RulerInteraction *>(gz->interaction_data);
-  MEM_freeN(inter);
+  MEM_delete(inter);
   gz->interaction_data = nullptr;
 
   ruler_state_set(ruler_info, RULER_STATE_NORMAL);

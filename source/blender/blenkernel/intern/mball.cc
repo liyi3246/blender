@@ -87,7 +87,7 @@ static void metaball_free_data(ID *id)
 {
   MetaBall *metaball = (MetaBall *)id;
 
-  MEM_SAFE_FREE(metaball->mat);
+  MEM_SAFE_DELETE(metaball->mat);
 
   BLI_freelistN(&metaball->elems);
 }

@@ -273,7 +273,7 @@ static void waveModifier_do(WaveModifierData *wmd,
     }
   }
 
-  MEM_SAFE_FREE(tex_co);
+  MEM_SAFE_DELETE(tex_co);
 }
 
 static void deform_verts(ModifierData *md,

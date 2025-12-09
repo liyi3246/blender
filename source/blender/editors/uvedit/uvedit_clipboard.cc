@@ -237,7 +237,7 @@ static bool find_isomorphism(UvElementMap *dest,
     }
   }
 
-  MEM_SAFE_FREE(solution);
+  MEM_SAFE_DELETE(solution);
   delete graph_dest;
   return found;
 }

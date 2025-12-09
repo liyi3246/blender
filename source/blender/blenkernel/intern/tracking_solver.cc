@@ -156,7 +156,7 @@ static bool reconstruct_retrieve_libmv_tracks(MovieReconstructContext *context,
   }
 
   if (reconstruction->cameras) {
-    MEM_freeN(reconstruction->cameras);
+    MEM_delete(reconstruction->cameras);
   }
 
   reconstruction->camnr = 0;
@@ -226,7 +226,7 @@ static bool reconstruct_retrieve_libmv_tracks(MovieReconstructContext *context,
     }
   }
 
-  MEM_freeN(reconstructed_cameras);
+  MEM_delete(reconstructed_cameras);
 
   return ok;
 }
@@ -410,7 +410,7 @@ void BKE_tracking_reconstruction_context_free(MovieReconstructContext *context)
 
   tracks_map_free(context->tracks_map);
 
-  MEM_freeN(context);
+  MEM_delete(context);
 }
 
 /* Callback which is called from libmv side to update progress in the interface. */

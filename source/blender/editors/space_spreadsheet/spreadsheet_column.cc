@@ -96,9 +96,9 @@ SpreadsheetColumnID *spreadsheet_column_id_copy(const SpreadsheetColumnID *src_c
 void spreadsheet_column_id_free(SpreadsheetColumnID *column_id)
 {
   if (column_id->name != nullptr) {
-    MEM_freeN(column_id->name);
+    MEM_delete(column_id->name);
   }
-  MEM_freeN(column_id);
+  MEM_delete(column_id);
 }
 
 void spreadsheet_column_id_blend_write(BlendWriter *writer, const SpreadsheetColumnID *column_id)
@@ -125,7 +125,7 @@ void spreadsheet_column_assign_runtime_data(SpreadsheetColumn *column,
                                             const StringRefNull display_name)
 {
   column->data_type = data_type;
-  MEM_SAFE_FREE(column->display_name);
+  MEM_SAFE_DELETE(column->display_name);
   column->display_name = BLI_strdup(display_name.c_str());
 }
 
@@ -143,9 +143,9 @@ SpreadsheetColumn *spreadsheet_column_copy(const SpreadsheetColumn *src_column)
 void spreadsheet_column_free(SpreadsheetColumn *column)
 {
   spreadsheet_column_id_free(column->id);
-  MEM_SAFE_FREE(column->display_name);
+  MEM_SAFE_DELETE(column->display_name);
   MEM_delete(column->runtime);
-  MEM_freeN(column);
+  MEM_delete(column);
 }
 
 void spreadsheet_column_blend_write(BlendWriter *writer, const SpreadsheetColumn *column)

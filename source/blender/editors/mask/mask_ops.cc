@@ -640,7 +640,7 @@ static void free_slide_point_data(SlidePointData *data)
     BKE_mask_spline_free(data->orig_spline);
   }
 
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 static wmOperatorStatus slide_point_modal(bContext *C, wmOperator *op, const wmEvent *event)
@@ -971,7 +971,7 @@ static void cancel_slide_spline_curvature(SlideSplineCurvatureData *slide_data)
 
 static void free_slide_spline_curvature_data(SlideSplineCurvatureData *slide_data)
 {
-  MEM_freeN(slide_data);
+  MEM_delete(slide_data);
 }
 
 static bool slide_spline_curvature_check(bContext *C, const wmEvent *event)
@@ -1388,7 +1388,7 @@ static void delete_feather_points(MaskSplinePoint *point)
   }
 
   if (count == 0) {
-    MEM_freeN(point->uw);
+    MEM_delete(point->uw);
     point->uw = nullptr;
     point->tot_uw = 0;
   }
@@ -1404,7 +1404,7 @@ static void delete_feather_points(MaskSplinePoint *point)
       }
     }
 
-    MEM_freeN(point->uw);
+    MEM_delete(point->uw);
 
     point->uw = new_uw;
     point->tot_uw = count;
@@ -1490,7 +1490,7 @@ static wmOperatorStatus delete_exec(bContext *C, wmOperator * /*op*/)
 
         mask_layer_shape_ofs += spline->tot_point;
 
-        MEM_freeN(spline->points);
+        MEM_delete(spline->points);
         spline->points = new_points;
 
         ED_mask_select_flush_all(mask);
@@ -2026,7 +2026,7 @@ static wmOperatorStatus mask_duplicate_exec(bContext *C, wmOperator * /*op*/)
           /* BKE_mask_spline_add might allocate the points,
            * need to free them in this case. */
           if (new_spline->points) {
-            MEM_freeN(new_spline->points);
+            MEM_delete(new_spline->points);
           }
 
           /* Copy options from old spline. */

@@ -789,20 +789,20 @@ void postTrans(bContext *C, TransInfo *t)
         TransData *td = tc->data;
         for (int a = 0; a < tc->data_len; a++, td++) {
           if (td->flag & TD_BEZTRIPLE) {
-            MEM_freeN(td->hdata);
+            MEM_delete(td->hdata);
           }
         }
       }
-      MEM_freeN(tc->data);
+      MEM_delete(tc->data);
 
-      MEM_SAFE_FREE(tc->data_mirror);
-      MEM_SAFE_FREE(tc->data_ext);
-      MEM_SAFE_FREE(tc->data_2d);
-      MEM_SAFE_FREE(tc->sorted_index_map);
+      MEM_SAFE_DELETE(tc->data_mirror);
+      MEM_SAFE_DELETE(tc->data_ext);
+      MEM_SAFE_DELETE(tc->data_2d);
+      MEM_SAFE_DELETE(tc->sorted_index_map);
     }
   }
 
-  MEM_SAFE_FREE(t->data_container);
+  MEM_SAFE_DELETE(t->data_container);
   t->data_container = nullptr;
 
   BLI_freelistN(&t->tsnap.points);

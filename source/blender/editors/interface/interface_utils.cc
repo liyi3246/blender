@@ -559,7 +559,7 @@ void rna_collection_search_update_fn(
         cis->has_sep_char = has_sep_char;
         items_list.append(std::move(cis));
         if (name != name_buf) {
-          MEM_freeN(name);
+          MEM_delete(name);
         }
       }
     }
@@ -933,7 +933,7 @@ void butstore_free(Block *block, ButStore *bs_handle)
   BLI_assert(BLI_findindex(&block->butstore, bs_handle) != -1);
   BLI_remlink(&block->butstore, bs_handle);
 
-  MEM_freeN(bs_handle);
+  MEM_delete(bs_handle);
 }
 
 bool butstore_is_valid(ButStore *bs_handle)
@@ -968,7 +968,7 @@ void butstore_unregister(ButStore *bs_handle, Button **but_p)
   LISTBASE_FOREACH_MUTABLE (ButStoreElem *, bs_elem, &bs_handle->items) {
     if (bs_elem->but_p == but_p) {
       BLI_remlink(&bs_handle->items, bs_elem);
-      MEM_freeN(bs_elem);
+      MEM_delete(bs_elem);
     }
   }
 

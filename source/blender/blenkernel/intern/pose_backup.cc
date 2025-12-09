@@ -191,7 +191,7 @@ void BKE_pose_backup_free(PoseBackup *pbd)
     }
     BLI_freelinkN(&pbd->backups, chan_bak);
   }
-  MEM_freeN(pbd);
+  MEM_delete(pbd);
 }
 
 void BKE_pose_backup_create_on_object(Object *ob, const bAction *action)

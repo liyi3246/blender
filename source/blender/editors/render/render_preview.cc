@@ -1332,7 +1332,7 @@ static void preview_id_copy_free(ID *id)
 {
   BKE_libblock_free_datablock(id, 0);
   BKE_libblock_free_data(id, false);
-  MEM_freeN(id);
+  MEM_delete(id);
 }
 
 static void shader_preview_free(void *customdata)
@@ -1378,7 +1378,7 @@ static void shader_preview_free(void *customdata)
     }
   }
 
-  MEM_freeN(sp);
+  MEM_delete(sp);
 }
 
 /** \} */
@@ -1946,7 +1946,7 @@ static void icon_preview_free(void *customdata)
   }
 
   BLI_freelistN(&ip->sizes);
-  MEM_freeN(ip);
+  MEM_delete(ip);
 }
 
 bool ED_preview_use_image_size(const PreviewImage *preview, eIconSizes size)

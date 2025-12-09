@@ -189,7 +189,7 @@ static void edbm_bisect_exit(BisectData *opdata)
       EDBM_redo_state_free(&opdata->backup[ob_index].mesh_backup);
     }
   }
-  MEM_freeN(opdata->backup);
+  MEM_delete(opdata->backup);
 }
 
 static wmOperatorStatus mesh_bisect_modal(bContext *C, wmOperator *op, const wmEvent *event)

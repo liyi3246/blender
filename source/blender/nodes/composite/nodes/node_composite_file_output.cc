@@ -130,8 +130,8 @@ static void node_free_storage(bNode *node)
   socket_items::destruct_array<FileOutputItemsAccessor>(*node);
   NodeCompositorFileOutput &data = node_storage(*node);
   BKE_image_format_free(&data.format);
-  MEM_SAFE_FREE(data.file_name);
-  MEM_freeN(&data);
+  MEM_SAFE_DELETE(data.file_name);
+  MEM_delete(&data);
 }
 
 static void node_copy_storage(bNodeTree * /*destination_node_tree*/,
@@ -711,7 +711,7 @@ class FileOutputOperation : public NodeOperation {
       }
     });
 
-    MEM_freeN(float4_image);
+    MEM_delete(float4_image);
     return float3_image;
   }
 

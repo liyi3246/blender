@@ -548,7 +548,7 @@ static void generate_margin(ImBuf *ibuf,
   /* Extend (with averaging) by 2 pixels. Those will be overwritten, but it
    * helps linear interpolations on the edges of polygons. */
   IMB_filter_extend(ibuf, tmpmask, 2);
-  MEM_freeN(tmpmask);
+  MEM_delete(tmpmask);
 
   map.grow_dijkstra(margin);
 
@@ -562,7 +562,7 @@ static void generate_margin(ImBuf *ibuf,
    */
   IMB_filter_extend(ibuf, mask, margin);
 
-  MEM_freeN(mask);
+  MEM_delete(mask);
 }
 
 }  // namespace blender::render::texturemargin

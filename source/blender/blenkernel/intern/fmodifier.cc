@@ -93,7 +93,7 @@ static void fcm_generator_free(FModifier *fcm)
 
   /* free polynomial coefficients array */
   if (data->coefficients) {
-    MEM_freeN(data->coefficients);
+    MEM_delete(data->coefficients);
   }
 }
 
@@ -200,7 +200,7 @@ static void fcm_generator_evaluate(const FCurve * /*fcu*/,
 
       /* cleanup */
       if (powers) {
-        MEM_freeN(powers);
+        MEM_delete(powers);
       }
       break;
     }
@@ -386,7 +386,7 @@ static void fcm_envelope_free(FModifier *fcm)
 
   /* free envelope data array */
   if (env->data) {
-    MEM_freeN(env->data);
+    MEM_delete(env->data);
   }
 }
 
@@ -1213,7 +1213,7 @@ bool remove_fmodifier(ListBase *modifiers, FModifier *fcm)
 
   /* XXX this case can probably be removed some day, as it shouldn't happen... */
   CLOG_STR_ERROR(&LOG, "no modifier stack given");
-  MEM_freeN(fcm);
+  MEM_delete(fcm);
   return false;
 }
 

@@ -31,5 +31,5 @@ void windowdata_handle(WindowData *wb, GHOST_EventHandle evt)
 
 void windowdata_free(WindowData *wb)
 {
-  MEM_freeN(wb);
+  MEM_delete(wb);
 }

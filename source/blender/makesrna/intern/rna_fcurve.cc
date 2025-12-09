@@ -445,7 +445,7 @@ static void rna_DriverTarget_RnaPath_set(PointerRNA *ptr, const char *value)
   /* XXX in this case we need to be very careful,
    * as this will require some new dependencies to be added! */
   if (dtar->rna_path) {
-    MEM_freeN(dtar->rna_path);
+    MEM_delete(dtar->rna_path);
   }
 
   if (value[0]) {
@@ -630,7 +630,7 @@ static void rna_FCurve_RnaPath_set(PointerRNA *ptr, const char *value)
   FCurve *fcu = (FCurve *)ptr->data;
 
   if (fcu->rna_path) {
-    MEM_freeN(fcu->rna_path);
+    MEM_delete(fcu->rna_path);
   }
 
   if (value[0]) {
@@ -1262,7 +1262,7 @@ static void rna_FModifierEnvelope_points_remove(
   else {
     /* just free array, since the only vert was deleted */
     if (env->data) {
-      MEM_freeN(env->data);
+      MEM_delete(env->data);
       env->data = nullptr;
     }
     env->totvert = 0;

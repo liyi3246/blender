@@ -447,14 +447,14 @@ static void bm_grid_fill_array(BMesh *bm,
   }
 
   if (use_loop_interp) {
-    MEM_freeN(larr_x_a);
-    MEM_freeN(larr_y_a);
-    MEM_freeN(larr_x_b);
-    MEM_freeN(larr_y_b);
+    MEM_delete(larr_x_a);
+    MEM_delete(larr_y_a);
+    MEM_delete(larr_x_b);
+    MEM_delete(larr_y_b);
   }
 
   if (weight_table) {
-    MEM_freeN(weight_table);
+    MEM_delete(weight_table);
   }
 
 #undef XY
@@ -553,7 +553,7 @@ static void bm_grid_fill(BMesh *bm,
 #endif
 
   bm_grid_fill_array(bm, v_grid, xtot, ytot, mat_nr, use_smooth, use_flip, use_interp_simple);
-  MEM_freeN(v_grid);
+  MEM_delete(v_grid);
 
 #undef USE_FLIP_DETECT
 }

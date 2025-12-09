@@ -693,18 +693,18 @@ static wmOperatorStatus walkEnd(bContext *C, WalkInfo *walk)
 
 #ifdef WITH_INPUT_NDOF
   if (walk->ndof) {
-    MEM_freeN(walk->ndof);
+    MEM_delete(walk->ndof);
   }
 #endif
 
   WM_cursor_grab_disable(win, nullptr);
 
   if (walk->state == WALK_CONFIRM) {
-    MEM_freeN(walk);
+    MEM_delete(walk);
     return OPERATOR_FINISHED;
   }
 
-  MEM_freeN(walk);
+  MEM_delete(walk);
   return OPERATOR_CANCELLED;
 }
 
@@ -768,7 +768,7 @@ static void walkEvent(WalkInfo *walk, const wmEvent *event)
         puts("stop keeping track of 3D mouse position");
 #  endif
         if (walk->ndof) {
-          MEM_freeN(walk->ndof);
+          MEM_delete(walk->ndof);
           // free(walk->ndof);
           walk->ndof = nullptr;
         }
@@ -1562,7 +1562,7 @@ static wmOperatorStatus walk_invoke(bContext *C, wmOperator *op, const wmEvent *
   op->customdata = walk;
 
   if (initWalkInfo(C, walk, op, event->mval) == false) {
-    MEM_freeN(walk);
+    MEM_delete(walk);
     return OPERATOR_CANCELLED;
   }
 

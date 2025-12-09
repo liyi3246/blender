@@ -66,7 +66,7 @@ MTLPushConstantBuf::MTLPushConstantBuf(const shader::ShaderCreateInfo &info)
 
 MTLPushConstantBuf::~MTLPushConstantBuf()
 {
-  MEM_freeN(data_);
+  MEM_delete(data_);
 }
 
 int MTLPushConstantBuf::append(shader::ShaderCreateInfo::PushConst push_constant)

@@ -369,9 +369,9 @@ static void scene_free_markers(Scene *scene, bool do_id_user)
   LISTBASE_FOREACH_MUTABLE (TimeMarker *, marker, &scene->markers) {
     if (marker->prop != nullptr) {
       IDP_FreePropertyContent_ex(marker->prop, do_id_user);
-      MEM_freeN(marker->prop);
+      MEM_delete(marker->prop);
     }
-    MEM_freeN(marker);
+    MEM_delete(marker);
   }
 }
 
@@ -429,7 +429,7 @@ static void scene_free_data(ID *id)
   if (scene->master_collection) {
     BKE_collection_free_data(scene->master_collection);
     BKE_libblock_free_data_py(&scene->master_collection->id);
-    MEM_freeN(scene->master_collection);
+    MEM_delete(scene->master_collection);
     scene->master_collection = nullptr;
   }
 
@@ -1232,7 +1232,7 @@ static void scene_blend_write(BlendWriter *writer, ID *id, const void *id_addres
     blender::bke::node_tree_blend_write(writer, temp_nodetree);
 
     blender::bke::node_tree_free_embedded_tree(temp_nodetree_copy);
-    MEM_freeN(temp_nodetree_copy);
+    MEM_delete(temp_nodetree_copy);
     temp_nodetree_copy = nullptr;
     MEM_freeN(reinterpret_cast<void *>(sce->nodetree));
     sce->nodetree = nullptr;
@@ -1536,7 +1536,7 @@ static void scene_blend_read_after_liblink(BlendLibReader *reader, ID *id)
       if (base_legacy == sce->basact) {
         sce->basact = nullptr;
       }
-      MEM_freeN(base_legacy);
+      MEM_delete(base_legacy);
     }
   }
 
@@ -1760,11 +1760,11 @@ void BKE_toolsettings_free(ToolSettings *toolsettings)
   }
   if (toolsettings->vpaint) {
     BKE_paint_free(&toolsettings->vpaint->paint);
-    MEM_freeN(toolsettings->vpaint);
+    MEM_delete(toolsettings->vpaint);
   }
   if (toolsettings->wpaint) {
     BKE_paint_free(&toolsettings->wpaint->paint);
-    MEM_freeN(toolsettings->wpaint);
+    MEM_delete(toolsettings->wpaint);
   }
   if (toolsettings->sculpt) {
     if (toolsettings->sculpt->automasking_cavity_curve) {
@@ -1775,30 +1775,30 @@ void BKE_toolsettings_free(ToolSettings *toolsettings)
     }
 
     BKE_paint_free(&toolsettings->sculpt->paint);
-    MEM_freeN(toolsettings->sculpt);
+    MEM_delete(toolsettings->sculpt);
   }
   if (toolsettings->uvsculpt.curve_distance_falloff) {
     BKE_curvemapping_free(toolsettings->uvsculpt.curve_distance_falloff);
   }
   if (toolsettings->gp_paint) {
     BKE_paint_free(&toolsettings->gp_paint->paint);
-    MEM_freeN(toolsettings->gp_paint);
+    MEM_delete(toolsettings->gp_paint);
   }
   if (toolsettings->gp_vertexpaint) {
     BKE_paint_free(&toolsettings->gp_vertexpaint->paint);
-    MEM_freeN(toolsettings->gp_vertexpaint);
+    MEM_delete(toolsettings->gp_vertexpaint);
   }
   if (toolsettings->gp_sculptpaint) {
     BKE_paint_free(&toolsettings->gp_sculptpaint->paint);
-    MEM_freeN(toolsettings->gp_sculptpaint);
+    MEM_delete(toolsettings->gp_sculptpaint);
   }
   if (toolsettings->gp_weightpaint) {
     BKE_paint_free(&toolsettings->gp_weightpaint->paint);
-    MEM_freeN(toolsettings->gp_weightpaint);
+    MEM_delete(toolsettings->gp_weightpaint);
   }
   if (toolsettings->curves_sculpt) {
     BKE_paint_free(&toolsettings->curves_sculpt->paint);
-    MEM_freeN(toolsettings->curves_sculpt);
+    MEM_delete(toolsettings->curves_sculpt);
   }
   BKE_paint_free(&toolsettings->imapaint.paint);
 
@@ -1833,7 +1833,7 @@ void BKE_toolsettings_free(ToolSettings *toolsettings)
     blender::seq::tool_settings_free(toolsettings->sequencer_tool_settings);
   }
 
-  MEM_freeN(toolsettings);
+  MEM_delete(toolsettings);
 }
 
 void BKE_scene_copy_data_eevee(Scene *sce_dst, const Scene *sce_src)
@@ -2836,7 +2836,7 @@ bool BKE_scene_remove_render_view(Scene *scene, SceneRenderView *srv)
   }
 
   BLI_remlink(&scene->r.views, srv);
-  MEM_freeN(srv);
+  MEM_delete(srv);
 
   scene->r.actview = 0;
 

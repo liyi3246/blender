@@ -59,7 +59,7 @@ static void free_data(ModifierData *md)
 {
   ExplodeModifierData *emd = (ExplodeModifierData *)md;
 
-  MEM_SAFE_FREE(emd->facepa);
+  MEM_SAFE_DELETE(emd->facepa);
 }
 static void copy_data(const ModifierData *md, ModifierData *target, const int flag)
 {
@@ -107,7 +107,7 @@ static void createFacepa(ExplodeModifierData *emd, ParticleSystemModifierData *p
   rng = BLI_rng_new_srandom(psys->seed);
 
   if (emd->facepa) {
-    MEM_freeN(emd->facepa);
+    MEM_delete(emd->facepa);
   }
   facepa = emd->facepa = MEM_calloc_arrayN<int>(totface, __func__);
 
@@ -196,7 +196,7 @@ static void createFacepa(ExplodeModifierData *emd, ParticleSystemModifierData *p
   }
 
   if (vertpa) {
-    MEM_freeN(vertpa);
+    MEM_delete(vertpa);
   }
   blender::kdtree_3d_free(tree);
 
@@ -882,8 +882,8 @@ static Mesh *cutEdges(ExplodeModifierData *emd, Mesh *mesh)
         mf, &split_m->fdata_legacy, i, ((mf->flag & ME_FACE_SEL) ? 4 : 3));
   }
 
-  MEM_freeN(facesplit);
-  MEM_freeN(vertpa);
+  MEM_delete(facesplit);
+  MEM_delete(vertpa);
 
   BKE_mesh_calc_edges_tessface(split_m);
   BKE_mesh_convert_mfaces_to_mpolys(split_m);
@@ -1152,7 +1152,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
       Mesh *split_m = cutEdges(emd, mesh);
       Mesh *explode = explodeMesh(emd, psmd, ctx, scene, split_m);
 
-      MEM_freeN(emd->facepa);
+      MEM_delete(emd->facepa);
       emd->facepa = facepa;
       BKE_id_free(nullptr, split_m);
       return explode;

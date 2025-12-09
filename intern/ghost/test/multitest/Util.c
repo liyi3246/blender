@@ -19,7 +19,7 @@ void *memdbl(void *mem, int *size_pr, int item_size)
   void *nmem = MEM_mallocN(new_size * item_size, "memdbl");
 
   memcpy(nmem, mem, cur_size * item_size);
-  MEM_freeN(mem);
+  MEM_delete(mem);
 
   *size_pr = new_size;
   return nmem;

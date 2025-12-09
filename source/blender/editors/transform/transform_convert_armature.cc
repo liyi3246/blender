@@ -1615,7 +1615,7 @@ static void pose_grab_with_ik_clear(Main *bmain, Object *ob)
 
           BLI_remlink(&pchan->constraints, con);
           MEM_freeN(con->data);
-          MEM_freeN(con);
+          MEM_delete(con);
           continue;
         }
         pchan->constflag |= PCHAN_HAS_IK;

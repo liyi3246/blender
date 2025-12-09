@@ -829,7 +829,7 @@ static void ui_item_array(Layout *layout,
       }
 
       if (boolarr) {
-        MEM_freeN(boolarr);
+        MEM_delete(boolarr);
       }
     }
   }
@@ -1000,7 +1000,7 @@ static void ui_item_enum_expand_exec(Layout *layout,
   block_layout_set_current(block, layout);
 
   if (free) {
-    MEM_freeN(item_array);
+    MEM_delete(item_array);
   }
 }
 static void ui_item_enum_expand(Layout *layout,
@@ -1695,7 +1695,7 @@ void Layout::op_enum(const StringRefNull opname,
     this->op_enum_items(ot, ptr, prop, properties, context, flag, item_array, totitem, active);
 
     if (free) {
-      MEM_freeN(item_array);
+      MEM_delete(item_array);
     }
   }
   else if (prop && RNA_property_type(prop) != PROP_ENUM) {
@@ -1772,7 +1772,7 @@ static void ui_item_rna_size(Layout *layout,
         }
       }
       if (free) {
-        MEM_freeN(item_array);
+        MEM_delete(item_array);
       }
     }
   }
@@ -2485,7 +2485,7 @@ void Layout::prop_enum(PointerRNA *ptr,
   if (!RNA_enum_value_from_id(item, value, &ivalue)) {
     const StringRefNull propname = RNA_property_identifier(prop);
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
     ui_item_disabled(this, propname.c_str());
     RNA_warning("enum property value not found: %s", value);
@@ -2508,7 +2508,7 @@ void Layout::prop_enum(PointerRNA *ptr,
   }
 
   if (free) {
-    MEM_freeN(item);
+    MEM_delete(item);
   }
 }
 
@@ -2579,7 +2579,7 @@ void Layout::props_enum(PointerRNA *ptr, const StringRefNull propname)
   }
 
   if (free) {
-    MEM_freeN(item);
+    MEM_delete(item);
   }
 }
 
@@ -3379,7 +3379,7 @@ static int menu_item_enum_opname_menu_active(bContext *C, Button *but, MenuItemL
   RNA_property_enum_items_gettexted(C, &ptr, prop, &item_array, &totitem, &free);
   int active = RNA_enum_from_name(item_array, but->str.c_str());
   if (free) {
-    MEM_freeN(item_array);
+    MEM_delete(item_array);
   }
 
   return active;
@@ -5137,7 +5137,7 @@ static bool button_matches_search_filter(Button *but, const char *search_filter)
         }
       }
       if (free) {
-        MEM_freeN((EnumPropertyItem *)items_array);
+        MEM_delete((EnumPropertyItem *)items_array);
       }
       if (found) {
         return true;
@@ -5601,7 +5601,7 @@ void block_layout_free(Block *block)
 {
   LISTBASE_FOREACH_MUTABLE (LayoutRoot *, root, &block->layouts) {
     ui_layout_free(root->layout);
-    MEM_freeN(root);
+    MEM_delete(root);
   }
 }
 
@@ -5618,7 +5618,7 @@ int2 block_layout_resolve(Block *block)
     /* nullptr in advance so we don't interfere when adding button */
     block_size = ui_layout_end(block, root->layout);
     ui_layout_free(root->layout);
-    MEM_freeN(root);
+    MEM_delete(root);
   }
 
   BLI_listbase_clear(&block->layouts);

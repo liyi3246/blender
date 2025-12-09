@@ -329,8 +329,8 @@ void vgroup_parray_mirror_sync(Object *ob,
     }
   }
 
-  MEM_freeN(flip_map);
-  MEM_freeN(dvert_array_all);
+  MEM_delete(flip_map);
+  MEM_delete(dvert_array_all);
 }
 
 void vgroup_parray_mirror_assign(Object *ob, MDeformVert **dvert_array, const int dvert_tot)
@@ -362,7 +362,7 @@ void vgroup_parray_mirror_assign(Object *ob, MDeformVert **dvert_array, const in
     }
   }
 
-  MEM_freeN(dvert_array_all);
+  MEM_delete(dvert_array_all);
 }
 
 void vgroup_parray_remove_zero(MDeformVert **dvert_array,
@@ -437,10 +437,10 @@ bool vgroup_array_copy(Object *ob, Object *ob_from)
         dvert_array == nullptr)
     {
       if (dvert_array) {
-        MEM_freeN(dvert_array);
+        MEM_delete(dvert_array);
       }
       if (dvert_array_from) {
-        MEM_freeN(dvert_array_from);
+        MEM_delete(dvert_array_from);
       }
 
       if (new_vgroup == true) {
@@ -476,7 +476,7 @@ bool vgroup_array_copy(Object *ob, Object *ob_from)
     dv = dvert_array;
 
     for (i = 0; i < dvert_tot; i++, dvf++, dv++) {
-      MEM_SAFE_FREE((*dv)->dw);
+      MEM_SAFE_DELETE((*dv)->dw);
       *(*dv) = *(*dvf);
 
       if ((*dv)->dw) {
@@ -484,8 +484,8 @@ bool vgroup_array_copy(Object *ob, Object *ob_from)
       }
     }
 
-    MEM_freeN(dvert_array);
-    MEM_freeN(dvert_array_from);
+    MEM_delete(dvert_array);
+    MEM_delete(dvert_array_from);
   }
 
   return true;
@@ -544,7 +544,7 @@ static void mesh_defvert_mirror_update_internal(Object *ob,
     int flip_map_len;
     int *flip_map = BKE_object_defgroup_flip_map_unlocked(ob, true, &flip_map_len);
     BKE_defvert_sync_mapped(dvert_dst, dvert_src, flip_map, flip_map_len, true);
-    MEM_freeN(flip_map);
+    MEM_delete(flip_map);
   }
   else {
     /* Single vgroup. */
@@ -660,13 +660,13 @@ static bool vgroup_normalize_active_vertex(Object *ob, eVGroupSelect subset_type
   if (lock_flags) {
     BKE_defvert_normalize_lock_map(
         *dvert_act, Span(vgroup_validmap, vgroup_tot), Span(lock_flags, vgroup_tot));
-    MEM_freeN(lock_flags);
+    MEM_delete(lock_flags);
   }
   else {
     BKE_defvert_normalize_subset(*dvert_act, Span(vgroup_validmap, vgroup_tot));
   }
 
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 
   if (mesh->symmetry & ME_SYMMETRY_X) {
     if (em) {
@@ -729,7 +729,7 @@ static void vgroup_copy_active_to_sel(Object *ob, eVGroupSelect subset_type)
     }
   }
 
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 }
 
 /** \} */
@@ -1260,7 +1260,7 @@ static void vgroup_duplicate(Object *ob)
       }
     }
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 }
 
@@ -1314,7 +1314,7 @@ static bool vgroup_normalize(Object *ob)
       }
     }
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
 
     return true;
   }
@@ -1365,7 +1365,7 @@ static void vgroup_levels_subset(Object *ob,
       vgroup_parray_mirror_sync(ob, dvert_array, dvert_tot, vgroup_validmap, vgroup_tot);
     }
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 }
 
@@ -1447,8 +1447,8 @@ static bool vgroup_normalize_all(Object *ob,
     }
   }
 
-  MEM_freeN(dvert_array);
-  MEM_SAFE_FREE(lock_flags_array);
+  MEM_delete(dvert_array);
+  MEM_SAFE_DELETE(lock_flags_array);
 
   return !all_locked;
 }
@@ -1478,10 +1478,10 @@ static void vgroup_normalize_all_deform_if_active_is_deform(Object *ob,
 
     vgroup_normalize_all(
         ob, vgroup_validmap, vgroup_tot, false, soft_lock_active, reports, current_frame);
-    MEM_SAFE_FREE(vgroup_validmap);
+    MEM_SAFE_DELETE(vgroup_validmap);
   }
 
-  MEM_SAFE_FREE(defgroup_validmap);
+  MEM_SAFE_DELETE(defgroup_validmap);
 }
 
 enum {
@@ -1621,7 +1621,7 @@ static void vgroup_lock_all(Object *ob, int action, int mask)
   }
 
   if (selected) {
-    MEM_freeN(selected);
+    MEM_delete(selected);
   }
 }
 
@@ -1676,7 +1676,7 @@ static void vgroup_invert_subset(Object *ob,
       vgroup_parray_remove_zero(dvert_array, dvert_tot, vgroup_validmap, vgroup_tot, 0.0f, false);
     }
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 }
 
@@ -1888,12 +1888,12 @@ static void vgroup_smooth_subset(Object *ob,
 #undef IS_BM_VERT_READ
 #undef IS_BM_VERT_WRITE
 
-  MEM_freeN(weight_accum_curr);
-  MEM_freeN(weight_accum_prev);
-  MEM_freeN(verts_used);
+  MEM_delete(weight_accum_curr);
+  MEM_delete(weight_accum_prev);
+  MEM_delete(verts_used);
 
   if (dvert_array) {
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 
   /* not so efficient to get 'dvert_array' again just so unselected verts are nullptr'd */
@@ -1901,7 +1901,7 @@ static void vgroup_smooth_subset(Object *ob,
     vgroup_parray_alloc(static_cast<ID *>(ob->data), &dvert_array, &dvert_tot, true);
     vgroup_parray_mirror_sync(ob, dvert_array, dvert_tot, vgroup_validmap, vgroup_tot);
     if (dvert_array) {
-      MEM_freeN(dvert_array);
+      MEM_delete(dvert_array);
     }
   }
 }
@@ -1993,17 +1993,17 @@ static int vgroup_limit_total_subset(Object *ob,
                 inv_cmp_mdef_vert_weights);
           dv->totweight -= num_to_drop;
           /* Do we want to clean/normalize here? */
-          MEM_freeN(dv->dw);
+          MEM_delete(dv->dw);
           dv->dw = static_cast<MDeformWeight *>(
               MEM_reallocN(dw_temp, sizeof(MDeformWeight) * dv->totweight));
           remove_tot += num_to_drop;
         }
         else {
-          MEM_freeN(dw_temp);
+          MEM_delete(dw_temp);
         }
       }
     }
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 
   return remove_tot;
@@ -2036,7 +2036,7 @@ static void vgroup_clean_subset(Object *ob,
     vgroup_parray_remove_zero(
         dvert_array, dvert_tot, vgroup_validmap, vgroup_tot, epsilon, keep_single);
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 }
 
@@ -2079,7 +2079,7 @@ static void vgroup_quantize_subset(Object *ob,
       }
     }
 
-    MEM_freeN(dvert_array);
+    MEM_delete(dvert_array);
   }
 }
 
@@ -2292,7 +2292,7 @@ void vgroup_mirror(Object *ob,
         }
       }
 
-      MEM_freeN(vert_tag);
+      MEM_delete(vert_tag);
     }
   }
   else if (ob->type == OB_LATTICE) {
@@ -2354,7 +2354,7 @@ cleanup:
   *r_totfail = totfail;
 
   if (flip_map) {
-    MEM_freeN(flip_map);
+    MEM_delete(flip_map);
   }
 
 #undef VGROUP_MIRR_OP
@@ -3073,7 +3073,7 @@ static wmOperatorStatus vertex_group_levels_exec(bContext *C, wmOperator *op)
   const bool *vgroup_validmap = BKE_object_defgroup_subset_from_select_type(
       ob, subset_type, &vgroup_tot, &subset_count);
   vgroup_levels_subset(ob, vgroup_validmap, vgroup_tot, subset_count, offset, gain);
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 
   DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
   WM_event_add_notifier(C, NC_OBJECT | ND_DRAW, ob);
@@ -3170,7 +3170,7 @@ static eVGroupSelect normalize_vertex_group_target(Object *ob)
         break;
       }
     }
-    MEM_freeN(defgroup_validmap);
+    MEM_delete(defgroup_validmap);
   }
 
   return target_group;
@@ -3208,7 +3208,7 @@ static wmOperatorStatus vertex_group_normalize_all_exec(bContext *C, wmOperator 
     }
   }
 
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 
   if (changed) {
     DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
@@ -3380,7 +3380,7 @@ static wmOperatorStatus vertex_group_invert_exec(bContext *C, wmOperator *op)
   const bool *vgroup_validmap = BKE_object_defgroup_subset_from_select_type(
       ob, subset_type, &vgroup_tot, &subset_count);
   vgroup_invert_subset(ob, vgroup_validmap, vgroup_tot, subset_count, auto_assign, auto_remove);
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 
   DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
   WM_event_add_notifier(C, NC_OBJECT | ND_DRAW, ob);
@@ -3449,7 +3449,7 @@ static wmOperatorStatus vertex_group_smooth_exec(bContext *C, wmOperator *op)
           }
         }
       }
-      MEM_SAFE_FREE(locked_vgroups);
+      MEM_SAFE_DELETE(locked_vgroups);
 
       has_vgroup_multi = true;
 
@@ -3463,7 +3463,7 @@ static wmOperatorStatus vertex_group_smooth_exec(bContext *C, wmOperator *op)
       }
     }
 
-    MEM_freeN(vgroup_validmap);
+    MEM_delete(vgroup_validmap);
   }
 
   /* NOTE: typically we would return canceled if no changes were made (`changed_multi`).
@@ -3529,7 +3529,7 @@ static wmOperatorStatus vertex_group_clean_exec(bContext *C, wmOperator *op)
         ob, subset_type, &vgroup_tot, &subset_count);
 
     vgroup_clean_subset(ob, vgroup_validmap, vgroup_tot, subset_count, limit, keep_single);
-    MEM_freeN(vgroup_validmap);
+    MEM_delete(vgroup_validmap);
 
     DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
     WM_event_add_notifier(C, NC_OBJECT | ND_DRAW, ob);
@@ -3589,7 +3589,7 @@ static wmOperatorStatus vertex_group_quantize_exec(bContext *C, wmOperator *op)
   const bool *vgroup_validmap = BKE_object_defgroup_subset_from_select_type(
       ob, subset_type, &vgroup_tot, &subset_count);
   vgroup_quantize_subset(ob, vgroup_validmap, vgroup_tot, subset_count, steps);
-  MEM_freeN(vgroup_validmap);
+  MEM_delete(vgroup_validmap);
 
   DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
   WM_event_add_notifier(C, NC_OBJECT | ND_DRAW, ob);
@@ -3637,7 +3637,7 @@ static wmOperatorStatus vertex_group_limit_total_exec(bContext *C, wmOperator *o
         ob, subset_type, &vgroup_tot, &subset_count);
     const int remove_count = vgroup_limit_total_subset(
         ob, vgroup_validmap, vgroup_tot, subset_count, limit);
-    MEM_freeN(vgroup_validmap);
+    MEM_delete(vgroup_validmap);
 
     if (remove_count != 0) {
       DEG_id_tag_update(&ob->id, ID_RECALC_GEOMETRY);
@@ -3943,7 +3943,7 @@ static wmOperatorStatus vgroup_do_remap(Object *ob, const char *name_array, wmOp
     }
     else {
       BKE_report(op->reports, RPT_ERROR, "Editmode lattice is not supported yet");
-      MEM_freeN(sort_map_update);
+      MEM_delete(sort_map_update);
       return OPERATOR_CANCELLED;
     }
   }
@@ -3974,7 +3974,7 @@ static wmOperatorStatus vgroup_do_remap(Object *ob, const char *name_array, wmOp
   BKE_object_defgroup_active_index_set(ob,
                                        sort_map_update[BKE_object_defgroup_active_index_get(ob)]);
 
-  MEM_freeN(sort_map_update);
+  MEM_delete(sort_map_update);
 
   return OPERATOR_FINISHED;
 }
@@ -4051,7 +4051,7 @@ static wmOperatorStatus vertex_group_sort_exec(bContext *C, wmOperator *op)
   }
 
   if (name_array) {
-    MEM_freeN(name_array);
+    MEM_delete(name_array);
   }
 
   return ret;
@@ -4113,7 +4113,7 @@ static wmOperatorStatus vgroup_move_exec(bContext *C, wmOperator *op)
   }
 
   if (name_array) {
-    MEM_freeN(name_array);
+    MEM_delete(name_array);
   }
 
   return ret;

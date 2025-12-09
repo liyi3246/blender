@@ -300,7 +300,7 @@ static void mempool_chunk_free(BLI_mempool_chunk *mpchunk, BLI_mempool *pool)
 #ifdef WITH_MEM_VALGRIND
   VALGRIND_MAKE_MEM_DEFINED(mpchunk, sizeof(BLI_mempool_chunk) + pool->esize * pool->csize);
 #endif
-  MEM_freeN(mpchunk);
+  MEM_delete(mpchunk);
 }
 
 static void mempool_chunk_free_all(BLI_mempool_chunk *mpchunk, BLI_mempool *pool)
@@ -614,8 +614,8 @@ void mempool_iter_threadsafe_destroy(ParallelMempoolTaskData *iter_arr)
 {
   BLI_assert(iter_arr->ts_iter.curchunk_threaded_shared != nullptr);
 
-  MEM_freeN(iter_arr->ts_iter.curchunk_threaded_shared);
-  MEM_freeN(iter_arr);
+  MEM_delete(iter_arr->ts_iter.curchunk_threaded_shared);
+  MEM_delete(iter_arr);
 }
 
 #if 0
@@ -845,7 +845,7 @@ void BLI_mempool_destroy(BLI_mempool *pool)
   VALGRIND_DESTROY_MEMPOOL(pool);
 #endif
 
-  MEM_freeN(pool);
+  MEM_delete(pool);
 }
 
 #ifndef NDEBUG

@@ -374,15 +374,15 @@ static void action_flip_pchan(Object *ob_arm, const bPoseChannel *pchan, FCurveP
     BKE_fcurve_handles_recalc_ex(fcurve_array[i], eBezTriple_Flag(0));
   }
 
-  MEM_freeN(keyed_frames);
+  MEM_delete(keyed_frames);
 
   for (int chan = 0; chan < FCURVE_CHANNEL_LEN; chan++) {
     FCurve_KeyCache *fkc = (FCurve_KeyCache *)(&fkc_pchan) + chan;
     if (fkc->fcurve_eval) {
-      MEM_freeN(fkc->fcurve_eval);
+      MEM_delete(fkc->fcurve_eval);
     }
     if (fkc->bezt_array) {
-      MEM_freeN(fkc->bezt_array);
+      MEM_delete(fkc->bezt_array);
     }
   }
 }
@@ -430,7 +430,7 @@ static void action_flip_pchan_rna_paths(bAction *act)
       char name_flip_esc[MAXBONENAME * 2];
       BLI_str_escape(name_flip_esc, name_flip, sizeof(name_flip_esc));
       char *path_flip = BLI_sprintfN("pose.bones[\"%s%s", name_flip_esc, name_esc_end);
-      MEM_freeN(fcu->rna_path);
+      MEM_delete(fcu->rna_path);
       fcu->rna_path = path_flip;
 
       if (fcu->grp != nullptr) {

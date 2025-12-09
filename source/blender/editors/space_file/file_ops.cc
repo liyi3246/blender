@@ -2105,7 +2105,7 @@ static bool file_execute(bContext *C, SpaceFile *sfile)
                             sizeof(params->file));
     /* Update relpath with redirected filename as well so that the alternative
      * combination of params->dir + relpath remains valid as well. */
-    MEM_freeN(file->relpath);
+    MEM_delete(file->relpath);
     file->relpath = BLI_strdup(params->file);
   }
 

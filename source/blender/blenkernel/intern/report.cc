@@ -120,8 +120,8 @@ void BKE_reports_clear(ReportList *reports)
 
   while (report) {
     report_next = report->next;
-    MEM_freeN(report->message);
-    MEM_freeN(report);
+    MEM_delete(report->message);
+    MEM_delete(report);
     report = report_next;
   }
 
@@ -190,7 +190,7 @@ void BKE_reportf(ReportList *reports, eReportType type, const char *_format, ...
     va_end(args);
     BKE_report_log(type, message, &LOG);
     fflush(stdout); /* this ensures the message is printed before a crash */
-    MEM_freeN(message);
+    MEM_delete(message);
   }
 
   if (reports && (reports->flag & RPT_STORE) && (type >= reports->storelevel)) {
@@ -223,7 +223,7 @@ static void reports_prepend_impl(ReportList *reports, const char *prepend)
   const size_t prefix_len = strlen(prepend);
   LISTBASE_FOREACH (Report *, report, &reports->list) {
     char *message = BLI_string_joinN(prepend, report->message);
-    MEM_freeN(report->message);
+    MEM_delete(report->message);
     report->message = message;
     report->len += prefix_len;
     BLI_assert(report->len == strlen(message));
@@ -250,7 +250,7 @@ void BKE_reports_prependf(ReportList *reports, const char *prepend_format, ...)
 
   reports_prepend_impl(reports, prepend);
 
-  MEM_freeN(prepend);
+  MEM_delete(prepend);
 }
 
 eReportType BKE_report_print_level(ReportList *reports)
@@ -364,7 +364,7 @@ void BKE_reports_print(ReportList *reports, eReportType level)
   /* A trailing newline is already part of `cstring`. */
   fputs(cstring, stdout);
   fflush(stdout);
-  MEM_freeN(cstring);
+  MEM_delete(cstring);
 }
 
 Report *BKE_reports_last_displayable(ReportList *reports)

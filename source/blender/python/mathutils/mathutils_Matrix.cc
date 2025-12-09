@@ -2448,8 +2448,8 @@ static void Matrix_releasebuffer(PyObject * /*exporter*/, Py_buffer *view)
       PyErr_Print();
     }
   }
-  MEM_SAFE_FREE(view->shape);
-  MEM_SAFE_FREE(view->strides);
+  MEM_SAFE_DELETE(view->shape);
+  MEM_SAFE_DELETE(view->strides);
 }
 
 static PyBufferProcs Matrix_as_buffer = {

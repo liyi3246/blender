@@ -42,7 +42,7 @@ static void alloc_scale_dst_buffers(
                                             "scale_buf_float");
     if (*r_dst_float == nullptr) {
       if (*r_dst_byte) {
-        MEM_freeN(*r_dst_byte);
+        MEM_delete(*r_dst_byte);
       }
       return;
     }
@@ -522,10 +522,10 @@ ImBuf *IMB_scale_into_new(
       alloc_scale_dst_buffers(ibuf, newx, ibuf->y, &tmp_byte, &tmp_float);
       if (tmp_byte == nullptr && tmp_float == nullptr) {
         if (dst_byte != nullptr) {
-          MEM_freeN(dst_byte);
+          MEM_delete(dst_byte);
         }
         if (dst_byte != nullptr) {
-          MEM_freeN(dst_float);
+          MEM_delete(dst_float);
         }
         return nullptr;
       }
@@ -554,10 +554,10 @@ ImBuf *IMB_scale_into_new(
       }
 
       if (tmp_byte != nullptr) {
-        MEM_freeN(tmp_byte);
+        MEM_delete(tmp_byte);
       }
       if (tmp_float != nullptr) {
-        MEM_freeN(tmp_float);
+        MEM_delete(tmp_float);
       }
     } break;
   }

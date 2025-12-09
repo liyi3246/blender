@@ -624,7 +624,7 @@ static void write_space_outliner(BlendWriter *writer, const SpaceOutliner *space
       BLO_write_struct_at_address(writer, TreeStore, ts, &ts_flat);
       BLO_write_struct_array_at_address(writer, TreeStoreElem, elems, data_addr, data);
 
-      MEM_freeN(data);
+      MEM_delete(data);
     }
     else {
       SpaceOutliner space_outliner_flat = *space_outliner;

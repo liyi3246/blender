@@ -76,7 +76,7 @@ static void freeTransObjectCustomData(TransInfo *t,
   if (t->options & CTX_OBMODE_XFORM_SKIP_CHILDREN) {
     object::object_xform_skip_child_container_destroy(tdo->xcs);
   }
-  MEM_freeN(tdo);
+  MEM_delete(tdo);
 }
 
 /** \} */

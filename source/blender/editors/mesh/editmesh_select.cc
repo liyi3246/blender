@@ -1489,7 +1489,7 @@ static wmOperatorStatus edbm_select_similar_region_exec(bContext *C, wmOperator 
 
     tot = BM_mesh_region_match(bm, fg, fg_len, &faces_regions);
 
-    MEM_freeN(fg);
+    MEM_delete(fg);
 
     if (tot) {
       while (LinkData *link = static_cast<LinkData *>(BLI_pophead(&faces_regions))) {
@@ -1498,15 +1498,15 @@ static wmOperatorStatus edbm_select_similar_region_exec(bContext *C, wmOperator 
           BM_face_select_set(bm, f, true);
         }
         MEM_freeN(link->data);
-        MEM_freeN(link);
+        MEM_delete(link);
 
         changed = true;
       }
     }
   }
 
-  MEM_freeN(groups_array);
-  MEM_freeN(group_index);
+  MEM_delete(groups_array);
+  MEM_delete(group_index);
 
   if (changed) {
     DEG_id_tag_update(static_cast<ID *>(obedit->data), ID_RECALC_SELECT);
@@ -1779,7 +1779,7 @@ static wmOperatorStatus edbm_loop_multiselect_exec(bContext *C, wmOperator *op)
         EDBM_uvselect_clear(em);
       }
     }
-    MEM_freeN(edarray);
+    MEM_delete(edarray);
 
     if (changed) {
       DEG_id_tag_update(static_cast<ID *>(obedit->data), ID_RECALC_SELECT);
@@ -3199,7 +3199,7 @@ bool EDBM_select_interior_faces(BMEditMesh *em)
     bm->elem_index_dirty &= ~BM_EDGE;
 
     if (has_nonmanifold == false) {
-      MEM_freeN(edge_lengths);
+      MEM_delete(edge_lengths);
       return false;
     }
   }
@@ -3244,8 +3244,8 @@ bool EDBM_select_interior_faces(BMEditMesh *em)
     }
   }
 
-  MEM_freeN(fgroup_array);
-  MEM_freeN(fgroup_index);
+  MEM_delete(fgroup_array);
+  MEM_delete(fgroup_index);
 
   Heap *fgroup_heap = BLI_heap_new_ex(fgroup_len);
   HeapNode **fgroup_table = MEM_malloc_arrayN<HeapNode *>(fgroup_len, __func__);
@@ -3391,12 +3391,12 @@ bool EDBM_select_interior_faces(BMEditMesh *em)
     STACK_CLEAR(fgroup_recalc_stack);
   }
 
-  MEM_freeN(edge_lengths);
-  MEM_freeN(f_link_array);
-  MEM_freeN(fgroup_listbase);
-  MEM_freeN(fgroup_recalc_stack);
-  MEM_freeN(fgroup_table);
-  MEM_freeN(fgroup_dirty);
+  MEM_delete(edge_lengths);
+  MEM_delete(f_link_array);
+  MEM_delete(fgroup_listbase);
+  MEM_delete(fgroup_recalc_stack);
+  MEM_delete(fgroup_table);
+  MEM_delete(fgroup_dirty);
 
   BLI_heap_free(fgroup_heap, nullptr);
 
@@ -5422,7 +5422,7 @@ static wmOperatorStatus edbm_select_random_exec(bContext *C, wmOperator *op)
       for (int i = 0; i < count_select; i++) {
         BM_vert_select_set(em->bm, elem_map[i], select);
       }
-      MEM_freeN(elem_map);
+      MEM_delete(elem_map);
     }
     else if (em->selectmode & SCE_SELECT_EDGE) {
       int elem_map_len = 0;
@@ -5439,7 +5439,7 @@ static wmOperatorStatus edbm_select_random_exec(bContext *C, wmOperator *op)
       for (int i = 0; i < count_select; i++) {
         BM_edge_select_set(em->bm, elem_map[i], select);
       }
-      MEM_freeN(elem_map);
+      MEM_delete(elem_map);
     }
     else {
       int elem_map_len = 0;
@@ -5456,7 +5456,7 @@ static wmOperatorStatus edbm_select_random_exec(bContext *C, wmOperator *op)
       for (int i = 0; i < count_select; i++) {
         BM_face_select_set(em->bm, elem_map[i], select);
       }
-      MEM_freeN(elem_map);
+      MEM_delete(elem_map);
     }
 
     if (select) {
@@ -5941,14 +5941,14 @@ static int loop_find_regions(BMEditMesh *em, const bool selbigger)
         tot = c;
         if (region) {
           /* Free the previous best. */
-          MEM_freeN(region);
+          MEM_delete(region);
         }
         /* Track the current region as the new best. */
         region = region_out;
       }
       else {
         /* This region is not as good as best so far, just free it. */
-        MEM_freeN(region_out);
+        MEM_delete(region_out);
       }
     }
 
@@ -5964,11 +5964,11 @@ static int loop_find_regions(BMEditMesh *em, const bool selbigger)
 
       count += tot;
 
-      MEM_freeN(region);
+      MEM_delete(region);
     }
   }
 
-  MEM_freeN(edges);
+  MEM_delete(edges);
 
   return count;
 }

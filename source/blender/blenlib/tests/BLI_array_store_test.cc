@@ -71,7 +71,7 @@ static void testchunk_list_free(ListBase *lb)
   for (TestChunk *tc = (TestChunk *)lb->first, *tb_next; tc; tc = tb_next) {
     tb_next = tc->next;
     MEM_freeN(const_cast<void *>(tc->data));
-    MEM_freeN(tc);
+    MEM_delete(tc);
   }
   BLI_listbase_clear(lb);
 }
@@ -263,7 +263,7 @@ static void testbuffer_list_free(ListBase *lb)
   for (TestBuffer *tb = (TestBuffer *)lb->first, *tb_next; tb; tb = tb_next) {
     tb_next = tb->next;
     MEM_freeN(const_cast<void *>(tb->data));
-    MEM_freeN(tb);
+    MEM_delete(tb);
   }
   BLI_listbase_clear(lb);
 }
@@ -329,7 +329,7 @@ TEST(array_store, Single)
   EXPECT_STREQ(data_src, data_dst);
   EXPECT_EQ(data_dst_len, sizeof(data_src));
   BLI_array_store_destroy(bs);
-  MEM_freeN(data_dst);
+  MEM_delete(data_dst);
 }
 
 TEST(array_store, DoubleNop)
@@ -348,11 +348,11 @@ TEST(array_store, DoubleNop)
 
   data_dst = (char *)BLI_array_store_state_data_get_alloc(state_a, &data_dst_len);
   EXPECT_STREQ(data_src, data_dst);
-  MEM_freeN(data_dst);
+  MEM_delete(data_dst);
 
   data_dst = (char *)BLI_array_store_state_data_get_alloc(state_b, &data_dst_len);
   EXPECT_STREQ(data_src, data_dst);
-  MEM_freeN(data_dst);
+  MEM_delete(data_dst);
 
   EXPECT_EQ(data_dst_len, sizeof(data_src));
   BLI_array_store_destroy(bs);
@@ -374,11 +374,11 @@ TEST(array_store, DoubleDiff)
 
   data_dst = (char *)BLI_array_store_state_data_get_alloc(state_a, &data_dst_len);
   EXPECT_STREQ(data_src_a, data_dst);
-  MEM_freeN(data_dst);
+  MEM_delete(data_dst);
 
   data_dst = (char *)BLI_array_store_state_data_get_alloc(state_b, &data_dst_len);
   EXPECT_STREQ(data_src_b, data_dst);
-  MEM_freeN(data_dst);
+  MEM_delete(data_dst);
 
   BLI_array_store_destroy(bs);
 }
@@ -766,7 +766,7 @@ static void random_chunk_mutate_helper(const int chunks_per_buffer,
   }
 
   testchunk_list_free(&random_chunks);
-  MEM_freeN(chunks_array);
+  MEM_delete(chunks_array);
 
   BArrayStore *bs = BLI_array_store_create(stride, chunk_count);
   testbuffer_run_tests_single(bs, &lb);
@@ -825,9 +825,9 @@ static bool rle_encode_decode_test(const uint8_t *data_dec,
   TIMEIT_END(decode);
 #endif
 
-  MEM_freeN(data_enc);
+  MEM_delete(data_enc);
   const bool eq = memcmp(data_dec, data_dec_copy, data_dec_len) == 0;
-  MEM_freeN(data_dec_copy);
+  MEM_delete(data_dec_copy);
   if (r_data_enc_len) {
     *r_data_enc_len = data_enc_len;
   }
@@ -884,8 +884,8 @@ static void array_store_test_random_span_rle_encode(const size_t data_size,
                                              (sizeof(size_t[2]) * 2);
     EXPECT_LE(data_enc_len, data_enc_len_expected_max);
   }
-  MEM_freeN(data);
-  MEM_freeN(data_pattern);
+  MEM_delete(data);
+  MEM_delete(data_pattern);
 
   BLI_rng_free(rng);
 }
@@ -907,7 +907,7 @@ static void array_store_test_random_data_rle_encode(const size_t data_size,
     EXPECT_TRUE(rle_encode_decode_test(data, data_size, &data_enc_len));
   }
 
-  MEM_freeN(data);
+  MEM_delete(data);
   BLI_rng_free(rng);
 }
 
@@ -987,7 +987,7 @@ TEST(array_store, RLE_Alignment)
     }
     free(data);
   }
-  MEM_freeN(data_pattern);
+  MEM_delete(data_pattern);
 }
 
 TEST(array_store, RLE_RandomSpan)

@@ -465,7 +465,7 @@ void BKE_viewer_path_elem_free(ViewerPathElem *elem)
     }
   }
   if (elem->ui_name) {
-    MEM_freeN(elem->ui_name);
+    MEM_delete(elem->ui_name);
   }
-  MEM_freeN(elem);
+  MEM_delete(elem);
 }

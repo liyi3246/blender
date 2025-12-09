@@ -1041,8 +1041,8 @@ static ParamHandle *construct_param_handle_subsurfed(const Scene *scene,
       handle, options->fill_holes, options->topology_from_uvs, r_count_failed);
 
   /* cleanup */
-  MEM_freeN(faceMap);
-  MEM_freeN(edgeMap);
+  MEM_delete(faceMap);
+  MEM_delete(edgeMap);
   BKE_id_free(nullptr, subdiv_mesh);
 
   return handle;
@@ -1499,8 +1499,8 @@ static void uvedit_pack_islands_multi(const Scene *scene,
       BLI_remlink(&island_list, island);
       const bool pinned = island_has_pins(scene, bm, island, params);
       if (ignore_pinned && pinned) {
-        MEM_freeN(island->faces);
-        MEM_freeN(island);
+        MEM_delete(island->faces);
+        MEM_delete(island);
         continue;
       }
       island_vector.append(island);
@@ -1664,8 +1664,8 @@ static void uvedit_pack_islands_multi(const Scene *scene,
   }
 
   for (FaceIsland *island : island_vector) {
-    MEM_freeN(island->faces);
-    MEM_freeN(island);
+    MEM_delete(island->faces);
+    MEM_delete(island);
   }
 }
 
@@ -2247,7 +2247,7 @@ void ED_uvedit_live_unwrap_end(const bool cancel)
       }
       delete (g_live_unwrap.handles[i]);
     }
-    MEM_freeN(g_live_unwrap.handles);
+    MEM_delete(g_live_unwrap.handles);
     g_live_unwrap.handles = nullptr;
     g_live_unwrap.len = 0;
     g_live_unwrap.len_alloc = 0;
@@ -3300,7 +3300,7 @@ static wmOperatorStatus smart_project_exec(bContext *C, wmOperator *op)
                                                    area_weight);
 
     if (project_normal_array.is_empty()) {
-      MEM_freeN(thick_faces);
+      MEM_delete(thick_faces);
       continue;
     }
 
@@ -3348,10 +3348,10 @@ static wmOperatorStatus smart_project_exec(bContext *C, wmOperator *op)
       }
     }
 
-    MEM_freeN(thick_faces);
+    MEM_delete(thick_faces);
 
     /* No need to free the lists in 'thickface_project_groups' values as the 'arena' is used. */
-    MEM_freeN(thickface_project_groups);
+    MEM_delete(thickface_project_groups);
 
     if (changed) {
       objects_changed.append(obedit);

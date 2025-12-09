@@ -853,7 +853,7 @@ void ED_armature_edit_free(bArmature *arm)
 
       BLI_freelistN(arm->edbo);
     }
-    MEM_freeN(arm->edbo);
+    MEM_delete(arm->edbo);
     arm->edbo = nullptr;
     arm->act_edbone = nullptr;
   }
@@ -888,7 +888,7 @@ void ED_armature_ebone_listbase_free(ListBase *lb, const bool do_id_user)
 
     BLI_freelistN(&ebone->bone_collections);
 
-    MEM_freeN(ebone);
+    MEM_delete(ebone);
   }
 
   BLI_listbase_clear(lb);

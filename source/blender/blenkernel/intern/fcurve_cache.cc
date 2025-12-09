@@ -112,10 +112,10 @@ FCurvePathCache *BKE_fcurve_pathcache_create(blender::Span<FCurve *> fcurves)
 
 void BKE_fcurve_pathcache_destroy(FCurvePathCache *fcache)
 {
-  MEM_freeN(fcache->fcurve_array);
-  MEM_freeN(fcache->span_table);
+  MEM_delete(fcache->fcurve_array);
+  MEM_delete(fcache->span_table);
   BLI_ghash_free(fcache->span_from_rna_path, nullptr, nullptr);
-  MEM_freeN(fcache);
+  MEM_delete(fcache);
 }
 
 FCurve *BKE_fcurve_pathcache_find(const FCurvePathCache *fcache,

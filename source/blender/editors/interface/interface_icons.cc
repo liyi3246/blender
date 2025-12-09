@@ -1021,9 +1021,9 @@ void icons_free_drawinfo(void *drawinfo)
   if (di->type == ICON_TYPE_BUFFER) {
     if (di->data.buffer.image) {
       if (di->data.buffer.image->rect) {
-        MEM_freeN(di->data.buffer.image->rect);
+        MEM_delete(di->data.buffer.image->rect);
       }
-      MEM_freeN(di->data.buffer.image);
+      MEM_delete(di->data.buffer.image);
     }
   }
   else if (di->type == ICON_TYPE_GEOM) {
@@ -1032,7 +1032,7 @@ void icons_free_drawinfo(void *drawinfo)
     }
   }
 
-  MEM_freeN(di);
+  MEM_delete(di);
 }
 
 /**

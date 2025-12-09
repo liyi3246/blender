@@ -697,7 +697,7 @@ static void change_input_socket_to_rotation_type(bNodeTree &ntree,
   auto *new_value = MEM_callocN<bNodeSocketValueRotation>(__func__);
   copy_v3_v3(new_value->value_euler, old_value->value);
   socket.default_value = new_value;
-  MEM_freeN(old_value);
+  MEM_delete(old_value);
   LISTBASE_FOREACH_MUTABLE (bNodeLink *, link, &ntree.links) {
     if (link->tosock != &socket) {
       continue;
@@ -831,7 +831,7 @@ static void versioning_fix_socket_subtype_idnames(bNodeTree *ntree)
       blender::StringRef corrected_socket_type = legacy_socket_idname_to_socket_type(
           socket.socket_type);
       if (socket.socket_type != corrected_socket_type) {
-        MEM_freeN(socket.socket_type);
+        MEM_delete(socket.socket_type);
         socket.socket_type = BLI_strdup(corrected_socket_type.data());
       }
     }

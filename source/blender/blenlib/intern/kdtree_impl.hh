@@ -118,8 +118,8 @@ KDTree *kdtree_nd_(new)(uint nodes_len_capacity)
 void kdtree_nd_(free)(KDTree *tree)
 {
   if (tree) {
-    MEM_freeN(tree->nodes);
-    MEM_freeN(tree);
+    MEM_delete(tree->nodes);
+    MEM_delete(tree);
   }
 }
 
@@ -227,7 +227,7 @@ static uint *realloc_nodes(uint *stack, uint *stack_len_capacity, const bool is_
   memcpy(stack_new, stack, *stack_len_capacity * sizeof(uint));
   // memset(stack_new + *stack_len_capacity, 0, sizeof(uint) * KD_NEAR_ALLOC_INC);
   if (is_alloc) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
   *stack_len_capacity += KD_NEAR_ALLOC_INC;
   return stack_new;
@@ -327,7 +327,7 @@ int kdtree_nd_(find_nearest)(const KDTree *tree, const float co[KD_DIMS], KDTree
   }
 
   if (stack != stack_default) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
 
   return min_node->index;
@@ -422,7 +422,7 @@ int kdtree_nd_(find_nearest_cb)(
 
 finally:
   if (stack != stack_default) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
 
   if (min_node) {
@@ -570,7 +570,7 @@ int kdtree_nd_(find_nearest_n_with_len_squared_cb)(
   }
 
   if (stack != stack_default) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
 
   return (int)nearest_len;
@@ -688,7 +688,7 @@ int kdtree_nd_(range_search_with_len_squared_cb)(const KDTree *tree,
   }
 
   if (stack != stack_default) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
 
   if (nearest_len) {
@@ -771,7 +771,7 @@ void kdtree_nd_(range_search_cb)(
 
 finally:
   if (stack != stack_default) {
-    MEM_freeN(stack);
+    MEM_delete(stack);
   }
 }
 

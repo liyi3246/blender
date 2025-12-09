@@ -30,13 +30,13 @@ void BKE_editlattice_free(Object *ob)
     Lattice *editlt = lt->editlatt->latt;
 
     if (editlt->def) {
-      MEM_freeN(editlt->def);
+      MEM_delete(editlt->def);
     }
     if (editlt->dvert) {
       BKE_defvert_array_free(editlt->dvert, editlt->pntsu * editlt->pntsv * editlt->pntsw);
     }
-    MEM_freeN(editlt);
-    MEM_freeN(lt->editlatt);
+    MEM_delete(editlt);
+    MEM_delete(lt->editlatt);
 
     lt->editlatt = nullptr;
   }
@@ -79,7 +79,7 @@ void BKE_editlattice_load(Object *obedit)
   lt = static_cast<Lattice *>(obedit->data);
   editlt = lt->editlatt->latt;
 
-  MEM_freeN(lt->def);
+  MEM_delete(lt->def);
 
   lt->def = static_cast<BPoint *>(MEM_dupallocN(editlt->def));
 

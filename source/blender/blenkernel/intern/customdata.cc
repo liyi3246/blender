@@ -235,7 +235,7 @@ static void layerFree_mdeformvert(void *data, const int count)
 {
   for (MDeformVert &dvert : MutableSpan(static_cast<MDeformVert *>(data), count)) {
     if (dvert.dw) {
-      MEM_freeN(dvert.dw);
+      MEM_delete(dvert.dw);
       dvert.dw = nullptr;
       dvert.totweight = 0;
     }
@@ -305,7 +305,7 @@ static void layerInterp_mdeformvert(const void **sources,
   }
   else {
     if (dvert->dw) {
-      MEM_freeN(dvert->dw);
+      MEM_delete(dvert->dw);
     }
 
     if (totweight) {
@@ -609,7 +609,7 @@ static void layerSwap_mdisps(void *data, const int *ci)
       /* happens when face changed vertex count in edit mode
        * if it happened, just forgot displacement */
 
-      MEM_freeN(s->disps);
+      MEM_delete(s->disps);
       s->totdisp = (s->totdisp / corners) * nverts;
       s->disps = MEM_calloc_arrayN<float[3]>(s->totdisp, "mdisp swap");
       return;
@@ -621,7 +621,7 @@ static void layerSwap_mdisps(void *data, const int *ci)
       memcpy(d + cornersize * S, s->disps + cornersize * ci[S], sizeof(float[3]) * cornersize);
     }
 
-    MEM_freeN(s->disps);
+    MEM_delete(s->disps);
     s->disps = d;
   }
 }
@@ -650,8 +650,8 @@ static void layerCopy_mdisps(const void *source, void *dest, const int count)
 static void layerFree_mdisps(void *data, const int count)
 {
   for (MDisps &d : MutableSpan(static_cast<MDisps *>(data), count)) {
-    MEM_SAFE_FREE(d.disps);
-    MEM_SAFE_FREE(d.hidden);
+    MEM_SAFE_DELETE(d.disps);
+    MEM_SAFE_DELETE(d.hidden);
     d.totdisp = 0;
     d.level = 0;
   }
@@ -766,7 +766,7 @@ static void layerCopy_grid_paint_mask(const void *source, void *dest, const int 
 static void layerFree_grid_paint_mask(void *data, const int count)
 {
   for (GridPaintMask &gpm : MutableSpan(static_cast<GridPaintMask *>(data), count)) {
-    MEM_SAFE_FREE(gpm.data);
+    MEM_SAFE_DELETE(gpm.data);
     gpm.level = 0;
   }
 }
@@ -2612,7 +2612,7 @@ static void customData_free_layer__internal(CustomDataLayer *layer)
 static void CustomData_external_free(CustomData *data)
 {
   if (data->external) {
-    MEM_freeN(data->external);
+    MEM_delete(data->external);
     data->external = nullptr;
   }
 }
@@ -2630,7 +2630,7 @@ void CustomData_free(CustomData *data)
   }
 
   if (data->layers) {
-    MEM_freeN(data->layers);
+    MEM_delete(data->layers);
   }
 
   CustomData_external_free(data);
@@ -3463,10 +3463,10 @@ void CustomData_interp(const CustomData *source,
   }
 
   if (count > SOURCE_BUF_SIZE) {
-    MEM_freeN(sources);
+    MEM_delete(sources);
   }
   if (!ELEM(default_weights, nullptr, default_weights_buf)) {
-    MEM_freeN(default_weights);
+    MEM_delete(default_weights);
   }
 }
 
@@ -3689,7 +3689,7 @@ bool CustomData_bmesh_merge_layout(const CustomData *source,
 
   if (CustomData_merge_layout(source, dest, mask, alloctype, 0) == false) {
     if (destold.layers) {
-      MEM_freeN(destold.layers);
+      MEM_delete(destold.layers);
     }
     return false;
   }
@@ -3757,7 +3757,7 @@ bool CustomData_bmesh_merge_layout(const CustomData *source,
     BLI_mempool_destroy(destold.pool);
   }
   if (destold.layers) {
-    MEM_freeN(destold.layers);
+    MEM_delete(destold.layers);
   }
   return true;
 }
@@ -4194,10 +4194,10 @@ void CustomData_bmesh_interp(
   }
 
   if (count > SOURCE_BUF_SIZE) {
-    MEM_freeN(sources);
+    MEM_delete(sources);
   }
   if (!ELEM(default_weights, nullptr, default_weights_buf)) {
-    MEM_freeN(default_weights);
+    MEM_delete(default_weights);
   }
 }
 
@@ -4905,7 +4905,7 @@ void CustomData_data_transfer(const MeshPairRemap *me_remap, CustomDataTransferL
     std::get<GMutableVArraySpan>(laymap->data_dst).save();
   }
 
-  MEM_SAFE_FREE(tmp_data_src);
+  MEM_SAFE_DELETE(tmp_data_src);
 }
 
 /** \} */

@@ -71,7 +71,7 @@ void console_scrollback_prompt_begin(SpaceConsole *sc, ConsoleLine *cl_dummy)
 }
 void console_scrollback_prompt_end(SpaceConsole *sc, ConsoleLine *cl_dummy)
 {
-  MEM_freeN(cl_dummy->line);
+  MEM_delete(cl_dummy->line);
   BLI_remlink(&sc->scrollback, cl_dummy);
 }
 

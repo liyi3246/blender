@@ -280,7 +280,7 @@ void ntree_exec_end(bNodeTreeExec *exec)
   int n;
 
   if (exec->stack) {
-    MEM_freeN(exec->stack);
+    MEM_delete(exec->stack);
   }
 
   for (n = 0, nodeexec = exec->nodeexec; n < exec->totnodes; n++, nodeexec++) {
@@ -290,8 +290,8 @@ void ntree_exec_end(bNodeTreeExec *exec)
   }
 
   if (exec->nodeexec) {
-    MEM_freeN(exec->nodeexec);
+    MEM_delete(exec->nodeexec);
   }
 
-  MEM_freeN(exec);
+  MEM_delete(exec);
 }

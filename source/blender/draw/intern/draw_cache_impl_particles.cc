@@ -695,8 +695,8 @@ static int particle_batch_cache_fill_segments(ParticleSystem *psys,
         GPU_vertbuf_attr_set(hair_cache->pos, col_id[k], curr_point, scol);
       }
       if (!is_simple) {
-        MEM_freeN(uv);
-        MEM_freeN(mcol);
+        MEM_delete(uv);
+        MEM_delete(mcol);
       }
     }
     /* Finish the segment and add restart primitive. */
@@ -933,24 +933,24 @@ static void particle_batch_cache_ensure_pos_and_seg(PTCacheEdit *edit,
   if (parent_uvs != nullptr) {
     /* TODO(sergey): For edit mode it should be edit->totcached. */
     for (int i = 0; i < psys->totpart; i++) {
-      MEM_SAFE_FREE(parent_uvs[i]);
+      MEM_SAFE_DELETE(parent_uvs[i]);
     }
-    MEM_freeN(parent_uvs);
+    MEM_delete(parent_uvs);
   }
   if (parent_mcol != nullptr) {
     for (int i = 0; i < psys->totpart; i++) {
-      MEM_SAFE_FREE(parent_mcol[i]);
+      MEM_SAFE_DELETE(parent_mcol[i]);
     }
-    MEM_freeN(parent_mcol);
+    MEM_delete(parent_mcol);
   }
   if (num_uv_layers) {
-    MEM_freeN(mtfaces);
+    MEM_delete(mtfaces);
   }
   if (num_col_layers) {
-    MEM_freeN(mcols);
+    MEM_delete(mcols);
   }
   if (psmd != nullptr) {
-    MEM_freeN(uv_id);
+    MEM_delete(uv_id);
   }
   hair_cache->indices = GPU_indexbuf_build(&elb);
 }

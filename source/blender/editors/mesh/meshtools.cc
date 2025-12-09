@@ -557,7 +557,7 @@ int *mesh_get_x_mirror_faces(Object *ob, BMEditMesh *em, Mesh *mesh_eval)
   }
 
   BLI_ghash_free(fhash, nullptr, nullptr);
-  MEM_freeN(mirrorverts);
+  MEM_delete(mirrorverts);
 
   return mirrorfaces;
 }

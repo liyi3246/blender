@@ -453,7 +453,7 @@ static void curve_draw_stroke_3d(const bContext * /*C*/, ARegion * /*region*/, v
       immUnbindProgram();
     }
 
-    MEM_freeN(coord_array);
+    MEM_delete(coord_array);
   }
 }
 
@@ -584,7 +584,7 @@ static bool curve_draw_init(bContext *C, wmOperator *op, bool is_invoke)
   if (is_invoke) {
     cdd->vc = ED_view3d_viewcontext_init(C, depsgraph);
     if (ELEM(nullptr, cdd->vc.region, cdd->vc.rv3d, cdd->vc.v3d, cdd->vc.win, cdd->vc.scene)) {
-      MEM_freeN(cdd);
+      MEM_delete(cdd);
       BKE_report(op->reports, RPT_ERROR, "Unable to access 3D viewport");
       return false;
     }
@@ -599,7 +599,7 @@ static bool curve_draw_init(bContext *C, wmOperator *op, bool is_invoke)
     /* Using an empty stroke complicates logic later,
      * it's simplest to disallow early on (see: #94085). */
     if (RNA_collection_is_empty(op->ptr, "stroke")) {
-      MEM_freeN(cdd);
+      MEM_delete(cdd);
       BKE_report(op->reports, RPT_ERROR, "The \"stroke\" cannot be empty");
       return false;
     }
@@ -639,7 +639,7 @@ static void curve_draw_exit(wmOperator *op)
     if (cdd->depths) {
       ED_view3d_depths_free(cdd->depths);
     }
-    MEM_freeN(cdd);
+    MEM_delete(cdd);
     op->customdata = nullptr;
   }
 }
@@ -762,8 +762,8 @@ static void curve_draw_exec_precalc(wmOperator *op)
       }
     }
 
-    MEM_freeN(lengths);
-    MEM_freeN(selem_array);
+    MEM_delete(lengths);
+    MEM_delete(selem_array);
   }
 }
 
@@ -913,7 +913,7 @@ static wmOperatorStatus curve_draw_exec(bContext *C, wmOperator *op)
                                             &corners_index_len);
     }
 
-    MEM_freeN(coords);
+    MEM_delete(coords);
     if (corners) {
       free(corners);
     }

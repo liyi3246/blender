@@ -207,8 +207,8 @@ static void phash_safe_delete(PHash **pph)
   if (!*pph) {
     return;
   }
-  MEM_SAFE_FREE((*pph)->buckets);
-  MEM_freeN(*pph);
+  MEM_SAFE_DELETE((*pph)->buckets);
+  MEM_delete(*pph);
   *pph = nullptr;
 }
 
@@ -241,7 +241,7 @@ static void phash_insert(PHash *ph, PHashLink *link)
     PHashLink *next = nullptr, *first = *(ph->list);
 
     ph->cursize = PHashSizes[++ph->cursize_id];
-    MEM_freeN(ph->buckets);
+    MEM_delete(ph->buckets);
     ph->buckets = (PHashLink **)MEM_callocN(ph->cursize * sizeof(*ph->buckets), "PHashBuckets");
     ph->size = 0;
     *(ph->list) = nullptr;
@@ -965,7 +965,7 @@ static int p_connect_pairs(ParamHandle *handle, bool topology_from_uvs)
     ncharts++;
   }
 
-  MEM_freeN(stackbase);
+  MEM_delete(stackbase);
 
   return ncharts;
 }
@@ -1441,18 +1441,18 @@ static void p_polygon_kernel_center(float (*points)[2], int npoints, float *cent
       center[0] = newpoints[0][0];
       center[1] = newpoints[0][1];
 
-      MEM_freeN(oldpoints);
-      MEM_freeN(newpoints);
+      MEM_delete(oldpoints);
+      MEM_delete(newpoints);
 
       return;
     }
 
     if (nnewpoints * 2 > size) {
       size *= 2;
-      MEM_freeN(oldpoints);
+      MEM_delete(oldpoints);
       oldpoints = MEM_mallocN(sizeof(float[2]) * size, "oldpoints");
       memcpy(oldpoints, newpoints, sizeof(float[2]) * nnewpoints);
-      MEM_freeN(newpoints);
+      MEM_delete(newpoints);
       newpoints = MEM_mallocN(sizeof(float[2]) * size, "newpoints");
     }
     else {
@@ -1472,8 +1472,8 @@ static void p_polygon_kernel_center(float (*points)[2], int npoints, float *cent
   center[0] /= nnewpoints;
   center[1] /= nnewpoints;
 
-  MEM_freeN(oldpoints);
-  MEM_freeN(newpoints);
+  MEM_delete(oldpoints);
+  MEM_delete(newpoints);
 }
 #endif
 
@@ -1634,7 +1634,7 @@ static void p_vert_harmonic_insert(PVert *v)
 
     p_polygon_kernel_center(points, npoints, v->uv);
 
-    MEM_freeN(points);
+    MEM_delete(points);
   }
 
   e = v->edge;
@@ -2380,20 +2380,20 @@ static void p_abf_setup_system(PAbfSystem *sys)
 
 static void p_abf_free_system(PAbfSystem *sys)
 {
-  MEM_freeN(sys->alpha);
-  MEM_freeN(sys->beta);
-  MEM_freeN(sys->sine);
-  MEM_freeN(sys->cosine);
-  MEM_freeN(sys->weight);
-  MEM_freeN(sys->bAlpha);
-  MEM_freeN(sys->bTriangle);
-  MEM_freeN(sys->bInterior);
-  MEM_freeN(sys->lambdaTriangle);
-  MEM_freeN(sys->lambdaPlanar);
-  MEM_freeN(sys->lambdaLength);
-  MEM_freeN(sys->J2dt);
-  MEM_freeN(sys->bstar);
-  MEM_freeN(sys->dstar);
+  MEM_delete(sys->alpha);
+  MEM_delete(sys->beta);
+  MEM_delete(sys->sine);
+  MEM_delete(sys->cosine);
+  MEM_delete(sys->weight);
+  MEM_delete(sys->bAlpha);
+  MEM_delete(sys->bTriangle);
+  MEM_delete(sys->bInterior);
+  MEM_delete(sys->lambdaTriangle);
+  MEM_delete(sys->lambdaPlanar);
+  MEM_delete(sys->lambdaLength);
+  MEM_delete(sys->J2dt);
+  MEM_delete(sys->bstar);
+  MEM_delete(sys->dstar);
 }
 
 static void p_abf_compute_sines(PAbfSystem *sys)
@@ -3290,7 +3290,7 @@ static void p_chart_lscm_end(PChart *chart)
   EIG_linear_solver_delete(chart->context);
   chart->context = nullptr;
 
-  MEM_SAFE_FREE(chart->abf_alpha);
+  MEM_SAFE_DELETE(chart->abf_alpha);
 
   chart->pin1 = nullptr;
   chart->pin2 = nullptr;
@@ -3537,8 +3537,8 @@ static bool p_chart_convex_hull(PChart *chart, PVert ***r_verts, int *r_nverts, 
   *r_nverts = npoints;
   *r_right = ulen - 1;
 
-  MEM_freeN(U);
-  MEM_freeN(L);
+  MEM_delete(U);
+  MEM_delete(L);
 
   return true;
 }
@@ -3686,8 +3686,8 @@ static float p_chart_minimum_area_angle(PChart *chart)
     minangle -= float(M_PI_2);
   }
 
-  MEM_freeN(angles);
-  MEM_freeN(points);
+  MEM_delete(angles);
+  MEM_delete(points);
 
   return minangle;
 }
@@ -3743,7 +3743,7 @@ ParamHandle::~ParamHandle()
   BLI_heap_free(polyfill_heap, nullptr);
   polyfill_heap = nullptr;
 
-  MEM_SAFE_FREE(construction_chart);
+  MEM_SAFE_DELETE(construction_chart);
 
   phash_safe_delete(&hash_verts);
   phash_safe_delete(&hash_edges);
@@ -3755,9 +3755,9 @@ ParamHandle::~ParamHandle()
   }
 
   for (int i = 0; i < ncharts; i++) {
-    MEM_SAFE_FREE(charts[i]);
+    MEM_SAFE_DELETE(charts[i]);
   }
-  MEM_SAFE_FREE(charts);
+  MEM_SAFE_DELETE(charts);
 
   if (rng) {
     BLI_rng_free(rng);
@@ -4030,7 +4030,7 @@ void uv_parametrizer_construct_end(ParamHandle *phandle,
   phandle->ncharts = p_connect_pairs(phandle, topology_from_uvs);
   phandle->charts = p_split_charts(phandle, phandle->construction_chart, phandle->ncharts);
 
-  MEM_freeN(phandle->construction_chart);
+  MEM_delete(phandle->construction_chart);
   phandle->construction_chart = nullptr;
 
   phash_safe_delete(&phandle->hash_verts);
@@ -4044,7 +4044,7 @@ void uv_parametrizer_construct_end(ParamHandle *phandle,
     p_chart_boundaries(chart, &outer);
 
     if (!topology_from_uvs && chart->nboundaries == 0) {
-      MEM_freeN(chart);
+      MEM_delete(chart);
       if (r_count_failed) {
         *r_count_failed += 1;
       }

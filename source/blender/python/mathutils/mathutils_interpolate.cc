@@ -68,7 +68,7 @@ static PyObject *M_Interpolate_poly_3d_calc(PyObject * /*self*/, PyObject *args)
       PyList_SET_ITEM(ret, i, PyFloat_FromDouble(weights[i]));
     }
 
-    MEM_freeN(weights);
+    MEM_delete(weights);
 
     PyMem_Free(vecs);
   }

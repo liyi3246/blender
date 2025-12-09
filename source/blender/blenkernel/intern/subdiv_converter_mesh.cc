@@ -245,10 +245,10 @@ static int get_face_corner_uv_index(const OpenSubdiv_Converter *converter,
 static void free_user_data(const OpenSubdiv_Converter *converter)
 {
   ConverterStorage *user_data = static_cast<ConverterStorage *>(converter->user_data);
-  MEM_SAFE_FREE(user_data->loop_uv_indices);
-  MEM_freeN(user_data->manifold_vertex_index);
-  MEM_freeN(user_data->manifold_vertex_index_reverse);
-  MEM_freeN(user_data->manifold_edge_index_reverse);
+  MEM_SAFE_DELETE(user_data->loop_uv_indices);
+  MEM_delete(user_data->manifold_vertex_index);
+  MEM_delete(user_data->manifold_vertex_index_reverse);
+  MEM_delete(user_data->manifold_edge_index_reverse);
   MEM_delete(user_data);
 }
 

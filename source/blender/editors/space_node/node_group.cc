@@ -293,10 +293,10 @@ static AnimationBasePathChange *animation_basepath_change_new(const StringRef sr
 static void animation_basepath_change_free(AnimationBasePathChange *basepath_change)
 {
   if (basepath_change->src_basepath != basepath_change->dst_basepath) {
-    MEM_freeN(basepath_change->src_basepath);
+    MEM_delete(basepath_change->src_basepath);
   }
-  MEM_freeN(basepath_change->dst_basepath);
-  MEM_freeN(basepath_change);
+  MEM_delete(basepath_change->dst_basepath);
+  MEM_delete(basepath_change);
 }
 
 static void update_nested_node_refs_after_ungroup(bNodeTree &ntree,
@@ -790,7 +790,7 @@ static bool node_group_make_test_selected(bNodeTree &ntree,
   bNodeTree *ngroup = bke::node_tree_add_tree(nullptr, "Pseudo Node Group", ntree_idname);
   BLI_SCOPED_DEFER([&]() {
     bke::node_tree_free_tree(*ngroup);
-    MEM_freeN(ngroup);
+    MEM_delete(ngroup);
   });
 
   /* check poll functions for selected nodes */
@@ -977,7 +977,7 @@ static void update_nested_node_refs_after_moving_nodes_into_group(
     ref.path.node_id = gnode.identifier;
     ref.path.id_in_node = new_ref.id;
   }
-  MEM_SAFE_FREE(group.nested_node_refs);
+  MEM_SAFE_DELETE(group.nested_node_refs);
   group.nested_node_refs = MEM_malloc_arrayN<bNestedNodeRef>(new_nested_node_refs.size(),
                                                              __func__);
   uninitialized_copy_n(

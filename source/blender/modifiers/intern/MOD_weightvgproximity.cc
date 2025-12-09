@@ -487,9 +487,9 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
   }
   /* If no vertices found, return org data! */
   if (index_num == 0) {
-    MEM_freeN(tidx);
-    MEM_freeN(tw);
-    MEM_freeN(tdw);
+    MEM_delete(tidx);
+    MEM_delete(tw);
+    MEM_delete(tdw);
     return mesh;
   }
   if (index_num != verts_num) {
@@ -499,15 +499,15 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
     memcpy(org_w, tw, sizeof(float) * index_num);
     dw = MEM_malloc_arrayN<MDeformWeight *>(size_t(index_num), __func__);
     memcpy(dw, tdw, sizeof(MDeformWeight *) * index_num);
-    MEM_freeN(tw);
-    MEM_freeN(tdw);
+    MEM_delete(tw);
+    MEM_delete(tdw);
   }
   else {
     org_w = tw;
     dw = tdw;
   }
   new_w = MEM_malloc_arrayN<float>(size_t(index_num), __func__);
-  MEM_freeN(tidx);
+  MEM_delete(tidx);
 
   const blender::Span<blender::float3> positions = mesh->vert_positions();
 
@@ -554,9 +554,9 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
           }
         }
 
-        MEM_SAFE_FREE(dists_v);
-        MEM_SAFE_FREE(dists_e);
-        MEM_SAFE_FREE(dists_f);
+        MEM_SAFE_DELETE(dists_v);
+        MEM_SAFE_DELETE(dists_e);
+        MEM_SAFE_DELETE(dists_f);
       }
       /* Else, fall back to default obj2vert behavior. */
       else {
@@ -610,10 +610,10 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
 #endif
 
   /* Freeing stuff. */
-  MEM_freeN(org_w);
-  MEM_freeN(new_w);
-  MEM_freeN(dw);
-  MEM_SAFE_FREE(indices);
+  MEM_delete(org_w);
+  MEM_delete(new_w);
+  MEM_delete(dw);
+  MEM_SAFE_DELETE(indices);
 
 #ifdef USE_TIMEIT
   TIMEIT_END(perf);

@@ -264,10 +264,10 @@ static void anim_change_prop_name(FCurve *fcu,
 {
   const char *old_path = BLI_sprintfN("%s.%s", prefix, old_prop_name);
   if (STREQ(fcu->rna_path, old_path)) {
-    MEM_freeN(fcu->rna_path);
+    MEM_delete(fcu->rna_path);
     fcu->rna_path = BLI_sprintfN("%s.%s", prefix, new_prop_name);
   }
-  MEM_freeN((char *)old_path);
+  MEM_delete((char *)old_path);
 }
 
 static void do_version_hue_sat_node(bNodeTree *ntree, bNode *node)
@@ -310,7 +310,7 @@ static void do_version_hue_sat_node(bNodeTree *ntree, bNode *node)
         anim_change_prop_name(fcu, prefix, "color_value", "inputs[3].default_value");
       }
     }
-    MEM_freeN((char *)prefix);
+    MEM_delete((char *)prefix);
   }
   /* Free storage, it is no longer used. */
   MEM_freeN(node->storage);
@@ -376,7 +376,7 @@ static char *replace_bbone_easing_rnapath(char *old_path)
   }
 
   if (new_path) {
-    MEM_freeN(old_path);
+    MEM_delete(old_path);
     return new_path;
   }
 

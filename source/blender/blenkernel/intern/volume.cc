@@ -184,7 +184,7 @@ static void volume_free_data(ID *id)
   Volume *volume = (Volume *)id;
   BKE_animdata_free(&volume->id, false);
   BKE_volume_batch_cache_free(volume);
-  MEM_SAFE_FREE(volume->mat);
+  MEM_SAFE_DELETE(volume->mat);
   if (volume->packedfile) {
     BKE_packedfile_free(volume->packedfile);
     volume->packedfile = nullptr;

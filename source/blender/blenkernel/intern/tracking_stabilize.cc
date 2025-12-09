@@ -115,7 +115,7 @@ static void attach_stabilization_baseline_data(StabContext *ctx,
 static void discard_stabilization_baseline_data(TrackStabilizationBase *val)
 {
   if (val != nullptr) {
-    MEM_freeN(val);
+    MEM_delete(val);
   }
 }
 
@@ -234,7 +234,7 @@ static void discard_stabilization_working_context(StabContext *ctx)
       discard_stabilization_baseline_data(data);
     }
     MEM_delete(ctx->private_track_data);
-    MEM_freeN(ctx);
+    MEM_delete(ctx);
   }
 }
 
@@ -923,7 +923,7 @@ static void init_all_tracks(StabContext *ctx, float aspect)
   }
 
 cleanup:
-  MEM_freeN(order);
+  MEM_delete(order);
 }
 
 /* Retrieve the measurement of frame movement by averaging contributions of

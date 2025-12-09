@@ -260,12 +260,12 @@ static StitchPreviewer *stitch_preview_init()
 static void stitch_preview_delete(StitchPreviewer *stitch_preview)
 {
   if (stitch_preview) {
-    MEM_SAFE_FREE(stitch_preview->preview_polys);
-    MEM_SAFE_FREE(stitch_preview->uvs_per_polygon);
-    MEM_SAFE_FREE(stitch_preview->preview_stitchable);
-    MEM_SAFE_FREE(stitch_preview->preview_unstitchable);
-    MEM_SAFE_FREE(stitch_preview->static_tris);
-    MEM_freeN(stitch_preview);
+    MEM_SAFE_DELETE(stitch_preview->preview_polys);
+    MEM_SAFE_DELETE(stitch_preview->uvs_per_polygon);
+    MEM_SAFE_DELETE(stitch_preview->preview_stitchable);
+    MEM_SAFE_DELETE(stitch_preview->preview_unstitchable);
+    MEM_SAFE_DELETE(stitch_preview->static_tris);
+    MEM_delete(stitch_preview);
   }
 }
 
@@ -610,35 +610,35 @@ static void state_delete(StitchState *state)
 {
   if (state) {
     if (state->island_is_stitchable) {
-      MEM_freeN(state->island_is_stitchable);
+      MEM_delete(state->island_is_stitchable);
     }
     if (state->element_map) {
       BM_uv_element_map_free(state->element_map);
     }
     if (state->uvs) {
-      MEM_freeN(state->uvs);
+      MEM_delete(state->uvs);
     }
     if (state->selection_stack) {
-      MEM_freeN(state->selection_stack);
+      MEM_delete(state->selection_stack);
     }
     if (state->tris_per_island) {
-      MEM_freeN(state->tris_per_island);
+      MEM_delete(state->tris_per_island);
     }
     if (state->map) {
-      MEM_freeN(state->map);
+      MEM_delete(state->map);
     }
     if (state->normals) {
-      MEM_freeN(state->normals);
+      MEM_delete(state->normals);
     }
     if (state->edges) {
-      MEM_freeN(state->edges);
+      MEM_delete(state->edges);
     }
     stitch_preview_delete(state->stitch_preview);
     state->stitch_preview = nullptr;
     if (state->edge_hash) {
       BLI_ghash_free(state->edge_hash, nullptr, nullptr);
     }
-    MEM_freeN(state);
+    MEM_delete(state);
   }
 }
 
@@ -648,9 +648,9 @@ static void state_delete_all(StitchStateContainer *ssc)
     for (uint ob_index = 0; ob_index < ssc->objects_len; ob_index++) {
       state_delete(ssc->states[ob_index]);
     }
-    MEM_freeN(ssc->states);
-    MEM_freeN(ssc->objects);
-    MEM_freeN(ssc);
+    MEM_delete(ssc->states);
+    MEM_delete(ssc->objects);
+    MEM_delete(ssc);
   }
 }
 
@@ -1121,8 +1121,8 @@ static int stitch_process_data(StitchStateContainer *ssc,
 
   if (ssc->states[ssc->active_object_index] != state) {
     /* This is not the active object/state, exit here */
-    MEM_freeN(island_stitch_data);
-    MEM_freeN(preview_position);
+    MEM_delete(island_stitch_data);
+    MEM_delete(preview_position);
     return 1;
   }
 
@@ -1472,12 +1472,12 @@ static int stitch_process_data(StitchStateContainer *ssc,
         cd_loop_uv_offset, state, preview_position, preview, island_stitch_data, final);
   }
 
-  MEM_freeN(final_position);
+  MEM_delete(final_position);
   if (ssc->mode == STITCH_VERT) {
-    MEM_freeN(uvfinal_map);
+    MEM_delete(uvfinal_map);
   }
-  MEM_freeN(island_stitch_data);
-  MEM_freeN(preview_position);
+  MEM_delete(island_stitch_data);
+  MEM_delete(preview_position);
 
   return 1;
 }
@@ -1622,7 +1622,7 @@ static void stitch_set_selection_mode(StitchState *state, const char from_stitch
       edge->flag &= ~STITCH_SELECTED;
     }
   }
-  MEM_freeN(old_selection_stack);
+  MEM_delete(old_selection_stack);
 }
 
 static void stitch_switch_selection_mode_all(StitchStateContainer *ssc)
@@ -1970,7 +1970,7 @@ static StitchState *stitch_init(bContext *C,
   }
 
   /* cleanup temporary stuff */
-  MEM_freeN(all_edges);
+  MEM_delete(all_edges);
 
   BLI_ghash_free(edge_hash, nullptr, nullptr);
 
@@ -2295,9 +2295,9 @@ static int stitch_init_all(bContext *C, wmOperator *op)
     }
   }
 
-  MEM_SAFE_FREE(selected_uvs_arr);
-  MEM_SAFE_FREE(objs_selection_count);
-  MEM_SAFE_FREE(state_init);
+  MEM_SAFE_DELETE(selected_uvs_arr);
+  MEM_SAFE_DELETE(objs_selection_count);
+  MEM_SAFE_DELETE(state_init);
 
   if (ssc->objects_len == 0) {
     state_delete_all(ssc);
@@ -2415,7 +2415,7 @@ static void stitch_exit(bContext *C, wmOperator *op, int finished)
     PropertyRNA *prop = RNA_struct_find_property(op->ptr, "objects_selection_count");
     RNA_def_property_array(prop, ssc->objects_len);
     RNA_int_set_array(op->ptr, "objects_selection_count", objs_selection_count);
-    MEM_freeN(objs_selection_count);
+    MEM_delete(objs_selection_count);
   }
 
   if (area) {

@@ -1126,7 +1126,7 @@ void bmo_join_triangles_exec(BMesh *bm, BMOperator *op)
   /* Clean up. */
   BLI_heap_free(s.edge_queue, nullptr);
   if (s.use_topo_influence) {
-    MEM_freeN(s.edge_queue_nodes);
+    MEM_delete(s.edge_queue_nodes);
   }
 
   /* Return the selection results. */

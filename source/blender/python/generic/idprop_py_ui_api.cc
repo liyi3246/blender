@@ -153,7 +153,7 @@ static IDPropertyUIDataEnumItem *idprop_enum_items_from_py(PyObject *seq_fast, i
       items[i].identifier = nullptr;
     }
     else {
-      MEM_freeN(items);
+      MEM_delete(items);
       PyErr_SetString(PyExc_TypeError,
                       "expected a tuple containing "
                       "(identifier, name, description) and optionally an "
@@ -185,7 +185,7 @@ static bool idprop_ui_data_update_int_default(IDProperty *idprop,
             new_default_array, sizeof(int), default_value, len, &PyLong_Type, "ui_data_update") ==
         -1)
     {
-      MEM_freeN(new_default_array);
+      MEM_delete(new_default_array);
       return false;
     }
 
@@ -348,7 +348,7 @@ static bool idprop_ui_data_update_bool_default(IDProperty *idprop,
                     &PyBool_Type,
                     "ui_data_update") == -1)
     {
-      MEM_freeN(new_default_array);
+      MEM_delete(new_default_array);
       return false;
     }
 
@@ -438,7 +438,7 @@ static bool idprop_ui_data_update_float_default(IDProperty *idprop,
                     &PyFloat_Type,
                     "ui_data_update") == -1)
     {
-      MEM_freeN(new_default_array);
+      MEM_delete(new_default_array);
       return false;
     }
 

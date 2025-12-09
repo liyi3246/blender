@@ -2532,7 +2532,7 @@ bool WM_paint_cursor_end(wmPaintCursor *handle)
   LISTBASE_FOREACH (wmPaintCursor *, pc, &wm->runtime->paintcursors) {
     if (pc == handle) {
       BLI_remlink(&wm->runtime->paintcursors, pc);
-      MEM_freeN(pc);
+      MEM_delete(pc);
       return true;
     }
   }
@@ -2547,7 +2547,7 @@ void WM_paint_cursor_remove_by_type(wmWindowManager *wm, void *draw_fn, void (*f
         free(pc->customdata);
       }
       BLI_remlink(&wm->runtime->paintcursors, pc);
-      MEM_freeN(pc);
+      MEM_delete(pc);
     }
   }
 }
@@ -2710,8 +2710,8 @@ static void radial_control_set_tex(RadialControl *rc)
         GPU_texture_filter_mode(rc->texture, true);
         GPU_texture_swizzle_set(rc->texture, "111r");
 
-        MEM_freeN(ibuf->float_buffer.data);
-        MEM_freeN(ibuf);
+        MEM_delete(ibuf->float_buffer.data);
+        MEM_delete(ibuf);
       }
       break;
     default:

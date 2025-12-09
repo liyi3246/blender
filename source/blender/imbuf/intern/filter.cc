@@ -138,7 +138,7 @@ void IMB_mask_filter_extend(char *mask, int width, int height)
     }
   }
 
-  MEM_freeN(temprect);
+  MEM_delete(temprect);
 }
 
 void IMB_mask_clear(ImBuf *ibuf, const char *mask, int val)
@@ -328,7 +328,7 @@ void IMB_filter_extend(ImBuf *ibuf, char *mask, int filter)
   /* free memory */
   MEM_freeN(dstbuf);
   if (dstmask != nullptr) {
-    MEM_freeN(dstmask);
+    MEM_delete(dstmask);
   }
 }
 

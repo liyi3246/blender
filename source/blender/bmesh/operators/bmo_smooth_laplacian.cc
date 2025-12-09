@@ -77,7 +77,7 @@ static void delete_laplacian_system(LaplacianSystem *sys)
   }
   sys->bm = nullptr;
   sys->op = nullptr;
-  MEM_freeN(sys);
+  MEM_delete(sys);
 }
 
 static void memset_laplacian_system(LaplacianSystem *sys, int val)

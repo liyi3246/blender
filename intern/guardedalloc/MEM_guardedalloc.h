@@ -374,48 +374,12 @@ template<typename T, typename... Args>
 inline T *MEM_new(const char *allocation_name, Args &&...args)
 {
   void *buffer = mem_guarded::internal::mem_mallocN_aligned_ex(
-      sizeof(T), alignof(T), allocation_name, mem_guarded::internal::AllocationType::NEW_DELETE);
+      sizeof(T),
+      alignof(T),
+      allocation_name,
+      std::is_trivially_destructible_v<T> ? mem_guarded::internal::AllocationType::ALLOC_FREE :
+                                            mem_guarded::internal::AllocationType::NEW_DELETE);
   return new (buffer) T(std::forward<Args>(args)...);
-}
-
-/**
- * Allocate new memory for an object of type #T, and construct it with its default constructor.
- * Both #MEM_delete and #MEM_freeN can be used to delete the object.
- *
- * Designed to be used with 'pseudo-POD' types, that are trivially copyable and destructible, but
- * not trivially constructible. Once constructed, this data can be managed as a C-type one (using
- * `MEM_dupallocN`, `MEM_freeN`, safely assigned to a void pointer and freed as such, etc.).
- *
- * The typical use-cases are C-like structs containing only trivial data, that define default
- * values for (some of) their members.
- *
- * \note This function uses 'default initialization' on zero-initialized memory, _not_ 'value
- * initialization'. This means that even if a user-defined default constructor is provided,
- * non-explicitly initialized data will be zero-initialized. For POD types (e.g. pure C-style
- * structs), its behavior is functionally identical to using `MEM_callocN<T>()`.
- *
- * \warning This function is intended as a temporary work-around during the process of converting
- * Blender data management from C-style (alloc/free) to C++-style (new/delete). It will be removed
- * once not needed anymore (i.e. mainly when there is no more need to dupalloc and free untyped
- * data stored in void pointers).
- */
-template<typename T> inline T *MEM_new_for_free(const char *allocation_name)
-{
-  static_assert(mem_guarded::internal::is_trivial_after_construction<T>,
-                "MEM_new_for_free can only construct types that are trivially copyable and "
-                "destructible, use MEM_new instead.");
-  void *buffer;
-  /* There is no lower level #calloc with an alignment parameter, so unless the alignment is less
-   * than or equal to what we'd get by default, we have to fall back to #memset unfortunately. */
-  if (alignof(T) <= MEM_MIN_CPP_ALIGNMENT) {
-    buffer = MEM_callocN(sizeof(T), allocation_name);
-  }
-  else {
-    buffer = mem_guarded::internal::mem_mallocN_aligned_ex(
-        sizeof(T), alignof(T), allocation_name, mem_guarded::internal::AllocationType::ALLOC_FREE);
-    memset(buffer, 0, sizeof(T));
-  }
-  return new (buffer) T;
 }
 
 /**
@@ -449,8 +413,12 @@ template<typename T> inline void MEM_delete(const T *ptr)
       return static_cast<const void *>(ptr);
     }
   }();
+  /* Explicitly don't call destructor when not needed, also because it doesn't work
+   * for pointers like float (*x)[2]. */
+  if constexpr (!std::is_trivially_destructible_v<T>) {
+    ptr->~T();
+  }
   /* C++ allows destruction of `const` objects, so the pointer is allowed to be `const`. */
-  ptr->~T();
   mem_guarded::internal::mem_freeN_ex(const_cast<void *>(complete_ptr),
                                       mem_guarded::internal::AllocationType::NEW_DELETE);
 }
@@ -651,15 +619,8 @@ template<typename T> inline T *MEM_dupallocN(const char *allocation_name, const 
 
 template<typename T> inline void MEM_freeN(T *ptr)
 {
-#  ifdef _MSC_VER
-  static_assert(std::is_trivially_destructible_v<T>,
-                "MEM_freeN can only free types that are trivially copyable and destructible, use "
-                "MEM_delete instead.");
-#  else
-  static_assert(mem_guarded::internal::is_trivial_after_construction<T>,
-                "MEM_freeN can only free types that are trivially copyable and destructible, use "
-                "MEM_delete instead.");
-#  endif
+  static_assert(std::is_void_v<T>,
+                "MEM_freeN only supported for void pointer, use MEM_delete instead");
   mem_guarded::internal::mem_freeN_ex(const_cast<void *>(static_cast<const void *>(ptr)),
                                       mem_guarded::internal::AllocationType::ALLOC_FREE);
 }

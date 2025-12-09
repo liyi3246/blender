@@ -127,5 +127,5 @@ void bmo_planar_faces_exec(BMesh *bm, BMOperator *op)
     vaccum_map.clear();
   }
 
-  MEM_freeN(faces_center);
+  MEM_delete(faces_center);
 }

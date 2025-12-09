@@ -215,13 +215,13 @@ void BM_mesh_data_free(BMesh *bm)
   BLI_mempool_destroy(bm->fpool);
 
   if (bm->vtable) {
-    MEM_freeN(bm->vtable);
+    MEM_delete(bm->vtable);
   }
   if (bm->etable) {
-    MEM_freeN(bm->etable);
+    MEM_delete(bm->etable);
   }
   if (bm->ftable) {
-    MEM_freeN(bm->ftable);
+    MEM_delete(bm->ftable);
   }
 
   /* destroy flag pool */
@@ -235,7 +235,7 @@ void BM_mesh_data_free(BMesh *bm)
 
   if (bm->lnor_spacearr) {
     BKE_lnor_spacearr_free(bm->lnor_spacearr);
-    MEM_freeN(bm->lnor_spacearr);
+    MEM_delete(bm->lnor_spacearr);
   }
 
   BMO_error_clear(bm);
@@ -276,7 +276,7 @@ void BM_mesh_free(BMesh *bm)
     bm->py_handle = nullptr;
   }
 
-  MEM_freeN(bm);
+  MEM_delete(bm);
 }
 
 void bmesh_edit_begin(BMesh * /*bm*/, BMOpTypeFlag /*type_flag*/)
@@ -590,7 +590,7 @@ void BM_mesh_elem_table_ensure(BMesh *bm, const char htype)
     }
     else {
       if (bm->vtable) {
-        MEM_freeN(bm->vtable);
+        MEM_delete(bm->vtable);
       }
       bm->vtable = static_cast<BMVert **>(
           MEM_mallocN(sizeof(void **) * bm->totvert, "bm->vtable"));
@@ -604,7 +604,7 @@ void BM_mesh_elem_table_ensure(BMesh *bm, const char htype)
     }
     else {
       if (bm->etable) {
-        MEM_freeN(bm->etable);
+        MEM_delete(bm->etable);
       }
       bm->etable = static_cast<BMEdge **>(
           MEM_mallocN(sizeof(void **) * bm->totedge, "bm->etable"));
@@ -618,7 +618,7 @@ void BM_mesh_elem_table_ensure(BMesh *bm, const char htype)
     }
     else {
       if (bm->ftable) {
-        MEM_freeN(bm->ftable);
+        MEM_delete(bm->ftable);
       }
       bm->ftable = static_cast<BMFace **>(
           MEM_mallocN(sizeof(void **) * bm->totface, "bm->ftable"));
@@ -647,15 +647,15 @@ void BM_mesh_elem_table_init(BMesh *bm, const char htype)
 void BM_mesh_elem_table_free(BMesh *bm, const char htype)
 {
   if (htype & BM_VERT) {
-    MEM_SAFE_FREE(bm->vtable);
+    MEM_SAFE_DELETE(bm->vtable);
   }
 
   if (htype & BM_EDGE) {
-    MEM_SAFE_FREE(bm->etable);
+    MEM_SAFE_DELETE(bm->etable);
   }
 
   if (htype & BM_FACE) {
-    MEM_SAFE_FREE(bm->ftable);
+    MEM_SAFE_DELETE(bm->ftable);
   }
 }
 
@@ -806,9 +806,9 @@ void BM_mesh_remap(BMesh *bm, const uint *vert_idx, const uint *edge_idx, const 
     bm->elem_index_dirty |= BM_VERT;
     bm->elem_table_dirty |= BM_VERT;
 
-    MEM_freeN(verts_copy);
+    MEM_delete(verts_copy);
     if (pyptrs) {
-      MEM_freeN(pyptrs);
+      MEM_delete(pyptrs);
     }
   }
 
@@ -861,9 +861,9 @@ void BM_mesh_remap(BMesh *bm, const uint *vert_idx, const uint *edge_idx, const 
     bm->elem_index_dirty |= BM_EDGE;
     bm->elem_table_dirty |= BM_EDGE;
 
-    MEM_freeN(edges_copy);
+    MEM_delete(edges_copy);
     if (pyptrs) {
-      MEM_freeN(pyptrs);
+      MEM_delete(pyptrs);
     }
   }
 
@@ -913,9 +913,9 @@ void BM_mesh_remap(BMesh *bm, const uint *vert_idx, const uint *edge_idx, const 
     bm->elem_index_dirty |= BM_FACE | BM_LOOP;
     bm->elem_table_dirty |= BM_FACE;
 
-    MEM_freeN(faces_copy);
+    MEM_delete(faces_copy);
     if (pyptrs) {
-      MEM_freeN(pyptrs);
+      MEM_delete(pyptrs);
     }
   }
 
@@ -1240,7 +1240,7 @@ void BM_mesh_rebuild(BMesh *bm,
       bm->vtable_tot = bm->totvert;
       bm->elem_table_dirty &= ~BM_VERT;
     }
-    MEM_freeN(vtable_dst);
+    MEM_delete(vtable_dst);
     BLI_mempool_destroy(bm->vpool);
     bm->vpool = vpool_dst;
   }
@@ -1251,14 +1251,14 @@ void BM_mesh_rebuild(BMesh *bm,
       bm->etable_tot = bm->totedge;
       bm->elem_table_dirty &= ~BM_EDGE;
     }
-    MEM_freeN(etable_dst);
+    MEM_delete(etable_dst);
     BLI_mempool_destroy(bm->epool);
     bm->epool = epool_dst;
   }
 
   if (remap & BM_LOOP) {
     /* no loop table */
-    MEM_freeN(ltable_dst);
+    MEM_delete(ltable_dst);
     BLI_mempool_destroy(bm->lpool);
     bm->lpool = lpool_dst;
   }
@@ -1269,7 +1269,7 @@ void BM_mesh_rebuild(BMesh *bm,
       bm->ftable_tot = bm->totface;
       bm->elem_table_dirty &= ~BM_FACE;
     }
-    MEM_freeN(ftable_dst);
+    MEM_delete(ftable_dst);
     BLI_mempool_destroy(bm->fpool);
     bm->fpool = fpool_dst;
   }

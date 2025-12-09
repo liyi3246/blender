@@ -276,7 +276,7 @@ void BLI_freelinkN(ListBase *listbase, void *vlink)
   }
 
   BLI_remlink(listbase, link);
-  MEM_freeN(link);
+  MEM_delete(link);
 }
 
 /**
@@ -501,7 +501,7 @@ void BLI_freelistN(ListBase *listbase)
   link = static_cast<Link *>(listbase->first);
   while (link) {
     next = link->next;
-    MEM_freeN(link);
+    MEM_delete(link);
     link = next;
   }
 

@@ -474,7 +474,7 @@ void uiTemplateMarker(blender::ui::Layout *layout,
                0,
                0,
                "");
-      MEM_freeN(cb);
+      MEM_delete(cb);
       return;
     }
 

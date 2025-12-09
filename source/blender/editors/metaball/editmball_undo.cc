@@ -57,7 +57,7 @@ static void freeMetaElemlist(ListBase *lb)
   }
 
   while (MetaElem *ml = static_cast<MetaElem *>(BLI_pophead(lb))) {
-    MEM_freeN(ml);
+    MEM_delete(ml);
   }
 }
 
@@ -229,7 +229,7 @@ static void mball_undosys_step_free(UndoStep *us_p)
     MBallUndoStep_Elem *elem = &us->elems[i];
     undomball_free_data(&elem->data);
   }
-  MEM_freeN(us->elems);
+  MEM_delete(us->elems);
 }
 
 static void mball_undosys_foreach_ID_ref(UndoStep *us_p,

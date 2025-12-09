@@ -107,7 +107,7 @@
 #include "BLI_threads.h"
 #include "BLI_time.h"
 
-#include "MEM_guardedalloc.h" /* MEM_freeN */
+#include "MEM_guardedalloc.h"
 
 #include "BKE_asset.hh"
 #include "BKE_blender_version.h"
@@ -401,7 +401,7 @@ bool ZstdWriteWrap::write(const void *buf, const size_t buf_len)
      * always be a free thread. */
     BLI_assert(first_task != task);
     BLI_remlink(&tasks, first_task);
-    MEM_freeN(first_task);
+    MEM_delete(first_task);
   }
   BLI_threadpool_insert(&threadpool, task);
 
@@ -474,7 +474,7 @@ static void writedata_do_write(WriteData *wd, const void *mem, const size_t meml
 static void writedata_free(WriteData *wd)
 {
   if (wd->buffer.buf) {
-    MEM_freeN(wd->buffer.buf);
+    MEM_delete(wd->buffer.buf);
   }
   MEM_delete(wd);
 }

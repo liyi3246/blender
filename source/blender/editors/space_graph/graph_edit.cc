@@ -309,7 +309,7 @@ static wmOperatorStatus graphkeys_click_insert_exec(bContext *C, wmOperator *op)
   ale = get_active_fcurve_channel(&ac);
   if (ELEM(nullptr, ale, ale->data)) {
     if (ale) {
-      MEM_freeN(ale);
+      MEM_delete(ale);
     }
     return OPERATOR_CANCELLED;
   }
@@ -375,7 +375,7 @@ static wmOperatorStatus graphkeys_click_insert_exec(bContext *C, wmOperator *op)
   }
 
   /* Free temp data. */
-  MEM_freeN(ale);
+  MEM_delete(ale);
 
   /* Set notifier that keyframes have changed. */
   WM_event_add_notifier(C, NC_ANIMATION | ND_KEYFRAME | NA_EDITED, nullptr);
@@ -2973,7 +2973,7 @@ static wmOperatorStatus graph_fmodifier_copy_exec(bContext *C, wmOperator *op)
     ok = ANIM_fmodifiers_copy_to_buf(&fcu->modifiers, false);
 
     /* Free temp data now. */
-    MEM_freeN(ale);
+    MEM_delete(ale);
   }
 
   /* Successful or not? */

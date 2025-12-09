@@ -22,7 +22,7 @@ void WM_generic_callback_free(wmGenericCallback *callback)
   if (callback->free_user_data) {
     callback->free_user_data(callback->user_data);
   }
-  MEM_freeN(callback);
+  MEM_delete(callback);
 }
 
 static void do_nothing(bContext * /*C*/, void * /*user_data*/) {}

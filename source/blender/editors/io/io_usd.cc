@@ -227,7 +227,7 @@ static void free_operator_customdata(wmOperator *op)
 {
   if (op->customdata) {
     USDOperatorOptions *options = static_cast<USDOperatorOptions *>(op->customdata);
-    MEM_freeN(options);
+    MEM_delete(options);
     op->customdata = nullptr;
   }
 }

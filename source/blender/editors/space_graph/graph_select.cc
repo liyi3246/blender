@@ -462,7 +462,7 @@ static wmOperatorStatus graphkeys_deselectall_exec(bContext *C, wmOperator *op)
      */
     fcu->flag |= (FCURVE_SELECTED | FCURVE_ACTIVE);
 
-    MEM_freeN(ale_active);
+    MEM_delete(ale_active);
     ale_active = nullptr;
   }
 
@@ -834,7 +834,7 @@ static wmOperatorStatus graphkeys_box_select_invoke(bContext *C,
     tNearestVertInfo *under_mouse = find_nearest_fcurve_vert(&ac, mval);
     bool mouse_is_over_element = under_mouse != nullptr;
     if (under_mouse) {
-      MEM_freeN(under_mouse);
+      MEM_delete(under_mouse);
     }
 
     if (mouse_is_over_element) {
@@ -1859,7 +1859,7 @@ static wmOperatorStatus mouse_graph_keys(bAnimContext *ac,
   }
 
   /* free temp sample data for filtering */
-  MEM_freeN(nvi);
+  MEM_delete(nvi);
 
   return run_modal ? OPERATOR_RUNNING_MODAL : OPERATOR_FINISHED;
 }
@@ -1937,7 +1937,7 @@ static wmOperatorStatus graphkeys_mselect_column(bAnimContext *ac,
   }
 
   /* free elements */
-  MEM_freeN(nvi);
+  MEM_delete(nvi);
   BLI_freelistN(&ked.list);
   ANIM_animdata_freelist(&anim_data);
 

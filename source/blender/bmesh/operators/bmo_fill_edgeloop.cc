@@ -128,11 +128,11 @@ void bmo_edgeloop_fill_exec(BMesh *bm, BMOperator *op)
         }
       }
     }
-    MEM_freeN(f_verts);
+    MEM_delete(f_verts);
 
     BMO_slot_buffer_from_enabled_flag(bm, op, op->slots_out, "faces.out", BM_FACE, ELE_OUT);
   }
 
 cleanup:
-  MEM_freeN(verts);
+  MEM_delete(verts);
 }

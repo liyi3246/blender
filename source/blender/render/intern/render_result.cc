@@ -53,7 +53,7 @@ static void render_result_views_free(RenderResult *rr)
 
     IMB_freeImBuf(rv->ibuf);
 
-    MEM_freeN(rv);
+    MEM_delete(rv);
   }
 
   rr->have_combined = false;
@@ -85,7 +85,7 @@ void render_result_free(RenderResult *rr)
       BLI_freelinkN(&rl->passes, rpass);
     }
     BLI_remlink(&rr->layers, rl);
-    MEM_freeN(rl);
+    MEM_delete(rl);
   }
 
   render_result_views_free(rr);
@@ -93,15 +93,15 @@ void render_result_free(RenderResult *rr)
   IMB_freeImBuf(rr->ibuf);
 
   if (rr->text) {
-    MEM_freeN(rr->text);
+    MEM_delete(rr->text);
   }
   if (rr->error) {
-    MEM_freeN(rr->error);
+    MEM_delete(rr->error);
   }
 
   BKE_stamp_data_free(rr->stamp_data);
 
-  MEM_freeN(rr);
+  MEM_delete(rr);
 }
 
 void render_result_free_list(ListBase *lb, RenderResult *rr)
@@ -161,7 +161,7 @@ void render_result_views_shallowdelete(RenderResult *rr)
   while (rr->views.first) {
     RenderView *rv = static_cast<RenderView *>(rr->views.first);
     BLI_remlink(&rr->views, rv);
-    MEM_freeN(rv);
+    MEM_delete(rv);
   }
 }
 

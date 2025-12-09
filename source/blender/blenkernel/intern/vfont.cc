@@ -251,18 +251,18 @@ void BKE_vfont_data_free(VFont *vfont)
         while (che->nurbsbase.first) {
           Nurb *nu = static_cast<Nurb *>(che->nurbsbase.first);
           if (nu->bezt) {
-            MEM_freeN(nu->bezt);
+            MEM_delete(nu->bezt);
           }
           BLI_freelinkN(&che->nurbsbase, nu);
         }
 
-        MEM_freeN(che);
+        MEM_delete(che);
       }
 
       MEM_delete(vfont->data->characters);
     }
 
-    MEM_freeN(vfont->data);
+    MEM_delete(vfont->data);
     vfont->data = nullptr;
   }
 
@@ -468,8 +468,8 @@ static struct {
 
 void BKE_vfont_clipboard_free()
 {
-  MEM_SAFE_FREE(g_vfont_clipboard.text_buffer);
-  MEM_SAFE_FREE(g_vfont_clipboard.info_buffer);
+  MEM_SAFE_DELETE(g_vfont_clipboard.text_buffer);
+  MEM_SAFE_DELETE(g_vfont_clipboard.info_buffer);
   g_vfont_clipboard.len_utf32 = 0;
   g_vfont_clipboard.len_utf8 = 0;
 }
@@ -489,7 +489,7 @@ void BKE_vfont_clipboard_set(const char32_t *text_buf, const CharInfo *info_buf,
 
   info = MEM_malloc_arrayN<CharInfo>(len, __func__);
   if (info == nullptr) {
-    MEM_freeN(text);
+    MEM_delete(text);
     return;
   }
 

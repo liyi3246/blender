@@ -290,15 +290,15 @@ static void ntree_free_data(ID *id)
   }
 
   if (ntree->geometry_node_asset_traits) {
-    MEM_SAFE_FREE(ntree->geometry_node_asset_traits->node_tool_idname);
-    MEM_freeN(ntree->geometry_node_asset_traits);
+    MEM_SAFE_DELETE(ntree->geometry_node_asset_traits->node_tool_idname);
+    MEM_delete(ntree->geometry_node_asset_traits);
   }
 
   if (ntree->nested_node_refs) {
-    MEM_freeN(ntree->nested_node_refs);
+    MEM_delete(ntree->nested_node_refs);
   }
 
-  MEM_SAFE_FREE(ntree->description);
+  MEM_SAFE_DELETE(ntree->description);
   BKE_previewimg_free(&ntree->preview);
   MEM_delete(ntree->runtime);
 }
@@ -1374,7 +1374,7 @@ static void direct_link_node_socket_legacy_data_version_do(
    * never be moved or re-ordered. But better be verbose and explicit here. */
   copy_fn(*final_data, *orig_data);
   *dest_data = final_data;
-  MEM_freeN(orig_data);
+  MEM_delete(orig_data);
 }
 
 }  // namespace versioning_internal
@@ -1700,14 +1700,14 @@ static void remove_unsupported_sockets(ListBase *sockets, ListBase *links)
           if (link->tosock) {
             link->tosock->link = nullptr;
           }
-          MEM_freeN(link);
+          MEM_delete(link);
         }
       }
     }
 
     BLI_remlink(sockets, sock);
     MEM_delete(sock->runtime);
-    MEM_freeN(sock);
+    MEM_delete(sock);
   }
 }
 
@@ -2028,7 +2028,7 @@ static void node_tree_asset_on_clear_asset(void *asset_ptr, AssetMetaData *asset
   /* Copy asset description to node tree description so that it is not lost when the asset data is
    * removed. */
   if (asset_data->description) {
-    MEM_SAFE_FREE(ntree.description);
+    MEM_SAFE_DELETE(ntree.description);
     ntree.description = BLI_strdup_null(asset_data->description);
   }
 }
@@ -3236,7 +3236,7 @@ static void node_socket_free(bNodeSocket *sock, const bool do_id_user)
 {
   if (sock->prop) {
     IDP_FreePropertyContent_ex(sock->prop, do_id_user);
-    MEM_freeN(sock->prop);
+    MEM_delete(sock->prop);
   }
 
   if (sock->default_value) {
@@ -3253,7 +3253,7 @@ static void node_socket_free(bNodeSocket *sock, const bool do_id_user)
     MEM_freeN(sock->default_value);
   }
   if (sock->default_attribute_name) {
-    MEM_freeN(sock->default_attribute_name);
+    MEM_delete(sock->default_attribute_name);
   }
   MEM_delete(sock->runtime);
 }
@@ -3285,7 +3285,7 @@ void node_remove_socket_ex(bNodeTree &ntree, bNode &node, bNodeSocket &sock, con
   BLI_remlink(&node.outputs, &sock);
 
   node_socket_free(&sock, do_id_user);
-  MEM_freeN(&sock);
+  MEM_delete(&sock);
 
   BKE_ntree_update_tag_socket_removed(&ntree);
 }
@@ -3774,7 +3774,7 @@ void node_socket_move_default_value(Main & /*bmain*/,
   {
     auto *src_value = static_cast<bNodeSocketValueString *>(src.default_value);
     auto *dst_storage = static_cast<NodeInputString *>(dst_node.storage);
-    MEM_SAFE_FREE(dst_storage->string);
+    MEM_SAFE_DELETE(dst_storage->string);
     dst_storage->string = BLI_strdup_null(src_value->value);
     return;
   }
@@ -3872,7 +3872,7 @@ void node_remove_link(bNodeTree *ntree, bNodeLink &link)
   if (link.tosock) {
     link.tosock->link = nullptr;
   }
-  MEM_freeN(&link);
+  MEM_delete(&link);
 
   if (ntree) {
     BKE_ntree_update_tag_link_removed(ntree);
@@ -4350,25 +4350,25 @@ void node_free_node(bNodeTree *ntree, bNode &node)
   LISTBASE_FOREACH_MUTABLE (bNodeSocket *, sock, &node.inputs) {
     /* Remember, no ID user refcount management here! */
     node_socket_free(sock, false);
-    MEM_freeN(sock);
+    MEM_delete(sock);
   }
   LISTBASE_FOREACH_MUTABLE (bNodeSocket *, sock, &node.outputs) {
     /* Remember, no ID user refcount management here! */
     node_socket_free(sock, false);
-    MEM_freeN(sock);
+    MEM_delete(sock);
   }
 
-  MEM_SAFE_FREE(node.panel_states_array);
+  MEM_SAFE_DELETE(node.panel_states_array);
 
   if (node.prop) {
     /* Remember, no ID user refcount management here! */
     IDP_FreePropertyContent_ex(node.prop, false);
-    MEM_freeN(node.prop);
+    MEM_delete(node.prop);
   }
   if (node.system_properties) {
     /* Remember, no ID user refcount management here! */
     IDP_FreePropertyContent_ex(node.system_properties, false);
-    MEM_freeN(node.system_properties);
+    MEM_delete(node.system_properties);
   }
 
   if (node.runtime->declaration) {
@@ -4380,7 +4380,7 @@ void node_free_node(bNodeTree *ntree, bNode &node)
   }
 
   MEM_delete(node.runtime);
-  MEM_freeN(&node);
+  MEM_delete(&node);
 
   if (ntree) {
     BKE_ntree_update_tag_node_removed(ntree);
@@ -4465,7 +4465,7 @@ static void free_localized_node_groups(bNodeTree *ntree)
     bNodeTree *ngroup = reinterpret_cast<bNodeTree *>(node->id);
     if (node->is_group() && ngroup != nullptr) {
       node_tree_free_tree(*ngroup);
-      MEM_freeN(ngroup);
+      MEM_delete(ngroup);
     }
   }
 }

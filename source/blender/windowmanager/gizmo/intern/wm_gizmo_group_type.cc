@@ -130,10 +130,10 @@ static void gizmogrouptype_free(wmGizmoGroupType *gzgt)
 {
   /* Python gizmo group, allocates its own string. */
   if (gzgt->rna_ext.srna) {
-    MEM_freeN(gzgt->idname);
+    MEM_delete(gzgt->idname);
   }
 
-  MEM_freeN(gzgt);
+  MEM_delete(gzgt);
 }
 
 void WM_gizmo_group_type_free_ptr(wmGizmoGroupType *gzgt)

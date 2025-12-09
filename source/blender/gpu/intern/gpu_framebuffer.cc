@@ -745,7 +745,7 @@ void GPU_offscreen_free(GPUOffScreen *offscreen)
     GPU_texture_free(offscreen->depth);
   }
 
-  MEM_freeN(offscreen);
+  MEM_delete(offscreen);
 }
 
 void GPU_offscreen_bind(GPUOffScreen *offscreen, bool save)

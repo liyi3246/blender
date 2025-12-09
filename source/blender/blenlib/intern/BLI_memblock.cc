@@ -78,8 +78,8 @@ void BLI_memblock_destroy(BLI_memblock *mblk, MemblockValFreeFP free_callback)
   for (int i = 0; i < mblk->chunk_len; i++) {
     MEM_SAFE_FREE(mblk->chunk_list[i]);
   }
-  MEM_SAFE_FREE(mblk->chunk_list);
-  MEM_freeN(mblk);
+  MEM_SAFE_DELETE(mblk->chunk_list);
+  MEM_delete(mblk);
 }
 
 void BLI_memblock_clear(BLI_memblock *mblk, MemblockValFreeFP free_callback)

@@ -375,7 +375,7 @@ static int load_tex(Brush *br, ViewContext *vc, float zoom, bool col, bool prima
     }
 
     if (buffer) {
-      MEM_freeN(buffer);
+      MEM_delete(buffer);
     }
   }
   else {
@@ -493,7 +493,7 @@ static int load_tex_cursor(Brush *br, ViewContext *vc, float zoom)
     }
 
     if (buffer) {
-      MEM_freeN(buffer);
+      MEM_delete(buffer);
     }
   }
   else {

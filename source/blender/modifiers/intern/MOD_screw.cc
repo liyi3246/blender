@@ -186,10 +186,10 @@ static Mesh *mesh_remove_doubles_on_axis(Mesh *result,
                                         false);
 
     BKE_id_free(nullptr, tmp);
-    MEM_freeN(full_doubles_map);
+    MEM_delete(full_doubles_map);
   }
 
-  MEM_freeN(vert_tag);
+  MEM_delete(vert_tag);
 
   return result;
 }
@@ -810,7 +810,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
 
   /* we can avoid if using vert alloc trick */
   if (vert_connect) {
-    MEM_freeN(vert_connect);
+    MEM_delete(vert_connect);
     vert_connect = nullptr;
   }
 
@@ -1006,11 +1006,11 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
   }
 
   if (edge_face_map) {
-    MEM_freeN(edge_face_map);
+    MEM_delete(edge_face_map);
   }
 
   if (vert_loop_map) {
-    MEM_freeN(vert_loop_map);
+    MEM_delete(vert_loop_map);
   }
 
   if (do_remove_doubles) {

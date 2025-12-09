@@ -205,7 +205,7 @@ static char *generate(blender::Map<std::string, std::string> &messages, size_t *
   BLI_assert(iv == output + keystart);
   BLI_assert(k == output + valstart);
 
-  MEM_freeN(offsets);
+  MEM_delete(offsets);
 
   return output;
 }
@@ -380,7 +380,7 @@ static int make(const char *input_file_name, const char *output_file_name)
   fwrite(output, 1, output_size, fp);
   fclose(fp);
 
-  MEM_freeN(output);
+  MEM_delete(output);
 
   return EXIT_SUCCESS;
 }

@@ -46,7 +46,7 @@ Dial *BLI_dial_init(const float start_position[2], float threshold)
 
 void BLI_dial_free(Dial *dial)
 {
-  MEM_freeN(dial);
+  MEM_delete(dial);
 }
 
 float BLI_dial_angle(Dial *dial, const float current_position[2])

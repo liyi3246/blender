@@ -91,7 +91,7 @@ static void wm_xr_session_controller_data_free(wmXrSessionState *state)
 static void wm_xr_session_vignette_data_free(wmXrSessionState *state)
 {
   if (state->vignette_data) {
-    MEM_freeN(state->vignette_data);
+    MEM_delete(state->vignette_data);
     state->vignette_data = nullptr;
   }
 }
@@ -1279,7 +1279,7 @@ static void wm_xr_session_events_dispatch(wmXrData *xr,
     }
   }
 
-  MEM_freeN(actions);
+  MEM_delete(actions);
 }
 
 void wm_xr_session_actions_update(wmWindowManager *wm)
@@ -1551,7 +1551,7 @@ static void wm_xr_session_surface_free_data(wmSurface *surface)
 
   if (data->controller_art) {
     BLI_freelistN(&data->controller_art->drawcalls);
-    MEM_freeN(data->controller_art);
+    MEM_delete(data->controller_art);
   }
 
   MEM_freeN(surface->customdata);

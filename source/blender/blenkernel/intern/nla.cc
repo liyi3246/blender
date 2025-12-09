@@ -94,7 +94,7 @@ void BKE_nlastrip_free(NlaStrip *strip, const bool do_id_user)
   free_fmodifiers(&strip->modifiers);
 
   /* free the strip itself */
-  MEM_freeN(strip);
+  MEM_delete(strip);
 }
 
 void BKE_nlatrack_free(NlaTrack *nlt, const bool do_id_user)
@@ -113,7 +113,7 @@ void BKE_nlatrack_free(NlaTrack *nlt, const bool do_id_user)
   }
 
   /* free NLA track itself now */
-  MEM_freeN(nlt);
+  MEM_delete(nlt);
 }
 
 void BKE_nla_tracks_free(ListBase *tracks, bool do_id_user)

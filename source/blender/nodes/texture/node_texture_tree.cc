@@ -277,13 +277,13 @@ void ntreeTexEndExecTree_internal(bNodeTreeExec *exec)
     for (a = 0; a < BLENDER_MAX_THREADS; a++) {
       LISTBASE_FOREACH (bNodeThreadStack *, nts, &exec->threadstack[a]) {
         if (nts->stack) {
-          MEM_freeN(nts->stack);
+          MEM_delete(nts->stack);
         }
       }
       BLI_freelistN(&exec->threadstack[a]);
     }
 
-    MEM_freeN(exec->threadstack);
+    MEM_delete(exec->threadstack);
     exec->threadstack = nullptr;
   }
 

@@ -311,7 +311,7 @@ void filelist_filter(FileList *filelist)
   }
 
   if (filelist->filelist_intern.filtered) {
-    MEM_freeN(filelist->filelist_intern.filtered);
+    MEM_delete(filelist->filelist_intern.filtered);
   }
   filelist->filelist_intern.filtered = static_cast<FileListInternEntry **>(
       MEM_mallocN(sizeof(*filelist->filelist_intern.filtered) * size_t(num_filtered), __func__));
@@ -324,7 +324,7 @@ void filelist_filter(FileList *filelist)
   filelist_cache_clear(filelist->filelist_cache, filelist->filelist_cache->size);
   filelist->flags &= ~FL_NEED_FILTERING;
 
-  MEM_freeN(filtered_tmp);
+  MEM_delete(filtered_tmp);
 }
 
 void filelist_setfilter_options(FileList *filelist,

@@ -178,7 +178,7 @@ void BKE_gpencil_stroke_fill_triangulate(bGPDstroke *gps)
 
   /* Save triangulation data. */
   if (gps->tot_triangles > 0) {
-    MEM_SAFE_FREE(gps->triangles);
+    MEM_SAFE_DELETE(gps->triangles);
     gps->triangles = MEM_calloc_arrayN<bGPDtriangle>(gps->tot_triangles,
                                                      "GP Stroke triangulation");
 
@@ -194,16 +194,16 @@ void BKE_gpencil_stroke_fill_triangulate(bGPDstroke *gps)
   else {
     /* No triangles needed - Free anything allocated previously */
     if (gps->triangles) {
-      MEM_freeN(gps->triangles);
+      MEM_delete(gps->triangles);
     }
 
     gps->triangles = nullptr;
   }
 
   /* clear memory */
-  MEM_SAFE_FREE(tmp_triangles);
-  MEM_SAFE_FREE(points2d);
-  MEM_SAFE_FREE(uv);
+  MEM_SAFE_DELETE(tmp_triangles);
+  MEM_SAFE_DELETE(points2d);
+  MEM_SAFE_DELETE(uv);
 }
 
 void BKE_gpencil_stroke_uv_update(bGPDstroke *gps)
@@ -232,7 +232,7 @@ void BKE_gpencil_stroke_geometry_update(bGPdata * /*gpd*/, bGPDstroke *gps)
   }
   else {
     gps->tot_triangles = 0;
-    MEM_SAFE_FREE(gps->triangles);
+    MEM_SAFE_DELETE(gps->triangles);
   }
 
   /* calc uv data along the stroke */
@@ -496,7 +496,7 @@ bGPDstroke *BKE_gpencil_stroke_delete_tagged_points(bGPdata *gpd,
   }
 
   /* free islands */
-  MEM_freeN(islands);
+  MEM_delete(islands);
 
   /* Delete the old stroke */
   BLI_remlink(&gpf->strokes, gps);

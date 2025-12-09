@@ -488,19 +488,19 @@ static void make_face(PROCESS *process, int i1, int i2, int i3, int i4)
 static void freepolygonize(PROCESS *process)
 {
   if (process->corners) {
-    MEM_freeN(process->corners);
+    MEM_delete(process->corners);
   }
   if (process->edges) {
-    MEM_freeN(process->edges);
+    MEM_delete(process->edges);
   }
   if (process->centers) {
-    MEM_freeN(process->centers);
+    MEM_delete(process->centers);
   }
   if (process->mainb) {
-    MEM_freeN(process->mainb);
+    MEM_delete(process->mainb);
   }
   if (process->bvh_queue) {
-    MEM_freeN(process->bvh_queue);
+    MEM_delete(process->bvh_queue);
   }
   if (process->pgn_elements) {
     BLI_memarena_free(process->pgn_elements);
@@ -836,11 +836,11 @@ void BKE_mball_cubeTable_free()
       INTLIST *ints = lists->list;
       while (ints) {
         INTLIST *nints = ints->next;
-        MEM_freeN(ints);
+        MEM_delete(ints);
         ints = nints;
       }
 
-      MEM_freeN(lists);
+      MEM_delete(lists);
       lists = nlists;
     }
     cubetable[i] = nullptr;
@@ -1462,7 +1462,7 @@ Mesh *BKE_mball_polygonize(Depsgraph *depsgraph, Scene *scene, Object *ob)
 
     loop_offset += count;
   }
-  MEM_freeN(process.indices);
+  MEM_delete(process.indices);
 
   for (int i = 0; i < mesh->verts_num; i++) {
     normalize_v3(process.no[i]);

@@ -661,7 +661,7 @@ static int edbm_rip_invoke__vert(bContext *C, const wmEvent *event, Object *obed
     bmesh_kernel_vert_separate(bm, v, &vout, &vout_len, true);
 
     if (vout_len < 2) {
-      MEM_freeN(vout);
+      MEM_delete(vout);
       /* set selection back to avoid active-unselected vertex */
       BM_vert_select_set(bm, v, true);
       /* should never happen */
@@ -746,7 +746,7 @@ static int edbm_rip_invoke__vert(bContext *C, const wmEvent *event, Object *obed
       BM_edge_create(bm, vout[1], vout[0], nullptr, BM_CREATE_NOP);
     }
 
-    MEM_freeN(vout);
+    MEM_delete(vout);
 
     return OPERATOR_FINISHED;
   }
@@ -825,7 +825,7 @@ static int edbm_rip_invoke__vert(bContext *C, const wmEvent *event, Object *obed
     }
     else {
       if (fill_uloop_pairs) {
-        MEM_freeN(fill_uloop_pairs);
+        MEM_delete(fill_uloop_pairs);
       }
       return OPERATOR_CANCELLED;
     }
@@ -867,7 +867,7 @@ static int edbm_rip_invoke__vert(bContext *C, const wmEvent *event, Object *obed
 
   if (do_fill && fill_uloop_pairs) {
     edbm_tagged_loop_pairs_do_fill_faces(bm, fill_uloop_pairs);
-    MEM_freeN(fill_uloop_pairs);
+    MEM_delete(fill_uloop_pairs);
   }
 
   if (totvert_orig == bm->totvert) {
@@ -1000,7 +1000,7 @@ static int edbm_rip_invoke__edge(bContext *C, const wmEvent *event, Object *obed
 
   if (do_fill && fill_uloop_pairs) {
     edbm_tagged_loop_pairs_do_fill_faces(bm, fill_uloop_pairs);
-    MEM_freeN(fill_uloop_pairs);
+    MEM_delete(fill_uloop_pairs);
   }
 
   if ((totvert_orig == bm->totvert) && (totedge_orig == bm->totedge)) {

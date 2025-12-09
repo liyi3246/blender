@@ -66,7 +66,7 @@ static void version_bonecollection_anim(FCurve *fcurve)
   }
 
   const std::string path_remainder(rna_path.drop_known_prefix(rna_path_prefix));
-  MEM_freeN(fcurve->rna_path);
+  MEM_delete(fcurve->rna_path);
   fcurve->rna_path = BLI_sprintfN("collections_all[%s", path_remainder.c_str());
 }
 

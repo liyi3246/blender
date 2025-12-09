@@ -72,7 +72,7 @@ static void image_sequence_get_frame_ranges(wmOperator *op, ListBase *ranges, bo
     }
 
     BLI_addtail(&range->frames, frame);
-    MEM_freeN(filename);
+    MEM_delete(filename);
   }
   RNA_END;
 

@@ -265,8 +265,8 @@ static void dm_mvert_map_doubles(int *doubles_map,
     doubles_map[sve_source->vertex_num] = best_target_vertex;
   }
 
-  MEM_freeN(sorted_verts_source);
-  MEM_freeN(sorted_verts_target);
+  MEM_delete(sorted_verts_source);
+  MEM_delete(sorted_verts_target);
 }
 
 static void mesh_merge_transform(Mesh *result,
@@ -857,14 +857,14 @@ static Mesh *arrayModifier_doArray(ArrayModifierData *amd,
           *tmp, MutableSpan<int>{full_doubles_map, result->verts_num}, tot_doubles, false);
       BKE_id_free(nullptr, tmp);
     }
-    MEM_freeN(full_doubles_map);
+    MEM_delete(full_doubles_map);
   }
 
   if (vgroup_start_cap_remap) {
-    MEM_freeN(vgroup_start_cap_remap);
+    MEM_delete(vgroup_start_cap_remap);
   }
   if (vgroup_end_cap_remap) {
-    MEM_freeN(vgroup_end_cap_remap);
+    MEM_delete(vgroup_end_cap_remap);
   }
 
   return result;

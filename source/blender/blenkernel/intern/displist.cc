@@ -49,15 +49,15 @@ static void displist_elem_free(DispList *dl)
 {
   if (dl) {
     if (dl->verts) {
-      MEM_freeN(dl->verts);
+      MEM_delete(dl->verts);
     }
     if (dl->nors) {
-      MEM_freeN(dl->nors);
+      MEM_delete(dl->nors);
     }
     if (dl->index) {
-      MEM_freeN(dl->index);
+      MEM_delete(dl->index);
     }
-    MEM_freeN(dl);
+    MEM_delete(dl);
   }
 }
 
@@ -630,7 +630,7 @@ void BKE_curve_calc_modifiers_pre(Depsgraph *depsgraph,
   }
 
   if (keyVerts) {
-    MEM_freeN(keyVerts);
+    MEM_delete(keyVerts);
   }
 }
 

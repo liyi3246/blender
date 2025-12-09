@@ -62,10 +62,10 @@ static void free_data(ModifierData *md)
   implicit_sharing::free_shared_data(&mmd->dyninfluences, &mmd->dyninfluences_sharing_info);
   implicit_sharing::free_shared_data(&mmd->dynverts, &mmd->dynverts_sharing_info);
   if (mmd->bindweights) {
-    MEM_freeN(mmd->bindweights); /* deprecated */
+    MEM_delete(mmd->bindweights); /* deprecated */
   }
   if (mmd->bindcos) {
-    MEM_freeN(mmd->bindcos); /* deprecated */
+    MEM_delete(mmd->bindcos); /* deprecated */
   }
 }
 
@@ -493,7 +493,7 @@ void BKE_modifier_mdef_compact_influences(ModifierData *md)
   mmd->bindoffsets[b] = influences_num;
 
   /* free */
-  MEM_freeN(mmd->bindweights);
+  MEM_delete(mmd->bindweights);
   mmd->bindweights = nullptr;
 }
 

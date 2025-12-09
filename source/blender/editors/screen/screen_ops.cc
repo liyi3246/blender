@@ -1124,7 +1124,7 @@ static void actionzone_exit(wmOperator *op)
 {
   sActionzoneData *sad = static_cast<sActionzoneData *>(op->customdata);
   if (sad) {
-    MEM_freeN(sad);
+    MEM_delete(sad);
   }
   op->customdata = nullptr;
 
@@ -1446,7 +1446,7 @@ static bool area_swap_init(wmOperator *op, const wmEvent *event)
 static void area_swap_exit(bContext *C, wmOperator *op)
 {
   sAreaSwapData *sd = static_cast<sAreaSwapData *>(op->customdata);
-  MEM_freeN(sd);
+  MEM_delete(sd);
   op->customdata = nullptr;
 
   WM_cursor_modal_restore(CTX_wm_window(C));
@@ -1861,7 +1861,7 @@ static void area_move_out_draw_cb(const wmWindow *win, void *userdata)
   float factor = 1.0f;
   if (now > md->end_time) {
     WM_draw_cb_exit(md->win, md->draw_callback);
-    MEM_freeN(md);
+    MEM_delete(md);
     return;
   }
   if (now < md->end_time) {
@@ -2595,7 +2595,7 @@ static void area_split_exit(bContext *C, wmOperator *op)
       WM_draw_cb_exit(CTX_wm_window(C), sd->draw_callback);
     }
 
-    MEM_freeN(sd);
+    MEM_delete(sd);
     op->customdata = nullptr;
   }
 
@@ -3005,7 +3005,7 @@ static void region_scale_exit(wmOperator *op)
   RegionMoveData *rmd = static_cast<RegionMoveData *>(op->customdata);
   WM_draw_cb_exit(rmd->win, rmd->draw_callback);
 
-  MEM_freeN(rmd);
+  MEM_delete(rmd);
   op->customdata = nullptr;
 
   screen_modal_action_end();
@@ -3333,7 +3333,7 @@ struct QuadViewSizeData {
 static void quadview_size_exit(wmOperator *op)
 {
   QuadViewSizeData *qsd = static_cast<QuadViewSizeData *>(op->customdata);
-  MEM_freeN(qsd);
+  MEM_delete(qsd);
   op->customdata = nullptr;
   screen_modal_action_end();
 }
@@ -4278,7 +4278,7 @@ static void area_join_exit(bContext *C, wmOperator *op)
       WM_draw_cb_exit(jd->draw_dock_win, jd->draw_dock_callback);
     }
 
-    MEM_freeN(jd);
+    MEM_delete(jd);
     op->customdata = nullptr;
   }
 
@@ -7021,7 +7021,7 @@ static wmOperatorStatus space_type_set_or_cycle_exec(bContext *C, wmOperator *op
       }
     }
     if (free) {
-      MEM_freeN(item);
+      MEM_delete(item);
     }
   }
 

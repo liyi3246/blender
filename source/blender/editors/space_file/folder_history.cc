@@ -39,7 +39,7 @@ void folderlist_popdir(ListBase *folderlist, char *dir)
 
   if (folder) {
     /* remove the current directory */
-    MEM_freeN(folder->foldername);
+    MEM_delete(folder->foldername);
     BLI_freelinkN(folderlist, folder);
 
     folder = static_cast<FolderList *>(folderlist->last);
@@ -112,7 +112,7 @@ void folderlist_free(ListBase *folderlist)
 {
   if (folderlist) {
     LISTBASE_FOREACH_MUTABLE (FolderList *, folder, folderlist) {
-      MEM_freeN(folder->foldername);
+      MEM_delete(folder->foldername);
       MEM_delete(folder);
     }
     BLI_listbase_clear(folderlist);

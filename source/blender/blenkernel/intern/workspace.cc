@@ -251,7 +251,7 @@ static void workspace_relation_add(ListBase *relation_list,
 static void workspace_relation_remove(ListBase *relation_list, WorkSpaceDataRelation *relation)
 {
   BLI_remlink(relation_list, relation);
-  MEM_freeN(relation);
+  MEM_delete(relation);
 }
 
 static void workspace_relation_ensure_updated(ListBase *relation_list,
@@ -374,7 +374,7 @@ void BKE_workspace_instance_hook_free(const Main *bmain, WorkSpaceInstanceHook *
     }
   }
 
-  MEM_freeN(hook);
+  MEM_delete(hook);
 }
 
 WorkSpaceLayout *BKE_workspace_layout_add(Main *bmain,
@@ -499,13 +499,13 @@ WorkSpaceLayout *BKE_workspace_layout_iter_circular(const WorkSpace *workspace,
 void BKE_workspace_tool_remove(WorkSpace *workspace, bToolRef *tref)
 {
   if (tref->runtime) {
-    MEM_freeN(tref->runtime);
+    MEM_delete(tref->runtime);
   }
   if (tref->properties) {
     IDP_FreeProperty(tref->properties);
   }
   BLI_remlink(&workspace->tools, tref);
-  MEM_freeN(tref);
+  MEM_delete(tref);
 }
 
 void BKE_workspace_tool_id_replace_table(WorkSpace *workspace,

@@ -225,7 +225,7 @@ static void bm_rotate_edges_shared(
   }
 
   BLI_heap_free(heap, nullptr);
-  MEM_freeN(eheap_table);
+  MEM_delete(eheap_table);
 }
 
 void bmo_rotate_edges_exec(BMesh *bm, BMOperator *op)

@@ -67,7 +67,7 @@ void BKE_anim_path_calc_data(Object *ob)
   }
 
   /* Free old data. */
-  MEM_SAFE_FREE(ob->runtime->curve_cache->anim_path_accum_length);
+  MEM_SAFE_DELETE(ob->runtime->curve_cache->anim_path_accum_length);
 
   /* We only use the first curve. */
   BevList *bl = static_cast<BevList *>(ob->runtime->curve_cache->bev.first);

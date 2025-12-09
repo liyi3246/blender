@@ -144,9 +144,9 @@ bArgs *BLI_args_create(int argc, const char **argv)
 void BLI_args_destroy(bArgs *ba)
 {
   BLI_ghash_free(ba->items, MEM_freeN, MEM_freeN);
-  MEM_freeN(ba->passes);
+  MEM_delete(ba->passes);
   BLI_freelistN(&ba->docs);
-  MEM_freeN(ba);
+  MEM_delete(ba);
 }
 
 void BLI_args_printf(bArgs *ba, const char *format, ...)

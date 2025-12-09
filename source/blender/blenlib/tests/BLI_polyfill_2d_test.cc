@@ -85,7 +85,7 @@ static void test_polyfill_simple(const float /*poly*/[][2],
   for (i = 0; i < poly_num; i++) {
     EXPECT_NE(0, used_num[i]);
   }
-  MEM_freeN(used_num);
+  MEM_delete(used_num);
 }
 
 static void test_polyfill_topology(const float /*poly*/[][2],
@@ -250,7 +250,7 @@ static void test_polyfill_template_flip_sign(const char *id,
       test_polyfill_template(id, test_flag, poly_copy, poly_num, tris, tris_num);
     }
   }
-  MEM_freeN(poly_copy);
+  MEM_delete(poly_copy);
 }
 
 #ifdef USE_COMBINATIONS_ALL
@@ -286,7 +286,7 @@ static void test_polyfill_template_main(const char *id,
     }
   }
 
-  MEM_freeN(poly_copy);
+  MEM_delete(poly_copy);
 }
 #else  /* USE_COMBINATIONS_ALL */
 static void test_polyfill_template_main(const char *id,

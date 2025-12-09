@@ -729,7 +729,7 @@ static uchar *prefetch_read_file_to_memory(
 
   if (BLI_read(file, mem, size) != size) {
     close(file);
-    MEM_freeN(mem);
+    MEM_delete(mem);
     return nullptr;
   }
 
@@ -875,7 +875,7 @@ static void prefetch_task_func(TaskPool *__restrict pool, void *task_data)
 
     IMB_freeImBuf(ibuf);
 
-    MEM_freeN(mem);
+    MEM_delete(mem);
 
     if (!result) {
       /* no more space in the cache, stop reading frames */
@@ -1043,10 +1043,10 @@ static void prefetch_freejob(void *pjv)
     BKE_libblock_free_datablock(&clip_local->id, 0);
     BKE_libblock_free_data(&clip_local->id, false);
     BLI_assert(!clip_local->id.py_instance); /* Or call #BKE_libblock_free_data_py. */
-    MEM_freeN(clip_local);
+    MEM_delete(clip_local);
   }
 
-  MEM_freeN(pj);
+  MEM_delete(pj);
 }
 
 static int prefetch_get_content_start(const bContext *C)

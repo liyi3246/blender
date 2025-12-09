@@ -150,7 +150,7 @@ static void render_init_buffers(const DRWContext *draw_ctx,
     }
   }
 
-  MEM_SAFE_FREE(pix_z);
+  MEM_SAFE_DELETE(pix_z);
 }
 
 static void render_result_z(const DRWContext *draw_ctx,

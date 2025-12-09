@@ -91,8 +91,8 @@ static void curves_free_data(ID *id)
 
   BKE_curves_batch_cache_free(curves);
 
-  MEM_SAFE_FREE(curves->mat);
-  MEM_SAFE_FREE(curves->surface_uv_map);
+  MEM_SAFE_DELETE(curves->mat);
+  MEM_SAFE_DELETE(curves->surface_uv_map);
 }
 
 static void curves_foreach_id(ID *id, LibraryForeachIDData *data)
@@ -318,14 +318,14 @@ Curves *curves_new_nomain(CurvesGeometry curves)
 void curves_copy_parameters(const Curves &src, Curves &dst)
 {
   dst.flag = src.flag;
-  MEM_SAFE_FREE(dst.mat);
+  MEM_SAFE_DELETE(dst.mat);
   dst.mat = MEM_malloc_arrayN<Material *>(size_t(src.totcol), __func__);
   dst.totcol = src.totcol;
   MutableSpan(dst.mat, dst.totcol).copy_from(Span(src.mat, src.totcol));
   dst.symmetry = src.symmetry;
   dst.selection_domain = src.selection_domain;
   dst.surface = src.surface;
-  MEM_SAFE_FREE(dst.surface_uv_map);
+  MEM_SAFE_DELETE(dst.surface_uv_map);
   if (src.surface_uv_map != nullptr) {
     dst.surface_uv_map = BLI_strdup(src.surface_uv_map);
   }

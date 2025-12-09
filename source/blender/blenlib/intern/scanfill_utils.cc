@@ -266,7 +266,7 @@ static bool scanfill_preprocess_self_isect(ScanFillContext *sf_ctx,
         }
 
         BLI_freelistN(e_ls);
-        MEM_freeN(e_ls);
+        MEM_delete(e_ls);
 
         if (pi->edge_last == nullptr) {
           pi->edge_last = eed;
@@ -405,7 +405,7 @@ bool BLI_scanfill_calc_self_isect(ScanFillContext *sf_ctx,
     }
   }
 
-  MEM_freeN(poly_info);
+  MEM_delete(poly_info);
 
   if (changed == false) {
     return false;

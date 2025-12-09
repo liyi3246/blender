@@ -448,7 +448,7 @@ class AnimDataConvertor {
                                  bAction *owner_action,
                                  FCurve &fcurve,
                                  const std::string &rna_path_dst) {
-      MEM_freeN(fcurve.rna_path);
+      MEM_delete(fcurve.rna_path);
       fcurve.rna_path = BLI_strdupn(rna_path_dst.c_str(), rna_path_dst.size());
       if (fcurve_convertor && fcurve_convertor->convert_cb) {
         fcurve_convertor->convert_cb(fcurve);
@@ -1768,7 +1768,7 @@ static void legacy_object_modifier_dash(ConversionData &conversion_data,
   md_dash.dash_offset = legacy_md_dash.dash_offset;
   md_dash.segment_active_index = legacy_md_dash.segment_active_index;
   md_dash.segments_num = legacy_md_dash.segments_len;
-  MEM_SAFE_FREE(md_dash.segments_array);
+  MEM_SAFE_DELETE(md_dash.segments_array);
   md_dash.segments_array = MEM_calloc_arrayN<GreasePencilDashModifierSegment>(
       legacy_md_dash.segments_len, __func__);
   for (const int i : IndexRange(md_dash.segments_num)) {
@@ -2480,7 +2480,7 @@ static void legacy_object_modifier_time(ConversionData &conversion_data,
   md_time.efra = legacy_md_time.efra;
   md_time.segment_active_index = legacy_md_time.segment_active_index;
   md_time.segments_num = legacy_md_time.segments_len;
-  MEM_SAFE_FREE(md_time.segments_array);
+  MEM_SAFE_DELETE(md_time.segments_array);
   md_time.segments_array = MEM_calloc_arrayN<GreasePencilTimeModifierSegment>(
       legacy_md_time.segments_len, __func__);
   for (const int i : IndexRange(md_time.segments_num)) {
@@ -2556,7 +2556,7 @@ static void legacy_object_modifier_tint(ConversionData &conversion_data,
   copy_v3_v3(md_tint.color, legacy_md_tint.rgb);
   md_tint.object = legacy_md_tint.object;
   legacy_md_tint.object = nullptr;
-  MEM_SAFE_FREE(md_tint.color_ramp);
+  MEM_SAFE_DELETE(md_tint.color_ramp);
   md_tint.color_ramp = legacy_md_tint.colorband;
   legacy_md_tint.colorband = nullptr;
 

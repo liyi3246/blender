@@ -192,10 +192,10 @@ void BKE_modifier_free_ex(ModifierData *md, const int flag)
     mti->free_data(md);
   }
   if (md->error) {
-    MEM_freeN(md->error);
+    MEM_delete(md->error);
   }
 
-  MEM_freeN(md);
+  MEM_delete(md);
 }
 
 void BKE_modifier_free(ModifierData *md)
@@ -275,7 +275,7 @@ void BKE_modifiers_clear_errors(Object *ob)
 {
   LISTBASE_FOREACH (ModifierData *, md, &ob->modifiers) {
     if (md->error) {
-      MEM_freeN(md->error);
+      MEM_delete(md->error);
       md->error = nullptr;
     }
   }
@@ -412,7 +412,7 @@ void BKE_modifier_set_error(const Object *ob, ModifierData *md, const char *_for
   buffer[sizeof(buffer) - 1] = '\0';
 
   if (md->error) {
-    MEM_freeN(md->error);
+    MEM_delete(md->error);
   }
 
   md->error = BLI_strdup(buffer);
@@ -443,7 +443,7 @@ void BKE_modifier_set_warning(const Object *ob, ModifierData *md, const char *_f
    * message simplifies interface code. */
 
   if (md->error) {
-    MEM_freeN(md->error);
+    MEM_delete(md->error);
   }
 
   md->error = BLI_strdup(buffer);
@@ -839,7 +839,7 @@ void BKE_modifier_free_temporary_data(ModifierData *md)
   if (md->type == eModifierType_Armature) {
     ArmatureModifierData *amd = (ArmatureModifierData *)md;
 
-    MEM_SAFE_FREE(amd->vert_coords_prev);
+    MEM_SAFE_DELETE(amd->vert_coords_prev);
   }
 }
 
@@ -1327,7 +1327,7 @@ static ModifierData *modifier_replace_with_fluid(BlendDataReader *reader,
   }
 
   /* Free old modifier data. */
-  MEM_freeN(old_modifier_data);
+  MEM_delete(old_modifier_data);
 
   return new_modifier_data;
 }

@@ -761,7 +761,7 @@ void BKE_mesh_calc_relative_deform(const int *face_offsets,
     }
   }
 
-  MEM_freeN(vert_accum);
+  MEM_delete(vert_accum);
 }
 
 /** \} */

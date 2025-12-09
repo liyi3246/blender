@@ -346,8 +346,8 @@ static int UNUSED_FUNCTION(cloth_calc_helper_forces)(
     // copy_v3_v3(cv->tx, cos[i]);
   }
 
-  MEM_freeN(cos);
-  MEM_freeN(masses);
+  MEM_delete(cos);
+  MEM_delete(masses);
 
   return 1;
 }
@@ -689,7 +689,7 @@ static void cloth_calc_force(
     }
 
     if (hydrostatic_pressure) {
-      MEM_freeN(hydrostatic_pressure);
+      MEM_delete(hydrostatic_pressure);
     }
   }
 
@@ -767,7 +767,7 @@ static void cloth_calc_force(
 #endif
     }
 
-    MEM_freeN(winvec);
+    MEM_delete(winvec);
   }
 
   /* calculate spring forces */

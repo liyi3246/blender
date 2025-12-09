@@ -180,7 +180,7 @@ UnpackGeometryNodesBakeResult unpack_geometry_nodes_bake(Main &bmain,
     const std::string directory = bake::get_default_node_bake_directory(
         bmain, object, nmd, bake.id);
     bake.flag |= NODES_MODIFIER_BAKE_CUSTOM_PATH;
-    MEM_SAFE_FREE(bake.directory);
+    MEM_SAFE_DELETE(bake.directory);
     bake.directory = BLI_strdup(directory.c_str());
     const char *base_path = ID_BLEND_PATH(&bmain, &object.id);
     char absolute_dir[FILE_MAX];

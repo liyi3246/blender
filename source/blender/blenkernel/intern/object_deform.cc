@@ -245,7 +245,7 @@ static void object_defgroup_remove_update_users(Object *ob, const int idx)
   }
 
   BKE_object_defgroup_remap_update_users(ob, map);
-  MEM_freeN(map);
+  MEM_delete(map);
 }
 
 static void object_defgroup_remove_common(Object *ob, bDeformGroup *dg, const int def_nr)
@@ -271,7 +271,7 @@ static void object_defgroup_remove_common(Object *ob, bDeformGroup *dg, const in
     }
     else if (ob->type == OB_LATTICE) {
       Lattice *lt = object_defgroup_lattice_get((ID *)(ob->data));
-      MEM_SAFE_FREE(lt->dvert);
+      MEM_SAFE_DELETE(lt->dvert);
     }
     else if (ob->type == OB_GREASE_PENCIL) {
       GreasePencil *grease_pencil = static_cast<GreasePencil *>(ob->data);
@@ -422,7 +422,7 @@ void BKE_object_defgroup_remove_all_ex(Object *ob, bool only_unlocked)
     }
     else if (ob->type == OB_LATTICE) {
       Lattice *lt = object_defgroup_lattice_get((ID *)(ob->data));
-      MEM_SAFE_FREE(lt->dvert);
+      MEM_SAFE_DELETE(lt->dvert);
     }
     else if (ob->type == OB_GREASE_PENCIL) {
       GreasePencil *grease_pencil = static_cast<GreasePencil *>(ob->data);
@@ -463,7 +463,7 @@ int *BKE_object_defgroup_index_map_create(Object *ob_src, Object *ob_dst, int *r
   }
 
   if (!is_vgroup_remap_needed) {
-    MEM_freeN(vgroup_index_map);
+    MEM_delete(vgroup_index_map);
     vgroup_index_map = nullptr;
     *r_map_len = 0;
   }
@@ -499,7 +499,7 @@ void BKE_object_defgroup_index_map_apply(MDeformVert *dvert,
         dv->dw = static_cast<MDeformWeight *>(MEM_reallocN(dv->dw, sizeof(*dv->dw) * totweight));
       }
       else {
-        MEM_SAFE_FREE(dv->dw);
+        MEM_SAFE_DELETE(dv->dw);
       }
       dv->totweight = totweight;
     }
@@ -558,7 +558,7 @@ bool *BKE_object_defgroup_lock_flags_get(Object *ob, const int defbase_tot)
     return lock_flags;
   }
 
-  MEM_freeN(lock_flags);
+  MEM_delete(lock_flags);
   return nullptr;
 }
 

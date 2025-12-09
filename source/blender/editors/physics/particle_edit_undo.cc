@@ -97,20 +97,20 @@ static void undoptcache_to_editcache(PTCacheUndo *undo, PTCacheEdit *edit)
 
   LOOP_POINTS {
     if (psys && psys->particles[p].hair) {
-      MEM_freeN(psys->particles[p].hair);
+      MEM_delete(psys->particles[p].hair);
     }
 
     if (point->keys) {
-      MEM_freeN(point->keys);
+      MEM_delete(point->keys);
     }
   }
   if (psys && psys->particles) {
-    MEM_freeN(psys->particles);
+    MEM_delete(psys->particles);
   }
   if (edit->points) {
-    MEM_freeN(edit->points);
+    MEM_delete(edit->points);
   }
-  MEM_SAFE_FREE(edit->mirror_cache);
+  MEM_SAFE_DELETE(edit->mirror_cache);
 
   edit->points = static_cast<PTCacheEditPoint *>(MEM_dupallocN(undo->points));
   edit->totpoint = undo->totpoint;
@@ -176,17 +176,17 @@ static void undoptcache_free_data(PTCacheUndo *undo)
 
   for (i = 0, point = undo->points; i < undo->totpoint; i++, point++) {
     if (undo->particles && (undo->particles + i)->hair) {
-      MEM_freeN((undo->particles + i)->hair);
+      MEM_delete((undo->particles + i)->hair);
     }
     if (point->keys) {
-      MEM_freeN(point->keys);
+      MEM_delete(point->keys);
     }
   }
   if (undo->points) {
-    MEM_freeN(undo->points);
+    MEM_delete(undo->points);
   }
   if (undo->particles) {
-    MEM_freeN(undo->particles);
+    MEM_delete(undo->particles);
   }
   BKE_ptcache_free_mem(&undo->mem_cache);
 }

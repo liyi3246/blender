@@ -54,7 +54,7 @@ void BKE_light_linking_delete(Object *object, const int delete_flags)
       id_us_min(blender::id_cast<ID *>(object->light_linking->receiver_collection));
       id_us_min(blender::id_cast<ID *>(object->light_linking->blocker_collection));
     }
-    MEM_SAFE_FREE(object->light_linking);
+    MEM_SAFE_DELETE(object->light_linking);
   }
 }
 

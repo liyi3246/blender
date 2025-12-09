@@ -331,7 +331,7 @@ static void test_constraint(
      * free the points array and request a rebind...
      */
     if ((data->points == nullptr) || (data->numpoints != data->chainlen + 1)) {
-      MEM_SAFE_FREE(data->points);
+      MEM_SAFE_DELETE(data->points);
       data->numpoints = 0;
 
       /* clear the bound flag, forcing a rebind next time this is evaluated */

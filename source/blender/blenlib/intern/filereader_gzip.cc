@@ -69,7 +69,7 @@ static void gzip_close(FileReader *reader)
   MEM_freeN(gzip->in_buf);
 
   gzip->base->close(gzip->base);
-  MEM_freeN(gzip);
+  MEM_delete(gzip);
 }
 
 FileReader *BLI_filereader_new_gzip(FileReader *base)
@@ -78,7 +78,7 @@ FileReader *BLI_filereader_new_gzip(FileReader *base)
   gzip->base = base;
 
   if (inflateInit2(&gzip->strm, 16 + MAX_WBITS) != Z_OK) {
-    MEM_freeN(gzip);
+    MEM_delete(gzip);
     return nullptr;
   }
 

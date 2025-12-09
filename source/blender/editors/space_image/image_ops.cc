@@ -412,7 +412,7 @@ static void image_view_pan_exit(bContext *C, wmOperator *op, bool cancel)
   if (vpd->own_cursor) {
     WM_cursor_modal_restore(CTX_wm_window(C));
   }
-  MEM_freeN(vpd);
+  MEM_delete(vpd);
 }
 
 static wmOperatorStatus image_view_pan_exec(bContext *C, wmOperator *op)
@@ -591,7 +591,7 @@ static void image_view_zoom_exit(bContext *C, wmOperator *op, bool cancel)
   if (vpd->own_cursor) {
     WM_cursor_modal_restore(CTX_wm_window(C));
   }
-  MEM_freeN(vpd);
+  MEM_delete(vpd);
 }
 
 static wmOperatorStatus image_view_zoom_exec(bContext *C, wmOperator *op)
@@ -1944,7 +1944,7 @@ static ImageSaveData *image_save_as_init(bContext *C, wmOperator *op)
 
   if (!BKE_image_save_options_init(&isd->opts, bmain, scene, image, iuser, true, false)) {
     BKE_image_save_options_free(&isd->opts);
-    MEM_freeN(isd);
+    MEM_delete(isd);
     return nullptr;
   }
 
@@ -1981,7 +1981,7 @@ static void image_save_as_free(wmOperator *op)
     ImageSaveData *isd = static_cast<ImageSaveData *>(op->customdata);
     BKE_image_save_options_free(&isd->opts);
 
-    MEM_freeN(isd);
+    MEM_delete(isd);
     op->customdata = nullptr;
   }
 }
@@ -2841,7 +2841,7 @@ static wmOperatorStatus image_flip_exec(bContext *C, wmOperator *op)
         copy_v4_v4(target_pixel, source_pixel);
       }
     }
-    MEM_freeN(orig_float_pixels);
+    MEM_delete(orig_float_pixels);
 
     if (ibuf->byte_buffer.data) {
       IMB_byte_from_float(ibuf);
@@ -2862,7 +2862,7 @@ static wmOperatorStatus image_flip_exec(bContext *C, wmOperator *op)
         copy_v4_v4_uchar(target_pixel, source_pixel);
       }
     }
-    MEM_freeN(orig_char_pixels);
+    MEM_delete(orig_char_pixels);
   }
   else {
     BKE_image_release_ibuf(ima, ibuf, nullptr);

@@ -43,7 +43,7 @@ static void free_speed_effect(Strip *strip, const bool /*do_id_user*/)
 {
   SpeedControlVars *v = (SpeedControlVars *)strip->effectdata;
   if (v->frameMap) {
-    MEM_freeN(v->frameMap);
+    MEM_delete(v->frameMap);
   }
   MEM_SAFE_FREE(strip->effectdata);
 }
@@ -80,7 +80,7 @@ void strip_effect_speed_rebuild_map(Scene *scene, Strip *strip)
 
   SpeedControlVars *v = (SpeedControlVars *)strip->effectdata;
   if (v->frameMap) {
-    MEM_freeN(v->frameMap);
+    MEM_delete(v->frameMap);
   }
 
   v->frameMap = MEM_malloc_arrayN<float>(size_t(effect_strip_length), __func__);

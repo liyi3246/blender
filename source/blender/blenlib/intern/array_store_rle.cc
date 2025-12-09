@@ -219,7 +219,7 @@ static void rle_link_chunk_free_all(RLE_ElemChunk *link_block)
 {
   while (RLE_ElemChunk *link_iter = link_block) {
     link_block = link_iter->next;
-    MEM_freeN(link_iter);
+    MEM_delete(link_iter);
   }
 }
 

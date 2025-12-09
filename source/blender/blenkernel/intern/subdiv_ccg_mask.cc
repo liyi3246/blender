@@ -91,7 +91,7 @@ static float eval_mask(SubdivCCGMaskEvaluator *mask_evaluator,
 static void free_mask_data(SubdivCCGMaskEvaluator *mask_evaluator)
 {
   GridPaintMaskData *data = static_cast<GridPaintMaskData *>(mask_evaluator->user_data);
-  MEM_freeN(data->ptex_face_corner);
+  MEM_delete(data->ptex_face_corner);
   MEM_delete(data);
 }
 

@@ -208,7 +208,7 @@ static void initShrinkFatten(TransInfo *t, wmOperator *op)
     /* WORKAROUND: Use #T_ALT_TRANSFORM to indicate the value of the "use_even_offset" property in
      * `saveTransform`. */
     SET_FLAG_FROM_TEST(t->flag, data->mode == EVEN_THICKNESS_ON, T_ALT_TRANSFORM);
-    MEM_freeN(data);
+    MEM_delete(data);
     custom_data->data = nullptr;
   };
 

@@ -49,7 +49,7 @@ static void world_free_data(ID *id)
   /* is no lib link block, but world extension */
   if (wrld->nodetree) {
     blender::bke::node_tree_free_embedded_tree(wrld->nodetree);
-    MEM_freeN(wrld->nodetree);
+    MEM_delete(wrld->nodetree);
     wrld->nodetree = nullptr;
   }
 
@@ -58,7 +58,7 @@ static void world_free_data(ID *id)
   BKE_icon_id_delete((ID *)wrld);
   BKE_previewimg_free(&wrld->preview);
 
-  MEM_SAFE_FREE(wrld->lightgroup);
+  MEM_SAFE_DELETE(wrld->lightgroup);
 }
 
 static void world_init_data(ID *id)

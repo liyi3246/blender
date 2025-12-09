@@ -166,8 +166,8 @@ void GLVaoCache::clear()
   }
 
   if (is_dynamic_vao_count) {
-    MEM_freeN(dynamic_vaos.interfaces);
-    MEM_freeN(dynamic_vaos.vao_ids);
+    MEM_delete(dynamic_vaos.interfaces);
+    MEM_delete(dynamic_vaos.vao_ids);
   }
 
   if (context_) {

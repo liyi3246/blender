@@ -46,12 +46,12 @@ static void action_set_destroy(void *val)
 {
   wmXrActionSet *action_set = static_cast<wmXrActionSet *>(val);
 
-  MEM_SAFE_FREE(action_set->name);
+  MEM_SAFE_DELETE(action_set->name);
 
   BLI_freelistN(&action_set->active_modal_actions);
   BLI_freelistN(&action_set->active_haptic_actions);
 
-  MEM_freeN(action_set);
+  MEM_delete(action_set);
 }
 
 static wmXrActionSet *action_set_find(wmXrData *xr, const char *action_set_name)
@@ -137,25 +137,25 @@ static void action_destroy(void *val)
 {
   wmXrAction *action = static_cast<wmXrAction *>(val);
 
-  MEM_SAFE_FREE(action->name);
+  MEM_SAFE_DELETE(action->name);
 
   char **subaction_paths = action->subaction_paths;
   if (subaction_paths) {
     for (uint i = 0; i < action->count_subaction_paths; ++i) {
-      MEM_SAFE_FREE(subaction_paths[i]);
+      MEM_SAFE_DELETE(subaction_paths[i]);
     }
-    MEM_freeN(subaction_paths);
+    MEM_delete(subaction_paths);
   }
 
   MEM_SAFE_FREE(action->states);
   MEM_SAFE_FREE(action->states_prev);
 
-  MEM_SAFE_FREE(action->float_thresholds);
-  MEM_SAFE_FREE(action->axis_flags);
+  MEM_SAFE_DELETE(action->float_thresholds);
+  MEM_SAFE_DELETE(action->axis_flags);
 
-  MEM_SAFE_FREE(action->haptic_name);
+  MEM_SAFE_DELETE(action->haptic_name);
 
-  MEM_freeN(action);
+  MEM_delete(action);
 }
 
 static wmXrAction *action_find(wmXrData *xr, const char *action_set_name, const char *action_name)
@@ -279,7 +279,7 @@ bool WM_xr_action_create(wmXrData *xr,
 
   const bool success = GHOST_XrCreateActions(xr->runtime->context, action_set_name, 1, &info);
 
-  MEM_freeN(subaction_paths);
+  MEM_delete(subaction_paths);
 
   return success;
 }
@@ -374,8 +374,8 @@ bool WM_xr_action_binding_create(wmXrData *xr,
   const bool success = GHOST_XrCreateActionBindings(
       xr->runtime->context, action_set_name, 1, &profile_info);
 
-  MEM_freeN(subaction_paths);
-  MEM_freeN(binding_infos);
+  MEM_delete(subaction_paths);
+  MEM_delete(binding_infos);
 
   return success;
 }

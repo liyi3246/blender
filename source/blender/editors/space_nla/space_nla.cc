@@ -132,7 +132,7 @@ static void nla_free(SpaceLink *sl)
 
   if (snla->ads) {
     BLI_freelistN(&snla->ads->chanbase);
-    MEM_freeN(snla->ads);
+    MEM_delete(snla->ads);
   }
 }
 

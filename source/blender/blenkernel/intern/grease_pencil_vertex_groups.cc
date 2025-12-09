@@ -44,7 +44,7 @@ void validate_drawing_vertex_groups(GreasePencil &grease_pencil)
         remove_defgroup_index(curves.deform_verts_for_write(), defgroup_index);
 
         BLI_remlink(&curves.vertex_group_names, defgroup);
-        MEM_SAFE_FREE(defgroup);
+        MEM_SAFE_DELETE(defgroup);
       }
 
       ++defgroup_index;

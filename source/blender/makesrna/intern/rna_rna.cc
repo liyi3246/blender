@@ -1554,10 +1554,10 @@ static void rna_property_override_diff_propptr_validate_diffing(
       }
     }
     if (UNLIKELY(rna_itemname_a && rna_itemname_a != buff_a)) {
-      MEM_freeN(rna_itemname_a);
+      MEM_delete(rna_itemname_a);
     }
     if (UNLIKELY(rna_itemname_b && rna_itemname_b != buff_b)) {
-      MEM_freeN(rna_itemname_b);
+      MEM_delete(rna_itemname_b);
     }
   }
 
@@ -1835,7 +1835,7 @@ static void rna_property_override_diff_propptr(Main *bmain,
       }
 
       if (!ELEM(extended_rna_path, extended_rna_path_buffer, rna_path)) {
-        MEM_freeN(extended_rna_path);
+        MEM_delete(extended_rna_path);
       }
 
 #  undef RNA_PATH_BUFFSIZE
@@ -1940,10 +1940,10 @@ void rna_property_override_diff_default(Main *bmain, RNAPropertyOverrideDiffCont
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
         if (array_b != array_stack_b) {
-          MEM_freeN(array_b);
+          MEM_delete(array_b);
         }
       }
       else {
@@ -2014,10 +2014,10 @@ void rna_property_override_diff_default(Main *bmain, RNAPropertyOverrideDiffCont
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
         if (array_b != array_stack_b) {
-          MEM_freeN(array_b);
+          MEM_delete(array_b);
         }
       }
       else {
@@ -2088,10 +2088,10 @@ void rna_property_override_diff_default(Main *bmain, RNAPropertyOverrideDiffCont
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
         if (array_b != array_stack_b) {
-          MEM_freeN(array_b);
+          MEM_delete(array_b);
         }
       }
       else {
@@ -2184,10 +2184,10 @@ void rna_property_override_diff_default(Main *bmain, RNAPropertyOverrideDiffCont
       }
 
       if (value_a != fixed_a) {
-        MEM_freeN(value_a);
+        MEM_delete(value_a);
       }
       if (value_b != fixed_b) {
-        MEM_freeN(value_b);
+        MEM_delete(value_b);
       }
       break;
     }
@@ -2520,7 +2520,7 @@ bool rna_property_override_store_default(Main * /*bmain*/,
               RNA_property_int_set_array(ptr_storage, prop_storage, array_b);
             }
             if (array_b != array_stack_b) {
-              MEM_freeN(array_b);
+              MEM_delete(array_b);
             }
             break;
           }
@@ -2530,7 +2530,7 @@ bool rna_property_override_store_default(Main * /*bmain*/,
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
       }
       else {
@@ -2608,7 +2608,7 @@ bool rna_property_override_store_default(Main * /*bmain*/,
               RNA_property_float_set_array(ptr_storage, prop_storage, array_b);
             }
             if (array_b != array_stack_b) {
-              MEM_freeN(array_b);
+              MEM_delete(array_b);
             }
             break;
           }
@@ -2631,7 +2631,7 @@ bool rna_property_override_store_default(Main * /*bmain*/,
               RNA_property_float_set_array(ptr_storage, prop_storage, array_b);
             }
             if (array_b != array_stack_b) {
-              MEM_freeN(array_b);
+              MEM_delete(array_b);
             }
             break;
           }
@@ -2641,7 +2641,7 @@ bool rna_property_override_store_default(Main * /*bmain*/,
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
       }
       else {
@@ -2776,7 +2776,7 @@ bool rna_property_override_apply_default(Main *bmain,
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
       }
       else {
@@ -2824,7 +2824,7 @@ bool rna_property_override_apply_default(Main *bmain,
             }
             RNA_property_int_set_array(ptr_dst, prop_dst, array_a);
             if (array_b != array_stack_b) {
-              MEM_freeN(array_b);
+              MEM_delete(array_b);
             }
             break;
           default:
@@ -2833,7 +2833,7 @@ bool rna_property_override_apply_default(Main *bmain,
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
       }
       else {
@@ -2910,7 +2910,7 @@ bool rna_property_override_apply_default(Main *bmain,
             }
             RNA_property_float_set_array(ptr_dst, prop_dst, array_a);
             if (array_b != array_stack_b) {
-              MEM_freeN(array_b);
+              MEM_delete(array_b);
             }
             break;
           default:
@@ -2919,7 +2919,7 @@ bool rna_property_override_apply_default(Main *bmain,
         }
 
         if (array_a != array_stack_a) {
-          MEM_freeN(array_a);
+          MEM_delete(array_a);
         }
       }
       else {
@@ -3006,7 +3006,7 @@ bool rna_property_override_apply_default(Main *bmain,
       }
 
       if (value != buff) {
-        MEM_freeN(value);
+        MEM_delete(value);
       }
       break;
     }

@@ -174,7 +174,7 @@ void pie_menu_end(bContext *C, PieMenu *pie)
   popup_handlers_add(C, &window->runtime->modalhandlers, menu, WM_HANDLER_ACCEPT_DBL_CLICK);
   WM_event_add_mousemove(window);
 
-  MEM_freeN(pie);
+  MEM_delete(pie);
 }
 
 Layout *pie_menu_layout(PieMenu *pie)

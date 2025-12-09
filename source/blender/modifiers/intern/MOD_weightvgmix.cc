@@ -339,9 +339,9 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
   }
   if (index_num == 0) {
     /* Use no vertices! Hence, return org data. */
-    MEM_freeN(tdw1);
-    MEM_freeN(tdw2);
-    MEM_freeN(tidx);
+    MEM_delete(tdw1);
+    MEM_delete(tdw2);
+    MEM_delete(tidx);
     return mesh;
   }
   if (index_num != -1) {
@@ -349,10 +349,10 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
     memcpy(indices, tidx, sizeof(int) * index_num);
     dw1 = MEM_malloc_arrayN<MDeformWeight *>(size_t(index_num), __func__);
     memcpy(dw1, tdw1, sizeof(MDeformWeight *) * index_num);
-    MEM_freeN(tdw1);
+    MEM_delete(tdw1);
     dw2 = MEM_malloc_arrayN<MDeformWeight *>(size_t(index_num), __func__);
     memcpy(dw2, tdw2, sizeof(MDeformWeight *) * index_num);
-    MEM_freeN(tdw2);
+    MEM_delete(tdw2);
   }
   else {
     /* Use all vertices. */
@@ -361,7 +361,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
     dw1 = tdw1;
     dw2 = tdw2;
   }
-  MEM_freeN(tidx);
+  MEM_delete(tidx);
 
   org_w = MEM_malloc_arrayN<float>(size_t(index_num), __func__);
   new_w = MEM_malloc_arrayN<float>(size_t(index_num), __func__);
@@ -428,11 +428,11 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
 #endif
 
   /* Freeing stuff. */
-  MEM_freeN(org_w);
-  MEM_freeN(new_w);
-  MEM_freeN(dw1);
-  MEM_freeN(dw2);
-  MEM_SAFE_FREE(indices);
+  MEM_delete(org_w);
+  MEM_delete(new_w);
+  MEM_delete(dw1);
+  MEM_delete(dw2);
+  MEM_SAFE_DELETE(indices);
 
   mesh->runtime->is_original_bmesh = false;
 

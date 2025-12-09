@@ -302,7 +302,7 @@ void BKE_gpencil_free_point_weights(MDeformVert *dvert)
   if (dvert == nullptr) {
     return;
   }
-  MEM_SAFE_FREE(dvert->dw);
+  MEM_SAFE_DELETE(dvert->dw);
 }
 
 void BKE_gpencil_free_stroke_weights(bGPDstroke *gps)
@@ -330,8 +330,8 @@ void BKE_gpencil_free_stroke_editcurve(bGPDstroke *gps)
   if (editcurve == nullptr) {
     return;
   }
-  MEM_freeN(editcurve->curve_points);
-  MEM_freeN(editcurve);
+  MEM_delete(editcurve->curve_points);
+  MEM_delete(editcurve);
   gps->editcurve = nullptr;
 }
 
@@ -342,20 +342,20 @@ void BKE_gpencil_free_stroke(bGPDstroke *gps)
   }
   /* free stroke memory arrays, then stroke itself */
   if (gps->points) {
-    MEM_freeN(gps->points);
+    MEM_delete(gps->points);
   }
   if (gps->dvert) {
     BKE_gpencil_free_stroke_weights(gps);
-    MEM_freeN(gps->dvert);
+    MEM_delete(gps->dvert);
   }
   if (gps->triangles) {
-    MEM_freeN(gps->triangles);
+    MEM_delete(gps->triangles);
   }
   if (gps->editcurve != nullptr) {
     BKE_gpencil_free_stroke_editcurve(gps);
   }
 
-  MEM_freeN(gps);
+  MEM_delete(gps);
 }
 
 bool BKE_gpencil_free_strokes(bGPDframe *gpf)
@@ -429,7 +429,7 @@ void BKE_gpencil_free_legacy_palette_data(ListBase *list)
 {
   LISTBASE_FOREACH_MUTABLE (bGPDpalette *, palette, list) {
     BLI_freelistN(&palette->colors);
-    MEM_freeN(palette);
+    MEM_delete(palette);
   }
   BLI_listbase_clear(list);
 }
@@ -441,7 +441,7 @@ void BKE_gpencil_free_data(bGPdata *gpd, bool /*free_all*/)
   BKE_gpencil_free_legacy_palette_data(&gpd->palettes);
 
   /* materials */
-  MEM_SAFE_FREE(gpd->mat);
+  MEM_SAFE_DELETE(gpd->mat);
 
   BLI_freelistN(&gpd->vertex_group_names);
 }
@@ -492,7 +492,7 @@ bGPDframe *BKE_gpencil_frame_addnew(bGPDlayer *gpl, int cframe)
         &LOG, "Frame (%d) existed already for this layer_active. Using existing frame", cframe);
 
     /* free the newly created one, and use the old one instead */
-    MEM_freeN(gpf);
+    MEM_delete(gpf);
 
     /* return existing frame instead... */
     BLI_assert(gf != nullptr);
@@ -539,7 +539,7 @@ bGPDframe *BKE_gpencil_frame_addcopy(bGPDlayer *gpl, int cframe)
        * - Delete the new frame and don't do anything else here.
        */
       BKE_gpencil_free_strokes(new_frame);
-      MEM_freeN(new_frame);
+      MEM_delete(new_frame);
       new_frame = nullptr;
 
       found = true;

@@ -542,7 +542,7 @@ void ED_transverts_create_from_obedit(TransVertStore *tvs, const Object *obedit,
   if (!tvs->transverts_tot && tvs->transverts) {
     /* Prevent memory leak. happens for curves/lattices due to
      * difficult condition of adding points to trans data. */
-    MEM_freeN(tvs->transverts);
+    MEM_delete(tvs->transverts);
     tvs->transverts = nullptr;
   }
 
@@ -551,7 +551,7 @@ void ED_transverts_create_from_obedit(TransVertStore *tvs, const Object *obedit,
 
 void ED_transverts_free(TransVertStore *tvs)
 {
-  MEM_SAFE_FREE(tvs->transverts);
+  MEM_SAFE_DELETE(tvs->transverts);
   tvs->transverts_tot = 0;
 }
 

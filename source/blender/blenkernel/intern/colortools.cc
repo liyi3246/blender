@@ -103,15 +103,15 @@ void BKE_curvemapping_free_data(CurveMapping *cumap)
 
   for (a = 0; a < CM_TOT; a++) {
     if (cumap->cm[a].curve) {
-      MEM_freeN(cumap->cm[a].curve);
+      MEM_delete(cumap->cm[a].curve);
       cumap->cm[a].curve = nullptr;
     }
     if (cumap->cm[a].table) {
-      MEM_freeN(cumap->cm[a].table);
+      MEM_delete(cumap->cm[a].table);
       cumap->cm[a].table = nullptr;
     }
     if (cumap->cm[a].premultable) {
-      MEM_freeN(cumap->cm[a].premultable);
+      MEM_delete(cumap->cm[a].premultable);
       cumap->cm[a].premultable = nullptr;
     }
   }
@@ -121,7 +121,7 @@ void BKE_curvemapping_free(CurveMapping *cumap)
 {
   if (cumap) {
     BKE_curvemapping_free_data(cumap);
-    MEM_freeN(cumap);
+    MEM_delete(cumap);
   }
 }
 
@@ -208,7 +208,7 @@ bool BKE_curvemap_remove_point(CurveMap *cuma, CurveMapPoint *point)
     }
   }
 
-  MEM_freeN(cuma->curve);
+  MEM_delete(cuma->curve);
   cuma->curve = cmp;
   cuma->totpoint -= removed;
   return (removed != 0);
@@ -232,7 +232,7 @@ void BKE_curvemap_remove(CurveMap *cuma, const short flag)
   }
   cmp[b] = cuma->curve[a];
 
-  MEM_freeN(cuma->curve);
+  MEM_delete(cuma->curve);
   cuma->curve = cmp;
   cuma->totpoint -= removed;
 }
@@ -267,7 +267,7 @@ CurveMapPoint *BKE_curvemap_insert(CurveMap *cuma, float x, float y)
   }
 
   /* free old curve and replace it with new one */
-  MEM_freeN(cuma->curve);
+  MEM_delete(cuma->curve);
   cuma->curve = cmp;
 
   return newcmp;
@@ -276,7 +276,7 @@ CurveMapPoint *BKE_curvemap_insert(CurveMap *cuma, float x, float y)
 void BKE_curvemap_reset(CurveMap *cuma, const rctf *clipr, int preset, CurveMapSlopeType slope)
 {
   if (cuma->curve) {
-    MEM_freeN(cuma->curve);
+    MEM_delete(cuma->curve);
   }
 
   switch (preset) {
@@ -468,7 +468,7 @@ void BKE_curvemap_reset(CurveMap *cuma, const rctf *clipr, int preset, CurveMapS
         newpoints[i].x = 1.0f - cuma->curve[last - i].x;
         newpoints[i].y = cuma->curve[last - i].y;
       }
-      MEM_freeN(cuma->curve);
+      MEM_delete(cuma->curve);
       cuma->curve = newpoints;
     }
   }
@@ -485,12 +485,12 @@ void BKE_curvemap_reset(CurveMap *cuma, const rctf *clipr, int preset, CurveMapS
       new_points[dst_last_point].x = 0.5f + cuma->curve[src_last_point].x * 0.5f;
     }
     cuma->totpoint = num_points;
-    MEM_freeN(cuma->curve);
+    MEM_delete(cuma->curve);
     cuma->curve = new_points;
   }
 
   if (cuma->table) {
-    MEM_freeN(cuma->table);
+    MEM_delete(cuma->table);
     cuma->table = nullptr;
   }
 }
@@ -821,7 +821,7 @@ static void curvemap_make_table(const CurveMapping *cumap, CurveMap *cuma)
 
   /* make the bezier curve */
   if (cuma->table) {
-    MEM_freeN(cuma->table);
+    MEM_delete(cuma->table);
   }
 
   const int totpoint = use_wrapping ? (bezt_totpoint + 1) * CM_RESOL :
@@ -863,7 +863,7 @@ static void curvemap_make_table(const CurveMapping *cumap, CurveMap *cuma)
   cuma->ext_out[1] /= ext_out_range;
 
   /* cleanup */
-  MEM_freeN(bezt);
+  MEM_delete(bezt);
 
   float range = CM_TABLEDIV * table_range;
   cuma->range = 1.0f / range;
@@ -908,7 +908,7 @@ static void curvemap_make_table(const CurveMapping *cumap, CurveMap *cuma)
     }
   }
 
-  MEM_freeN(allpoints);
+  MEM_delete(allpoints);
   cuma->table = cmp;
 }
 
@@ -921,7 +921,7 @@ void BKE_curvemapping_premultiply(CurveMapping *cumap, bool restore)
   if (restore) {
     if (cumap->flag & CUMA_PREMULLED) {
       for (a = 0; a < 3; a++) {
-        MEM_freeN(cumap->cm[a].table);
+        MEM_delete(cumap->cm[a].table);
         cumap->cm[a].table = cumap->cm[a].premultable;
         cumap->cm[a].premultable = nullptr;
 
@@ -1797,19 +1797,19 @@ void BKE_scopes_update(Scopes *scopes,
   scopes->waveform_tot = ibuf->x * scopes->sample_lines;
 
   if (scopes->waveform_1) {
-    MEM_freeN(scopes->waveform_1);
+    MEM_delete(scopes->waveform_1);
   }
   if (scopes->waveform_2) {
-    MEM_freeN(scopes->waveform_2);
+    MEM_delete(scopes->waveform_2);
   }
   if (scopes->waveform_3) {
-    MEM_freeN(scopes->waveform_3);
+    MEM_delete(scopes->waveform_3);
   }
   if (scopes->vecscope) {
-    MEM_freeN(scopes->vecscope);
+    MEM_delete(scopes->vecscope);
   }
   if (scopes->vecscope_rgb) {
-    MEM_freeN(scopes->vecscope_rgb);
+    MEM_delete(scopes->vecscope_rgb);
   }
 
   scopes->waveform_1 = MEM_calloc_arrayN<float>(2 * size_t(scopes->waveform_tot),
@@ -1885,11 +1885,11 @@ void BKE_scopes_update(Scopes *scopes,
 
 void BKE_scopes_free(Scopes *scopes)
 {
-  MEM_SAFE_FREE(scopes->waveform_1);
-  MEM_SAFE_FREE(scopes->waveform_2);
-  MEM_SAFE_FREE(scopes->waveform_3);
-  MEM_SAFE_FREE(scopes->vecscope);
-  MEM_SAFE_FREE(scopes->vecscope_rgb);
+  MEM_SAFE_DELETE(scopes->waveform_1);
+  MEM_SAFE_DELETE(scopes->waveform_2);
+  MEM_SAFE_DELETE(scopes->waveform_3);
+  MEM_SAFE_DELETE(scopes->vecscope);
+  MEM_SAFE_DELETE(scopes->vecscope_rgb);
 }
 
 void BKE_scopes_new(Scopes *scopes)

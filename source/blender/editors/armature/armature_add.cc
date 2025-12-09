@@ -533,7 +533,7 @@ static void update_duplicate_action_constraint_settings(
       char *old_path = new_curve->rna_path;
 
       new_curve->rna_path = BLI_string_replaceN(old_path, orig_bone->name, dup_bone->name);
-      MEM_freeN(old_path);
+      MEM_delete(old_path);
 
       /* FIXME: deal with the case where this F-Curve already exists. */
 

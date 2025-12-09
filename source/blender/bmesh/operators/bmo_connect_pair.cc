@@ -675,7 +675,7 @@ void bmo_connect_vert_pair_exec(BMesh *bm, BMOperator *op)
         BLI_heapsimple_insert(pc.states, state->dist, state);
       }
       else {
-        MEM_freeN(state);
+        MEM_delete(state);
       }
     }
   }

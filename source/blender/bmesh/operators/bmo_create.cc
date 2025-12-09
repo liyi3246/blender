@@ -288,6 +288,6 @@ void bmo_contextual_create_exec(BMesh *bm, BMOperator *op)
       BMO_slot_buffer_from_enabled_flag(bm, op, op->slots_out, "faces.out", BM_FACE, ELE_OUT);
     }
 
-    MEM_freeN(vert_arr);
+    MEM_delete(vert_arr);
   }
 }

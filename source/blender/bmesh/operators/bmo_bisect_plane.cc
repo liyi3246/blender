@@ -85,7 +85,7 @@ void bmo_bisect_plane_exec(BMesh *bm, BMOperator *op)
       BM_vert_kill(bm, v);
     }
 
-    MEM_freeN(vert_arr);
+    MEM_delete(vert_arr);
   }
 
   BMO_slot_buffer_from_enabled_flag(

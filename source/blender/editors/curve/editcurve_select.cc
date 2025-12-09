@@ -977,7 +977,7 @@ static void curve_select_more(Object *obedit)
         a--;
       }
 
-      MEM_freeN(selbpoints);
+      MEM_delete(selbpoints);
     }
   }
   else {
@@ -1101,7 +1101,7 @@ static void curve_select_less(Object *obedit)
         bp++;
       }
 
-      MEM_freeN(selbpoints);
+      MEM_delete(selbpoints);
     }
   }
   else {
@@ -1322,7 +1322,7 @@ static wmOperatorStatus curve_select_random_exec(bContext *C, wmOperator *op)
       }
     }
 
-    MEM_freeN(verts_selection_mask);
+    MEM_delete(verts_selection_mask);
     BKE_curve_nurb_vert_active_validate(static_cast<Curve *>(obedit->data));
     DEG_id_tag_update(static_cast<ID *>(obedit->data), ID_RECALC_SELECT);
     WM_event_add_notifier(C, NC_GEOM | ND_SELECT, obedit->data);
@@ -1996,7 +1996,7 @@ static void curve_select_shortest_path_surf(Nurb *nu, int vert_src, int vert_dst
     }
   }
 
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 static wmOperatorStatus edcu_shortest_path_pick_invoke(bContext *C,

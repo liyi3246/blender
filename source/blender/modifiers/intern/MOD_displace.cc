@@ -321,7 +321,7 @@ static void displaceModifier_do(DisplaceModifierData *dmd,
   }
 
   if (tex_co) {
-    MEM_freeN(tex_co);
+    MEM_delete(tex_co);
   }
 }
 

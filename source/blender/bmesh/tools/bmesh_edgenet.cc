@@ -474,5 +474,5 @@ void BM_mesh_edgenet(BMesh *bm, const bool use_edge_tag, const bool use_new_face
 
   BLI_mempool_destroy(edge_queue_pool);
   BLI_mempool_destroy(path_pool);
-  MEM_freeN(vnet_info);
+  MEM_delete(vnet_info);
 }

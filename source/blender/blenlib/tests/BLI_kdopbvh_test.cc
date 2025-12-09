@@ -106,7 +106,7 @@ static void find_nearest_points_test(
   }
   BLI_bvhtree_free(tree);
   BLI_rng_free(rng);
-  MEM_freeN(points);
+  MEM_delete(points);
 }
 
 TEST(kdopbvh, FindNearest_1)

@@ -260,10 +260,10 @@ void BM_mesh_bm_from_me(BMesh *bm, const Mesh *mesh, const BMeshFromMeshParams *
       CustomData_free_layer_named(&mesh_ldata, name);
     }
 
-    MEM_SAFE_FREE(mesh_vdata.layers);
-    MEM_SAFE_FREE(mesh_edata.layers);
-    MEM_SAFE_FREE(mesh_pdata.layers);
-    MEM_SAFE_FREE(mesh_ldata.layers);
+    MEM_SAFE_DELETE(mesh_vdata.layers);
+    MEM_SAFE_DELETE(mesh_edata.layers);
+    MEM_SAFE_DELETE(mesh_pdata.layers);
+    MEM_SAFE_DELETE(mesh_ldata.layers);
   });
 
   if (mesh->verts_num == 0) {
@@ -856,7 +856,7 @@ static void bm_to_mesh_shape(BMesh *bm,
         /* If there are new vertices in the mesh, we can't propagate the offset
          * because it will only work for the existing vertices and not the new
          * ones, creating a mess when doing e.g. subdivide + translate. */
-        MEM_freeN(ofs);
+        MEM_delete(ofs);
         ofs = nullptr;
         dependent.reset();
         break;
@@ -985,7 +985,7 @@ static void bm_to_mesh_shape(BMesh *bm,
     }
   }
 
-  MEM_SAFE_FREE(ofs);
+  MEM_SAFE_DELETE(ofs);
 }
 
 /** \} */
@@ -1070,7 +1070,7 @@ static void bmesh_to_mesh_calc_object_remap(Main &bmain,
   }
 
   if (vertMap) {
-    MEM_freeN(vertMap);
+    MEM_delete(vertMap);
   }
 }
 
@@ -1500,11 +1500,11 @@ void BM_mesh_bm_to_me(Main *bmain, BMesh *bm, Mesh *mesh, const BMeshToMeshParam
   }
 
   if (const char *name = CustomData_get_active_layer_name(&bm->ldata, CD_PROP_FLOAT2)) {
-    MEM_SAFE_FREE(mesh->active_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh->active_uv_map_attribute);
     mesh->active_uv_map_attribute = BLI_strdup(name);
   }
   if (const char *name = CustomData_get_render_layer_name(&bm->ldata, CD_PROP_FLOAT2)) {
-    MEM_SAFE_FREE(mesh->default_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh->default_uv_map_attribute);
     mesh->default_uv_map_attribute = BLI_strdup(name);
   }
 
@@ -1613,7 +1613,7 @@ void BM_mesh_bm_to_me(Main *bmain, BMesh *bm, Mesh *mesh, const BMeshToMeshParam
       [&]() {
         mesh->totselect = BLI_listbase_count(&(bm->selected));
 
-        MEM_SAFE_FREE(mesh->mselect);
+        MEM_SAFE_DELETE(mesh->mselect);
         if (mesh->totselect != 0) {
           mesh->mselect = MEM_malloc_arrayN<MSelect>(mesh->totselect, "Mesh selection history");
         }

@@ -745,7 +745,7 @@ static void quad_4edge_subdivide(BMesh *bm,
     }
   }
 
-  MEM_freeN(lines);
+  MEM_delete(lines);
 }
 
 /**
@@ -870,11 +870,11 @@ static void tri_3edge_subdivide(BMesh *bm,
 cleanup:
   for (i = 1; i < numcuts + 2; i++) {
     if (lines[i]) {
-      MEM_freeN(lines[i]);
+      MEM_delete(lines[i]);
     }
   }
 
-  MEM_freeN(lines);
+  MEM_delete(lines);
 }
 
 static const SubDPattern tri_3edge = {

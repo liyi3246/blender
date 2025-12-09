@@ -1471,7 +1471,7 @@ static bool bm_mesh_loops_split_lnor_fans(BMesh *bm,
     }
   }
 
-  MEM_freeN(done_loops);
+  MEM_delete(done_loops);
   return changed;
 }
 
@@ -1557,7 +1557,7 @@ static void bm_mesh_loops_assign_normal_data(BMesh *bm,
     }
   }
 
-  MEM_freeN(done_loops);
+  MEM_delete(done_loops);
 }
 
 /**
@@ -1649,7 +1649,7 @@ static void bm_mesh_loops_custom_normals_set(BMesh *bm,
       bm, r_lnors_spacearr, r_clnors_data, cd_loop_clnors_offset, custom_lnors);
 
   if (custom_lnors != new_lnors) {
-    MEM_freeN(custom_lnors);
+    MEM_delete(custom_lnors);
   }
 }
 
@@ -1805,7 +1805,7 @@ void BM_lnorspace_invalidate(BMesh *bm, const bool do_invalidate_all)
     }
   }
 
-  MEM_freeN(done_verts);
+  MEM_delete(done_verts);
   bm->spacearr_dirty |= BM_SPACEARR_DIRTY;
 }
 
@@ -1999,7 +1999,7 @@ void BM_lnorspace_err(BMesh *bm)
     }
   }
   BKE_lnor_spacearr_free(temp);
-  MEM_freeN(temp);
+  MEM_delete(temp);
   BLI_assert(clear);
 
   bm->spacearr_dirty &= ~BM_SPACEARR_DIRTY_ALL;
@@ -2301,7 +2301,7 @@ BMLoopNorEditDataArray *BM_loop_normal_editdata_array_init_with_htype(
     lnors_ed_arr->totloop = totloopsel;
   }
 
-  MEM_freeN(loops);
+  MEM_delete(loops);
   lnors_ed_arr->cd_custom_normal_offset = cd_custom_normal_offset;
   return lnors_ed_arr;
 }
@@ -2314,9 +2314,9 @@ BMLoopNorEditDataArray *BM_loop_normal_editdata_array_init(BMesh *bm,
 
 void BM_loop_normal_editdata_array_free(BMLoopNorEditDataArray *lnors_ed_arr)
 {
-  MEM_SAFE_FREE(lnors_ed_arr->lnor_editdata);
-  MEM_SAFE_FREE(lnors_ed_arr->lidx_to_lnor_editdata);
-  MEM_freeN(lnors_ed_arr);
+  MEM_SAFE_DELETE(lnors_ed_arr->lnor_editdata);
+  MEM_SAFE_DELETE(lnors_ed_arr->lidx_to_lnor_editdata);
+  MEM_delete(lnors_ed_arr);
 }
 
 /** \} */

@@ -61,14 +61,14 @@ struct LaplacianSystem {
 
 static void delete_laplacian_system(LaplacianSystem *sys)
 {
-  MEM_SAFE_FREE(sys->eweights);
-  MEM_SAFE_FREE(sys->fweights);
-  MEM_SAFE_FREE(sys->ne_ed_num);
-  MEM_SAFE_FREE(sys->ne_fa_num);
-  MEM_SAFE_FREE(sys->ring_areas);
-  MEM_SAFE_FREE(sys->vlengths);
-  MEM_SAFE_FREE(sys->vweights);
-  MEM_SAFE_FREE(sys->zerola);
+  MEM_SAFE_DELETE(sys->eweights);
+  MEM_SAFE_DELETE(sys->fweights);
+  MEM_SAFE_DELETE(sys->ne_ed_num);
+  MEM_SAFE_DELETE(sys->ne_fa_num);
+  MEM_SAFE_DELETE(sys->ring_areas);
+  MEM_SAFE_DELETE(sys->vlengths);
+  MEM_SAFE_DELETE(sys->vweights);
+  MEM_SAFE_DELETE(sys->zerola);
 
   if (sys->context) {
     EIG_linear_solver_delete(sys->context);

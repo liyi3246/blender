@@ -85,7 +85,7 @@ void textedit_undo_push(UndoStack_Text *stack, const char *text, int cursor_inde
     while (stack->current->next) {
       UndoStack_Text_State *state = stack->current->next;
       BLI_remlink(&stack->states, state);
-      MEM_freeN(state);
+      MEM_delete(state);
     }
   }
 
@@ -110,7 +110,7 @@ UndoStack_Text *textedit_undo_stack_create()
 void textedit_undo_stack_destroy(UndoStack_Text *stack)
 {
   BLI_freelistN(&stack->states);
-  MEM_freeN(stack);
+  MEM_delete(stack);
 }
 
 /** \} */

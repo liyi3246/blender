@@ -209,7 +209,7 @@ static void reset_bezts(tGraphSliderOp *gso)
 
     tBeztCopyData *data = static_cast<tBeztCopyData *>(link_bezt->data);
 
-    MEM_freeN(fcu->bezt);
+    MEM_delete(fcu->bezt);
 
     fcu->bezt = MEM_malloc_arrayN<BezTriple>(data->tot_vert, __func__);
     fcu->totvert = data->tot_vert;
@@ -263,12 +263,12 @@ static void graph_slider_exit(bContext *C, wmOperator *op)
        link = link->next)
   {
     tBeztCopyData *copy = static_cast<tBeztCopyData *>(link->data);
-    MEM_freeN(copy->bezt);
+    MEM_delete(copy->bezt);
     MEM_freeN(link->data);
   }
 
   BLI_freelistN(&gso->bezt_arr_list);
-  MEM_freeN(gso);
+  MEM_delete(gso);
 
   /* Return to normal cursor and header status. */
   WM_cursor_modal_restore(win);
@@ -1854,14 +1854,14 @@ static void gaussian_smooth_free_operator_data(void *operator_data)
 {
   tGaussOperatorData *gauss_data = (tGaussOperatorData *)operator_data;
   LISTBASE_FOREACH (tFCurveSegmentLink *, segment_link, &gauss_data->segment_links) {
-    MEM_freeN(segment_link->samples);
-    MEM_freeN(segment_link->segment);
-    MEM_freeN(segment_link->original_y_values);
+    MEM_delete(segment_link->samples);
+    MEM_delete(segment_link->segment);
+    MEM_delete(segment_link->original_y_values);
   }
-  MEM_freeN(gauss_data->kernel);
+  MEM_delete(gauss_data->kernel);
   BLI_freelistN(&gauss_data->segment_links);
   ANIM_animdata_freelist(&gauss_data->anim_data);
-  MEM_freeN(gauss_data);
+  MEM_delete(gauss_data);
 }
 
 static void gaussian_smooth_modal_update(bContext *C, wmOperator *op)
@@ -1948,8 +1948,8 @@ static void gaussian_smooth_graph_keys(bAnimContext *ac,
           fcu, left_bezt.vec[1][0] - filter_width, 1, samples, sample_count);
       smooth_fcurve_segment(
           fcu, segment, original_y_values, samples, sample_count, factor, filter_width, kernel);
-      MEM_freeN(samples);
-      MEM_freeN(original_y_values);
+      MEM_delete(samples);
+      MEM_delete(original_y_values);
     }
 
     BLI_freelistN(&segments);
@@ -1975,7 +1975,7 @@ static wmOperatorStatus gaussian_smooth_exec(bContext *C, wmOperator *op)
 
   gaussian_smooth_graph_keys(&ac, factor, kernel, filter_width);
 
-  MEM_freeN(kernel);
+  MEM_delete(kernel);
 
   /* Set notifier that keyframes have changed. */
   WM_event_add_notifier(C, NC_ANIMATION | ND_KEYFRAME | NA_EDITED, nullptr);
@@ -2099,13 +2099,13 @@ static void btw_smooth_free_operator_data(void *operator_data)
 {
   tBtwOperatorData *btw_data = (tBtwOperatorData *)operator_data;
   LISTBASE_FOREACH (tFCurveSegmentLink *, segment_link, &btw_data->segment_links) {
-    MEM_freeN(segment_link->samples);
-    MEM_freeN(segment_link->segment);
+    MEM_delete(segment_link->samples);
+    MEM_delete(segment_link->segment);
   }
   ED_anim_free_butterworth_coefficients(btw_data->coefficients);
   BLI_freelistN(&btw_data->segment_links);
   ANIM_animdata_freelist(&btw_data->anim_data);
-  MEM_freeN(btw_data);
+  MEM_delete(btw_data);
 }
 
 static void btw_smooth_modal_update(bContext *C, wmOperator *op)
@@ -2215,7 +2215,7 @@ static void btw_smooth_graph_keys(bAnimContext *ac,
           fcu, left_bezt.vec[1][0] - filter_order, samples_per_frame, samples, sample_count);
       butterworth_smooth_fcurve_segment(
           fcu, segment, samples, sample_count, factor, blend_in_out, samples_per_frame, bw_coeff);
-      MEM_freeN(samples);
+      MEM_delete(samples);
     }
 
     BLI_freelistN(&segments);

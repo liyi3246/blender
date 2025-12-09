@@ -55,9 +55,9 @@ static void node_storage_free(bNode *node)
     return;
   }
   if (storage->string != nullptr) {
-    MEM_freeN(storage->string);
+    MEM_delete(storage->string);
   }
-  MEM_freeN(storage);
+  MEM_delete(storage);
 }
 
 static void node_storage_copy(bNodeTree * /*dst_ntree*/, bNode *dest_node, const bNode *src_node)

@@ -149,16 +149,16 @@ void BKE_rigidbody_free_world(Scene *scene)
     rbw->shared->pointcache = nullptr;
 
     MEM_delete(rbw->shared->runtime);
-    MEM_freeN(rbw->shared);
+    MEM_delete(rbw->shared);
   }
 
   /* free effector weights */
   if (rbw->effector_weights) {
-    MEM_freeN(rbw->effector_weights);
+    MEM_delete(rbw->effector_weights);
   }
 
   /* free rigidbody world itself */
-  MEM_freeN(rbw);
+  MEM_delete(rbw);
 }
 
 void BKE_rigidbody_free_object(Object *ob, RigidBodyWorld *rbw)
@@ -204,11 +204,11 @@ void BKE_rigidbody_free_object(Object *ob, RigidBodyWorld *rbw)
       rbo->shared->physics_shape = nullptr;
     }
 
-    MEM_freeN(rbo->shared);
+    MEM_delete(rbo->shared);
   }
 
   /* free data itself */
-  MEM_freeN(rbo);
+  MEM_delete(rbo);
   ob->rigidbody_object = nullptr;
 }
 
@@ -228,7 +228,7 @@ void BKE_rigidbody_free_constraint(Object *ob)
   }
 
   /* free data itself */
-  MEM_freeN(rbc);
+  MEM_delete(rbc);
   ob->rigidbody_constraint = nullptr;
 }
 
@@ -2018,7 +2018,7 @@ static void rigidbody_free_substep_data(ListBase *substep_targets)
 {
   LISTBASE_FOREACH (LinkData *, link, substep_targets) {
     KinematicSubstepData *data = static_cast<KinematicSubstepData *>(link->data);
-    MEM_freeN(data);
+    MEM_delete(data);
   }
 
   BLI_freelistN(substep_targets);

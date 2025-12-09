@@ -78,7 +78,7 @@ bool duplicate_fcurve_keys(FCurve *fcu)
       fcu->totvert++;
       changed = true;
       /* reassign pointers... (free old, and add new) */
-      MEM_freeN(fcu->bezt);
+      MEM_delete(fcu->bezt);
       fcu->bezt = newbezt;
 
       /* Unselect the current key */
@@ -207,7 +207,7 @@ void clean_fcurve(bAnimListElem *ale,
 
   /* now free the memory used by the old BezTriples */
   if (old_bezts) {
-    MEM_freeN(old_bezts);
+    MEM_delete(old_bezts);
   }
 
   /* final step, if there is just one key in fcurve, check if it's
@@ -435,10 +435,10 @@ ButterworthCoefficients *ED_anim_allocate_butterworth_coefficients(const int fil
 
 void ED_anim_free_butterworth_coefficients(ButterworthCoefficients *bw_coeff)
 {
-  MEM_freeN(bw_coeff->d1);
-  MEM_freeN(bw_coeff->d2);
-  MEM_freeN(bw_coeff->A);
-  MEM_freeN(bw_coeff);
+  MEM_delete(bw_coeff->d1);
+  MEM_delete(bw_coeff->d2);
+  MEM_delete(bw_coeff->A);
+  MEM_delete(bw_coeff);
 }
 
 void ED_anim_calculate_butterworth_coefficients(const float cutoff_frequency,
@@ -599,10 +599,10 @@ void butterworth_smooth_fcurve_segment(FCurve *fcu,
     BKE_fcurve_keyframe_move_value_with_handles(&fcu->bezt[i], key_y_value);
   }
 
-  MEM_freeN(filtered_values);
-  MEM_freeN(w0);
-  MEM_freeN(w1);
-  MEM_freeN(w2);
+  MEM_delete(filtered_values);
+  MEM_delete(w0);
+  MEM_delete(w1);
+  MEM_delete(w2);
 }
 
 /* ---------------- */
@@ -674,7 +674,7 @@ void smooth_fcurve_segment(FCurve *fcu,
         filter_result, original_values[i - segment->start_index], factor);
     BKE_fcurve_keyframe_move_value_with_handles(&fcu->bezt[i], key_y_value);
   }
-  MEM_freeN(filtered_samples);
+  MEM_delete(filtered_samples);
 }
 /* ---------------- */
 
@@ -964,7 +964,7 @@ void time_offset_fcurve_segment(FCurve *fcu, FCurveSegment *segment, const float
   for (int i = 0; i < segment->length; i++) {
     BKE_fcurve_keyframe_move_value_with_handles(&fcu->bezt[segment->start_index + i], y_values[i]);
   }
-  MEM_freeN(y_values);
+  MEM_delete(y_values);
 }
 
 /* ---------------- */
@@ -1125,7 +1125,7 @@ bool decimate_fcurve(bAnimListElem *ale, float remove_ratio, float error_sq_max)
   }
   /* now free the memory used by the old BezTriples */
   if (old_bezts) {
-    MEM_freeN(old_bezts);
+    MEM_delete(old_bezts);
   }
 
   return can_decimate_all_selected;
@@ -1232,7 +1232,7 @@ void smooth_fcurve(FCurve *fcu)
     }
 
     /* free memory required for tarray */
-    MEM_freeN(tarray);
+    MEM_delete(tarray);
   }
 
   /* recalculate handles */

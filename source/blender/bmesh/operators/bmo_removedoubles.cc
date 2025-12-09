@@ -720,7 +720,7 @@ static int *bmesh_find_doubles_by_distance_impl(BMesh *bm,
   blender::kdtree_3d_free(tree);
 
   if (!found_duplicates) {
-    MEM_freeN(duplicates);
+    MEM_delete(duplicates);
     duplicates = nullptr;
   }
   return duplicates;
@@ -813,7 +813,7 @@ static int *bmesh_find_doubles_by_distance_connected_impl(BMesh *bm,
   }
 
   if (!found_duplicates) {
-    MEM_freeN(duplicates);
+    MEM_delete(duplicates);
     duplicates = nullptr;
   }
   return duplicates;
@@ -870,7 +870,7 @@ static void bmesh_find_doubles_common(BMesh *bm,
         BMO_slot_map_elem_insert(optarget, optarget_slot, v_check, v_other);
       }
     }
-    MEM_freeN(duplicates);
+    MEM_delete(duplicates);
   }
 }
 

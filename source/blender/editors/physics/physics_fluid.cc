@@ -225,7 +225,7 @@ static bool fluid_validatepaths(FluidJob *job, ReportList *reports)
 static void fluid_bake_free(void *customdata)
 {
   FluidJob *job = static_cast<FluidJob *>(customdata);
-  MEM_freeN(job);
+  MEM_delete(job);
 }
 
 static void fluid_bake_sequence(FluidJob *job)

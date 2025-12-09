@@ -480,7 +480,7 @@ void BlenderFileLoader::insertShapeNode(Object *ob, Mesh *mesh, int id)
   }
 #endif
   if (numFaces == 0) {
-    MEM_freeN(corner_tris);
+    MEM_delete(corner_tris);
     return;
   }
 
@@ -639,7 +639,7 @@ void BlenderFileLoader::insertShapeNode(Object *ob, Mesh *mesh, int id)
     }
   }
 
-  MEM_freeN(corner_tris);
+  MEM_delete(corner_tris);
 
   // We might have several times the same vertex. We want a clean
   // shape with no real-vertex. Here, we are making a cleaning pass.

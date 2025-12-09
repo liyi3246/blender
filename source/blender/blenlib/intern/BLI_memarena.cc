@@ -58,7 +58,7 @@ static void memarena_buf_free_all(MemBuf *mb)
     /* Unpoison memory because #MEM_freeN might overwrite it. */
     BLI_asan_unpoison(mb, uint(MEM_allocN_len(mb)));
 
-    MEM_freeN(mb);
+    MEM_delete(mb);
     mb = mb_next;
   }
 }
@@ -99,7 +99,7 @@ void BLI_memarena_free(MemArena *ma)
 
   VALGRIND_DESTROY_MEMPOOL(ma);
 
-  MEM_freeN(ma);
+  MEM_delete(ma);
 }
 
 /** Pad num up by \a amt (must be power of two). */

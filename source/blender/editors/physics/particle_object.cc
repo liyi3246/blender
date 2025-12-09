@@ -276,7 +276,7 @@ static wmOperatorStatus remove_particle_target_exec(bContext *C, wmOperator * /*
   for (; pt; pt = pt->next) {
     if (pt->flag & PTARGET_CURRENT) {
       BLI_remlink(&psys->targets, pt);
-      MEM_freeN(pt);
+      MEM_delete(pt);
       break;
     }
   }
@@ -512,7 +512,7 @@ static wmOperatorStatus remove_particle_dupliob_exec(bContext *C, wmOperator * /
   LISTBASE_FOREACH (ParticleDupliWeight *, dw, &part->instance_weights) {
     if (dw->flag & PART_DUPLIW_CURRENT) {
       BLI_remlink(&part->instance_weights, dw);
-      MEM_freeN(dw);
+      MEM_delete(dw);
       break;
     }
   }
@@ -1163,7 +1163,7 @@ static bool copy_particle_systems_to_object(const bContext *C,
       psys->part = (ParticleSettings *)BKE_id_copy(bmain, &psys->part->id);
     }
   }
-  MEM_freeN(tmp_psys);
+  MEM_delete(tmp_psys);
 
   /* NOTE: do this after creating DM copies for all the particle system modifiers,
    * the remapping otherwise makes final_dm invalid!

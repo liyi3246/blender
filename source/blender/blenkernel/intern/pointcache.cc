@@ -521,7 +521,7 @@ static void ptcache_particle_extra_read(void *psys_v, PTCacheMem *pm, float /*cf
     switch (extra->type) {
       case BPHYS_EXTRA_FLUID_SPRINGS: {
         if (psys->fluid_springs) {
-          MEM_freeN(psys->fluid_springs);
+          MEM_delete(psys->fluid_springs);
         }
 
         psys->fluid_springs = static_cast<ParticleSpring *>(MEM_dupallocN(extra->data));
@@ -1490,7 +1490,7 @@ static void ptcache_file_close(PTCacheFile *pf)
 {
   if (pf) {
     fclose(pf->fp);
-    MEM_freeN(pf);
+    MEM_delete(pf);
   }
 }
 
@@ -1533,12 +1533,12 @@ static int ptcache_file_compressed_read(PTCacheFile *pf,
         /* We are trying to read an unsupported compression format. */
         r = 1;
       }
-      MEM_freeN(in);
+      MEM_delete(in);
 
       /* Un-filter the decompressed data, if needed. */
       if (compressed == PTCACHE_COMPRESS_ZSTD_FILTERED) {
         blender::unfilter_transpose_delta(decomp_result, result, items_num, item_size);
-        MEM_freeN(decomp_result);
+        MEM_delete(decomp_result);
       }
     }
   }
@@ -1954,7 +1954,7 @@ static PTCacheMem *ptcache_disk_frame_to_mem(PTCacheID *pid, int cfra)
 
   if (error && pm) {
     ptcache_mem_clear(pm);
-    MEM_freeN(pm);
+    MEM_delete(pm);
     pm = nullptr;
   }
 
@@ -2129,7 +2129,7 @@ static int ptcache_read(PTCacheID *pid, int cfra)
     /* clean up temporary memory cache */
     if (pid->cache->flag & PTCACHE_DISK_CACHE) {
       ptcache_mem_clear(pm);
-      MEM_freeN(pm);
+      MEM_delete(pm);
     }
   }
 
@@ -2186,7 +2186,7 @@ static int ptcache_interpolate(PTCacheID *pid, float cfra, int cfra1, int cfra2)
     /* clean up temporary memory cache */
     if (pid->cache->flag & PTCACHE_DISK_CACHE) {
       ptcache_mem_clear(pm);
-      MEM_freeN(pm);
+      MEM_delete(pm);
     }
   }
 
@@ -2384,13 +2384,13 @@ static int ptcache_write(PTCacheID *pid, int cfra, int overwrite)
     // if (pm) /* pm is always set */
     {
       ptcache_mem_clear(pm);
-      MEM_freeN(pm);
+      MEM_delete(pm);
     }
 
     if (pm2) {
       error += !ptcache_mem_frame_to_disk(pid, pm2);
       ptcache_mem_clear(pm2);
-      MEM_freeN(pm2);
+      MEM_delete(pm2);
     }
   }
   else {
@@ -2725,7 +2725,7 @@ void BKE_ptcache_id_time(
   /* verify cached_frames array is up to date */
   if (cache->cached_frames) {
     if (cache->cached_frames_len != (cache->endframe - cache->startframe + 1)) {
-      MEM_freeN(cache->cached_frames);
+      MEM_delete(cache->cached_frames);
       cache->cached_frames = nullptr;
       cache->cached_frames_len = 0;
     }
@@ -2964,9 +2964,9 @@ void BKE_ptcache_free(PointCache *cache)
     cache->free_edit(cache->edit);
   }
   if (cache->cached_frames) {
-    MEM_freeN(cache->cached_frames);
+    MEM_delete(cache->cached_frames);
   }
-  MEM_freeN(cache);
+  MEM_delete(cache);
 }
 void BKE_ptcache_free_list(ListBase *ptcaches)
 {
@@ -3408,7 +3408,7 @@ void BKE_ptcache_toggle_disk_cache(PTCacheID *pid)
   }
 
   if (cache->cached_frames) {
-    MEM_freeN(cache->cached_frames);
+    MEM_delete(cache->cached_frames);
     cache->cached_frames = nullptr;
     cache->cached_frames_len = 0;
   }
@@ -3600,7 +3600,7 @@ void BKE_ptcache_load_external(PTCacheID *pid)
 
   /* make sure all new frames are loaded */
   if (cache->cached_frames) {
-    MEM_freeN(cache->cached_frames);
+    MEM_delete(cache->cached_frames);
     cache->cached_frames = nullptr;
     cache->cached_frames_len = 0;
   }

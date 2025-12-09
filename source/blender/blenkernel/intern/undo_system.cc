@@ -237,7 +237,7 @@ static void undosys_step_free_and_unlink(UndoStack *ustack, UndoStep *us)
   UNDO_NESTED_CHECK_END;
 
   BLI_remlink(&ustack->steps, us);
-  MEM_freeN(us);
+  MEM_delete(us);
 
 #ifdef WITH_GLOBAL_UNDO_CORRECT_ORDER
   if (ustack->step_active_memfile == us) {
@@ -276,7 +276,7 @@ UndoStack *BKE_undosys_stack_create()
 void BKE_undosys_stack_destroy(UndoStack *ustack)
 {
   BKE_undosys_stack_clear(ustack);
-  MEM_freeN(ustack);
+  MEM_delete(ustack);
 }
 
 void BKE_undosys_stack_clear(UndoStack *ustack)
@@ -582,7 +582,7 @@ eUndoPushReturn BKE_undosys_step_push_with_type(UndoStack *ustack,
     CLOG_DEBUG(&LOG, "addr=%p, name='%s', type='%s'", us, us->name, us->type->name);
 
     if (!undosys_step_encode(C, G_MAIN, ustack, us)) {
-      MEM_freeN(us);
+      MEM_delete(us);
       undosys_stack_validate(ustack, true);
       return retval;
     }
@@ -915,7 +915,7 @@ UndoType *BKE_undosys_type_append(void (*undosys_fn)(UndoType *))
 void BKE_undosys_type_free_all()
 {
   while (UndoType *ut = static_cast<UndoType *>(BLI_pophead(&g_undo_types))) {
-    MEM_freeN(ut);
+    MEM_delete(ut);
   }
 }
 

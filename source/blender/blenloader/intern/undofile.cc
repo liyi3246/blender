@@ -41,9 +41,9 @@ void BLO_memfile_free(MemFile *memfile)
 {
   while (MemFileChunk *chunk = static_cast<MemFileChunk *>(BLI_pophead(&memfile->chunks))) {
     if (chunk->is_identical == false) {
-      MEM_freeN(chunk->buf);
+      MEM_delete(chunk->buf);
     }
-    MEM_freeN(chunk);
+    MEM_delete(chunk);
   }
   MEM_SAFE_DELETE(memfile->shared_storage);
   MEM_SAFE_DELETE(memfile->stable_address_ids);
@@ -272,7 +272,7 @@ static int64_t undo_read(FileReader *reader, void *buffer, size_t size)
 
 static void undo_close(FileReader *reader)
 {
-  MEM_freeN(reader);
+  MEM_delete(reader);
 }
 
 FileReader *BLO_memfile_new_filereader(MemFile *memfile, int undo_direction)

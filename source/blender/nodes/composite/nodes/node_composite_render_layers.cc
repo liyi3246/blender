@@ -292,7 +292,7 @@ static void cmp_node_rlayer_create_outputs(bNodeTree *ntree,
               ntree, node, scene, view_layer, RE_PASSNAME_GREASE_PENCIL, SOCK_RGBA);
         }
 
-        MEM_freeN(data);
+        MEM_delete(data);
         node->storage = nullptr;
 
         return;
@@ -353,7 +353,7 @@ static void cmp_node_render_layers_verify_outputs(bNodeTree *ntree, bNode *node)
         }
       }
       if (!link && sock_index >= NUM_LEGACY_SOCKETS) {
-        MEM_freeN(reinterpret_cast<NodeImageLayer *>(sock->storage));
+        MEM_delete(reinterpret_cast<NodeImageLayer *>(sock->storage));
         blender::bke::node_remove_socket(*ntree, *node, *sock);
       }
       else {
@@ -406,7 +406,7 @@ static void node_composit_free_rlayers(bNode *node)
   /* free extra socket info */
   LISTBASE_FOREACH (bNodeSocket *, sock, &node->outputs) {
     if (sock->storage) {
-      MEM_freeN(reinterpret_cast<NodeImageLayer *>(sock->storage));
+      MEM_delete(reinterpret_cast<NodeImageLayer *>(sock->storage));
     }
   }
 }

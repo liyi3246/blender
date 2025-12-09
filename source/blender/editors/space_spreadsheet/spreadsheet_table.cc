@@ -60,11 +60,11 @@ void spreadsheet_table_id_free_content(SpreadsheetTableID *table_id)
     case SPREADSHEET_TABLE_ID_TYPE_GEOMETRY: {
       auto *table_id_ = reinterpret_cast<SpreadsheetTableIDGeometry *>(table_id);
       BKE_viewer_path_clear(&table_id_->viewer_path);
-      MEM_SAFE_FREE(table_id_->instance_ids);
+      MEM_SAFE_DELETE(table_id_->instance_ids);
       for (const int i : IndexRange(table_id_->bundle_path_num)) {
-        MEM_SAFE_FREE(table_id_->bundle_path[i].identifier);
+        MEM_SAFE_DELETE(table_id_->bundle_path[i].identifier);
       }
-      MEM_SAFE_FREE(table_id_->bundle_path);
+      MEM_SAFE_DELETE(table_id_->bundle_path);
       break;
     }
   }
@@ -73,7 +73,7 @@ void spreadsheet_table_id_free_content(SpreadsheetTableID *table_id)
 void spreadsheet_table_id_free(SpreadsheetTableID *table_id)
 {
   spreadsheet_table_id_free_content(table_id);
-  MEM_freeN(table_id);
+  MEM_delete(table_id);
 }
 
 void spreadsheet_table_id_blend_write_content_geometry(BlendWriter *writer,
@@ -189,8 +189,8 @@ void spreadsheet_table_free(SpreadsheetTable *table)
   for (const int i : IndexRange(table->num_columns)) {
     spreadsheet_column_free(table->columns[i]);
   }
-  MEM_SAFE_FREE(table->columns);
-  MEM_freeN(table);
+  MEM_SAFE_DELETE(table->columns);
+  MEM_delete(table);
 }
 
 void spreadsheet_table_blend_write(BlendWriter *writer, const SpreadsheetTable *table)
@@ -248,7 +248,7 @@ void spreadsheet_table_add(SpaceSpreadsheet &sspreadsheet, SpreadsheetTable *tab
       sspreadsheet.num_tables + 1, __func__);
   std::copy_n(sspreadsheet.tables, sspreadsheet.num_tables, new_tables);
   new_tables[sspreadsheet.num_tables] = table;
-  MEM_SAFE_FREE(sspreadsheet.tables);
+  MEM_SAFE_DELETE(sspreadsheet.tables);
   sspreadsheet.tables = new_tables;
   sspreadsheet.num_tables++;
 }

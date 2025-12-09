@@ -691,7 +691,7 @@ void ED_channel_list_free(ChannelDrawList *channel_list)
     ED_keylist_free(elem->keylist);
   }
   BLI_freelistN(&channel_list->channels);
-  MEM_freeN(channel_list);
+  MEM_delete(channel_list);
 }
 
 static ChannelListElement *channel_list_add_element(ChannelDrawList *channel_list,

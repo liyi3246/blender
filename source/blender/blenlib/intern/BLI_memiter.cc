@@ -212,7 +212,7 @@ static void memiter_free_data(BLI_memiter *mi)
     /* Unpoison memory because MEM_freeN might overwrite it. */
     BLI_asan_unpoison(chunk, MEM_allocN_len(chunk));
 
-    MEM_freeN(chunk);
+    MEM_delete(chunk);
     chunk = chunk_next;
   }
 }
@@ -220,7 +220,7 @@ static void memiter_free_data(BLI_memiter *mi)
 void BLI_memiter_destroy(BLI_memiter *mi)
 {
   memiter_free_data(mi);
-  MEM_freeN(mi);
+  MEM_delete(mi);
 }
 
 void BLI_memiter_clear(BLI_memiter *mi)

@@ -135,10 +135,10 @@ static void curve_free_data(ID *id)
 
   BKE_curveprofile_free(curve->bevel_profile);
 
-  MEM_SAFE_FREE(curve->mat);
-  MEM_SAFE_FREE(curve->str);
-  MEM_SAFE_FREE(curve->strinfo);
-  MEM_SAFE_FREE(curve->tb);
+  MEM_SAFE_DELETE(curve->mat);
+  MEM_SAFE_DELETE(curve->str);
+  MEM_SAFE_DELETE(curve->strinfo);
+  MEM_SAFE_DELETE(curve->tb);
 }
 
 static void curve_foreach_id(ID *id, LibraryForeachIDData *data)
@@ -247,7 +247,7 @@ static void curve_blend_read_data(BlendDataReader *reader, ID *id)
     TextBox *tb = MEM_calloc_arrayN<TextBox>(MAXTEXTBOX, "TextBoxread");
     if (cu->tb) {
       memcpy(tb, cu->tb, cu->totbox * sizeof(TextBox));
-      MEM_freeN(cu->tb);
+      MEM_delete(cu->tb);
       cu->tb = tb;
     }
     else {
@@ -319,16 +319,16 @@ void BKE_curve_editfont_free(Curve *cu)
     EditFont *ef = cu->editfont;
 
     if (ef->textbuf) {
-      MEM_freeN(ef->textbuf);
+      MEM_delete(ef->textbuf);
     }
     if (ef->textbufinfo) {
-      MEM_freeN(ef->textbufinfo);
+      MEM_delete(ef->textbufinfo);
     }
     if (ef->selboxes) {
-      MEM_freeN(ef->selboxes);
+      MEM_delete(ef->selboxes);
     }
 
-    MEM_freeN(ef);
+    MEM_delete(ef);
     cu->editfont = nullptr;
   }
 }
@@ -336,7 +336,7 @@ void BKE_curve_editfont_free(Curve *cu)
 static void curve_editNurb_keyIndex_cv_free_cb(CVKeyIndex *index)
 {
   MEM_freeN(index->orig_cv);
-  MEM_freeN(index);
+  MEM_delete(index);
 }
 
 void BKE_curve_editNurb_keyIndex_delCV(CVKeyIndexMap *keyindex, const void *cv)
@@ -364,7 +364,7 @@ void BKE_curve_editNurb_free(Curve *cu)
   if (cu->editnurb) {
     BKE_nurbList_free(&cu->editnurb->nurbs);
     BKE_curve_editNurb_keyIndex_free(&cu->editnurb->keyindex);
-    MEM_freeN(cu->editnurb);
+    MEM_delete(cu->editnurb);
     cu->editnurb = nullptr;
   }
 }
@@ -579,23 +579,23 @@ void BKE_nurb_free(Nurb *nu)
   }
 
   if (nu->bezt) {
-    MEM_freeN(nu->bezt);
+    MEM_delete(nu->bezt);
   }
   nu->bezt = nullptr;
   if (nu->bp) {
-    MEM_freeN(nu->bp);
+    MEM_delete(nu->bp);
   }
   nu->bp = nullptr;
   if (nu->knotsu) {
-    MEM_freeN(nu->knotsu);
+    MEM_delete(nu->knotsu);
   }
   nu->knotsu = nullptr;
   if (nu->knotsv) {
-    MEM_freeN(nu->knotsv);
+    MEM_delete(nu->knotsv);
   }
   nu->knotsv = nullptr;
 
-  MEM_freeN(nu);
+  MEM_delete(nu);
 }
 
 void BKE_nurbList_free(ListBase *lb)
@@ -831,7 +831,7 @@ float BKE_nurb_calc_length(const Nurb *nu, int resolution)
       bezt++;
     }
 
-    MEM_freeN(points);
+    MEM_delete(points);
   }
   else if (nu->type == CU_NURBS) {
     if (nu->pntsv == 1) {
@@ -857,7 +857,7 @@ float BKE_nurb_calc_length(const Nurb *nu, int resolution)
         pntsit += 3;
       }
 
-      MEM_freeN(points);
+      MEM_delete(points);
     }
   }
 
@@ -1158,7 +1158,7 @@ static void makeknots(Nurb *nu, short uv)
   if (nu->type == CU_NURBS) {
     if (uv == 1) {
       if (nu->knotsu) {
-        MEM_freeN(nu->knotsu);
+        MEM_delete(nu->knotsu);
       }
       if (BKE_nurb_check_valid_u(nu)) {
         nu->knotsu = MEM_calloc_arrayN<float>(size_t(KNOTSU(nu)) + 1, "makeknots");
@@ -1171,7 +1171,7 @@ static void makeknots(Nurb *nu, short uv)
     }
     else if (uv == 2) {
       if (nu->knotsv) {
-        MEM_freeN(nu->knotsv);
+        MEM_delete(nu->knotsv);
       }
       if (BKE_nurb_check_valid_v(nu)) {
         nu->knotsv = MEM_calloc_arrayN<float>(size_t(KNOTSV(nu)) + 1, "makeknots");
@@ -1461,11 +1461,11 @@ void BKE_nurb_makeFaces(const Nurb *nu, float *coord_array, int rowstride, int r
   }
 
   /* free */
-  MEM_freeN(sum);
-  MEM_freeN(basisu);
-  MEM_freeN(basisv);
-  MEM_freeN(jstart);
-  MEM_freeN(jend);
+  MEM_delete(sum);
+  MEM_delete(basisu);
+  MEM_delete(basisv);
+  MEM_delete(jstart);
+  MEM_delete(jend);
 }
 
 void BKE_nurb_makeCurve(const Nurb *nu,
@@ -1504,7 +1504,7 @@ void BKE_nurb_makeCurve(const Nurb *nu,
   resolu = (resolu * SEGMENTSU(nu));
 
   if (resolu == 0) {
-    MEM_freeN(sum);
+    MEM_delete(sum);
     return;
   }
 
@@ -1600,8 +1600,8 @@ void BKE_nurb_makeCurve(const Nurb *nu,
   }
 
   /* free */
-  MEM_freeN(sum);
-  MEM_freeN(basisu);
+  MEM_delete(sum);
+  MEM_delete(basisu);
 }
 
 uint BKE_curve_calc_coords_axis_len(const uint bezt_array_len,
@@ -2521,15 +2521,15 @@ void BKE_curve_bevelList_free(ListBase *bev)
 {
   LISTBASE_FOREACH_MUTABLE (BevList *, bl, bev) {
     if (bl->seglen != nullptr) {
-      MEM_freeN(bl->seglen);
+      MEM_delete(bl->seglen);
     }
     if (bl->segbevcount != nullptr) {
-      MEM_freeN(bl->segbevcount);
+      MEM_delete(bl->segbevcount);
     }
     if (bl->bevpoints != nullptr) {
-      MEM_freeN(bl->bevpoints);
+      MEM_delete(bl->bevpoints);
     }
-    MEM_freeN(bl);
+    MEM_delete(bl);
   }
 
   BLI_listbase_clear(bev);
@@ -2907,7 +2907,7 @@ void BKE_curve_bevelList_make(Object *ob, const ListBase *nurbs, const bool for_
     memcpy(blnew, bl, sizeof(BevList));
     blnew->bevpoints = MEM_calloc_arrayN<BevPoint>(nr, "makeBevelPoints4");
     if (!blnew->bevpoints) {
-      MEM_freeN(blnew);
+      MEM_delete(blnew);
       break;
     }
     blnew->segbevcount = bl->segbevcount;
@@ -2927,9 +2927,9 @@ void BKE_curve_bevelList_make(Object *ob, const ListBase *nurbs, const bool for_
       bevp0++;
     }
     if (bl->bevpoints != nullptr) {
-      MEM_freeN(bl->bevpoints);
+      MEM_delete(bl->bevpoints);
     }
-    MEM_freeN(bl);
+    MEM_delete(bl);
     blnew->dupe_nr = 0;
   }
 
@@ -3025,7 +3025,7 @@ void BKE_curve_bevelList_make(Object *ob, const ListBase *nurbs, const bool for_
         }
       }
     }
-    MEM_freeN(sortdata);
+    MEM_delete(sortdata);
   }
 
   /* STEP 4: 2D-COSINES or 3D ORIENTATION */
@@ -4510,7 +4510,7 @@ void BKE_nurb_direction_switch(Nurb *nu)
           fp1++;
           fp2++;
         }
-        MEM_freeN(tempf);
+        MEM_delete(tempf);
       }
     }
   }
@@ -4840,7 +4840,7 @@ bool BKE_nurb_type_convert(Nurb *nu,
         bp++;
         bezt++;
       }
-      MEM_freeN(nu->bp);
+      MEM_delete(nu->bp);
       nu->bp = nullptr;
       nu->pntsu = nr;
       nu->pntsv = 0;
@@ -4895,7 +4895,7 @@ bool BKE_nurb_type_convert(Nurb *nu,
         }
         bezt++;
       }
-      MEM_freeN(nu->bezt);
+      MEM_delete(nu->bezt);
       nu->bezt = nullptr;
       nu->pntsu = nr;
       nu->pntsv = 1;
@@ -4914,10 +4914,10 @@ bool BKE_nurb_type_convert(Nurb *nu,
     if (type == CU_POLY) {
       nu->type = CU_POLY;
       if (nu->knotsu) {
-        MEM_freeN(nu->knotsu); /* python created nurbs have a knotsu of zero */
+        MEM_delete(nu->knotsu); /* python created nurbs have a knotsu of zero */
       }
       nu->knotsu = nullptr;
-      MEM_SAFE_FREE(nu->knotsv);
+      MEM_SAFE_DELETE(nu->knotsv);
     }
     else if (type == CU_BEZIER) { /* to Bezier */
       nr = nu->pntsu / 3;
@@ -4947,9 +4947,9 @@ bool BKE_nurb_type_convert(Nurb *nu,
         bp++;
         bezt++;
       }
-      MEM_freeN(nu->bp);
+      MEM_delete(nu->bp);
       nu->bp = nullptr;
-      MEM_freeN(nu->knotsu);
+      MEM_delete(nu->knotsu);
       nu->knotsu = nullptr;
       nu->pntsu = nr;
       nu->type = CU_BEZIER;

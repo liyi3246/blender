@@ -560,7 +560,7 @@ static void wm_job_free(wmWindowManager *wm, wmJob *wm_job)
   BLI_assert(BLI_listbase_is_empty(&wm_job->worker_status.reports->list));
   BKE_reports_free(wm_job->worker_status.reports);
   MEM_delete(wm_job->worker_status.reports);
-  MEM_freeN(wm_job);
+  MEM_delete(wm_job);
 
   wm_jobs_update_qos(wm);
 }

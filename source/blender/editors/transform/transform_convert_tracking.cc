@@ -315,10 +315,10 @@ static void transDataTrackingFree(TransInfo * /*t*/,
   if (custom_data->data) {
     TransDataTracking *tdt = static_cast<TransDataTracking *>(custom_data->data);
     if (tdt->smarkers) {
-      MEM_freeN(tdt->smarkers);
+      MEM_delete(tdt->smarkers);
     }
 
-    MEM_freeN(tdt);
+    MEM_delete(tdt);
     custom_data->data = nullptr;
   }
 }

@@ -1043,7 +1043,7 @@ static void do_version_map_value_node(bNodeTree *node_tree, bNode *node)
       blender::bke::node_remove_link(node_tree, *link);
     }
 
-    MEM_freeN(&texture_mapping);
+    MEM_delete(&texture_mapping);
     node->storage = nullptr;
     version_node_remove(*node_tree, *node);
 
@@ -1168,7 +1168,7 @@ static void do_version_map_value_node(bNodeTree *node_tree, bNode *node)
     blender::bke::node_remove_link(node_tree, *link);
   }
 
-  MEM_freeN(&texture_mapping);
+  MEM_delete(&texture_mapping);
   node->storage = nullptr;
 
   version_node_remove(*node_tree, *node);
@@ -1618,7 +1618,7 @@ static void do_version_file_output_node(bNode &node)
     STRNCPY(input->identifier, identifier.c_str());
 
     BKE_image_format_free(&old_item_data->format);
-    MEM_freeN(old_item_data);
+    MEM_delete(old_item_data);
     input->storage = nullptr;
   }
 }
@@ -2645,7 +2645,7 @@ static void version_bone_hide_property_driver(AnimData *arm_adt, blender::Vector
       /* Has to be a copy in case there is more than 1 object using the armature. */
       FCurve *copy = BKE_fcurve_copy(original);
       char *fixed_path = BLI_string_joinN("pose.", copy->rna_path);
-      MEM_SAFE_FREE(copy->rna_path);
+      MEM_SAFE_DELETE(copy->rna_path);
       copy->rna_path = fixed_path;
       BLI_addtail(&ob_adt->drivers, copy);
     }
@@ -2871,7 +2871,7 @@ static void remove_in_and_out_node_panel_recursive(bNodeTreeInterfacePanel &pane
 
   new_sockets.extend(old_sockets);
   VectorData new_socket_data = new_sockets.release();
-  MEM_freeN(panel.items_array);
+  MEM_delete(panel.items_array);
   panel.items_array = new_socket_data.data;
   panel.items_num = new_socket_data.size;
 }

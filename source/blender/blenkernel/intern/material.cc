@@ -153,13 +153,13 @@ static void material_free_data(ID *id)
   /* is no lib link block, but material extension */
   if (material->nodetree) {
     blender::bke::node_tree_free_embedded_tree(material->nodetree);
-    MEM_freeN(material->nodetree);
+    MEM_delete(material->nodetree);
     material->nodetree = nullptr;
   }
 
-  MEM_SAFE_FREE(material->texpaintslot);
+  MEM_SAFE_DELETE(material->texpaintslot);
 
-  MEM_SAFE_FREE(material->gp_style);
+  MEM_SAFE_DELETE(material->gp_style);
 
   BKE_previewimg_free(&material->preview);
 
@@ -583,7 +583,7 @@ void BKE_id_material_resize(Main *bmain, ID *id, short totcol, bool do_id_user)
 
   if (totcol == 0) {
     if (*totcolp) {
-      MEM_freeN(*matar);
+      MEM_delete(*matar);
       *matar = nullptr;
     }
   }
@@ -606,7 +606,7 @@ void BKE_id_material_append(Main *bmain, ID *id, Material *ma)
       memcpy(mat, *matar, sizeof(void *) * (*totcol));
     }
     if (*matar) {
-      MEM_freeN(*matar);
+      MEM_delete(*matar);
     }
 
     *matar = mat;
@@ -633,7 +633,7 @@ Material *BKE_id_material_pop(Main *bmain, ID *id, int index_i)
 
       if (*totcol <= 1) {
         *totcol = 0;
-        MEM_freeN(*matar);
+        MEM_delete(*matar);
         *matar = nullptr;
       }
       else {
@@ -669,7 +669,7 @@ void BKE_id_material_clear(Main *bmain, ID *id)
     }
     *totcol = 0;
     if (*matar) {
-      MEM_freeN(*matar);
+      MEM_delete(*matar);
       *matar = nullptr;
     }
 
@@ -999,8 +999,8 @@ void BKE_object_material_resize(Main *bmain, Object *ob, const short totcol, boo
 
   if (totcol == 0) {
     if (ob->totcol) {
-      MEM_freeN(ob->mat);
-      MEM_freeN(ob->matbits);
+      MEM_delete(ob->mat);
+      MEM_delete(ob->matbits);
       ob->mat = nullptr;
       ob->matbits = nullptr;
     }
@@ -1011,8 +1011,8 @@ void BKE_object_material_resize(Main *bmain, Object *ob, const short totcol, boo
     if (ob->totcol) {
       memcpy(newmatar, ob->mat, sizeof(void *) * ob->totcol);
       memcpy(newmatbits, ob->matbits, sizeof(char) * ob->totcol);
-      MEM_freeN(ob->mat);
-      MEM_freeN(ob->matbits);
+      MEM_delete(ob->mat);
+      MEM_delete(ob->matbits);
     }
     ob->mat = newmatar;
     ob->matbits = newmatbits;
@@ -1098,7 +1098,7 @@ void BKE_id_material_assign(Main *bmain, ID *id, Material *ma, short act)
 
     if (*totcolp) {
       memcpy(matar, *matarar, sizeof(void *) * (*totcolp));
-      MEM_freeN(*matarar);
+      MEM_delete(*matarar);
     }
 
     *matarar = matar;
@@ -1147,7 +1147,7 @@ static void object_material_assign(
 
     if (*totcolp) {
       memcpy(matar, *matarar, sizeof(void *) * (*totcolp));
-      MEM_freeN(*matarar);
+      MEM_delete(*matarar);
     }
 
     *matarar = matar;
@@ -1324,7 +1324,7 @@ void BKE_object_material_from_eval_data(Main *bmain, Object *ob_orig, const ID *
   for (int i = 0; i < *orig_totcol; i++) {
     id_us_min(&(*orig_mat)[i]->id);
   }
-  MEM_SAFE_FREE(*orig_mat);
+  MEM_SAFE_DELETE(*orig_mat);
 
   /* Create new material slots based on materials on evaluated geometry. */
   *orig_totcol = *eval_totcol;
@@ -1453,7 +1453,7 @@ bool BKE_object_material_slot_remove(Main *bmain, Object *ob)
   (*totcolp)--;
 
   if (*totcolp == 0) {
-    MEM_freeN(*matarar);
+    MEM_delete(*matarar);
     *matarar = nullptr;
   }
 
@@ -1481,8 +1481,8 @@ bool BKE_object_material_slot_remove(Main *bmain, Object *ob)
       object_material_active_index_sanitize(ob);
 
       if (obt->totcol == 0) {
-        MEM_freeN(obt->mat);
-        MEM_freeN(obt->matbits);
+        MEM_delete(obt->mat);
+        MEM_delete(obt->matbits);
         obt->mat = nullptr;
         obt->matbits = nullptr;
       }
@@ -1727,7 +1727,7 @@ void BKE_texpaint_slot_refresh_cache(Scene *scene, Material *ma, const Object *o
     DEG_id_tag_update(&ma->id, ID_RECALC_SHADING | ID_RECALC_SYNC_TO_EVAL);
   }
 
-  MEM_SAFE_FREE(prev_texpaintslot);
+  MEM_SAFE_DELETE(prev_texpaintslot);
 }
 
 void BKE_texpaint_slots_refresh_object(Scene *scene, Object *ob)

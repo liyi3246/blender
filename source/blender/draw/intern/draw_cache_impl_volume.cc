@@ -118,7 +118,7 @@ static void volume_batch_cache_clear(Volume *volume)
   }
 
   LISTBASE_FOREACH (DRWVolumeGrid *, grid, &cache->grids) {
-    MEM_SAFE_FREE(grid->name);
+    MEM_SAFE_DELETE(grid->name);
     GPU_TEXTURE_FREE_SAFE(grid->texture);
   }
   BLI_freelistN(&cache->grids);
@@ -334,7 +334,7 @@ static DRWVolumeGrid *volume_grid_cache_get(const Volume *volume,
       BKE_volume_dense_float_grid_clear(&dense_grid);
     }
     else {
-      MEM_freeN(dense_grid.voxels);
+      MEM_delete(dense_grid.voxels);
       printf("Error: Could not allocate 3D texture for volume.\n");
     }
   }

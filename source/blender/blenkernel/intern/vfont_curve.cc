@@ -416,7 +416,7 @@ static void vfont_char_build_impl(const Curve &cu,
 
       BezTriple *bezt = MEM_malloc_arrayN<BezTriple>(size_t(u), "duplichar_bezt2");
       if (bezt == nullptr) {
-        MEM_freeN(nu);
+        MEM_delete(nu);
         break;
       }
       memcpy(bezt, bezt_from_vchar, u * sizeof(BezTriple));
@@ -792,7 +792,7 @@ static bool vfont_to_curve(Object *ob,
 
   if (ef != nullptr) {
     if (ef->selboxes) {
-      MEM_freeN(ef->selboxes);
+      MEM_delete(ef->selboxes);
     }
 
     if (BKE_vfont_select_get(&cu, &selstart, &selend)) {
@@ -1244,7 +1244,7 @@ static bool vfont_to_curve(Object *ob,
     }
   }
 
-  MEM_freeN(lineinfo);
+  MEM_delete(lineinfo);
 
   /* TEXT ON CURVE */
   /* NOTE: Only #OB_CURVES_LEGACY objects could have a path. */
@@ -1499,7 +1499,7 @@ static bool vfont_to_curve(Object *ob,
   }
 
   if (mode == FO_SELCHANGE) {
-    MEM_freeN(chartransdata);
+    MEM_delete(chartransdata);
     chartransdata = nullptr;
   }
   else if (mode == FO_EDIT) {
@@ -1733,7 +1733,7 @@ static bool vfont_to_curve(Object *ob,
           }
           char_end = tb_bounds_for_cursor[closest_box].char_index_last;
         }
-        MEM_freeN(tb_bounds_for_cursor);
+        MEM_delete(tb_bounds_for_cursor);
         tb_bounds_for_cursor = nullptr; /* Safety only. */
       }
       const float interline_offset = ((linedist - 0.5f) / 2.0f) * font_size;
@@ -1788,11 +1788,11 @@ static bool vfont_to_curve(Object *ob,
     }
 
     if (chartransdata != nullptr) {
-      MEM_freeN(chartransdata);
+      MEM_delete(chartransdata);
     }
 
     if (mem_alloc) {
-      MEM_freeN(mem);
+      MEM_delete(mem);
     }
     return true;
   }
@@ -1804,7 +1804,7 @@ static bool vfont_to_curve(Object *ob,
   }
   else {
     if (mem_alloc) {
-      MEM_freeN(mem);
+      MEM_delete(mem);
     }
   }
 
@@ -1813,7 +1813,7 @@ static bool vfont_to_curve(Object *ob,
       *r_chartransdata = chartransdata;
     }
     else {
-      MEM_freeN(chartransdata);
+      MEM_delete(chartransdata);
     }
   }
 

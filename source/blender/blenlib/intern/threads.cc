@@ -372,7 +372,7 @@ ThreadMutex *BLI_mutex_alloc()
 void BLI_mutex_free(ThreadMutex *mutex)
 {
   BLI_mutex_end(mutex);
-  MEM_freeN(mutex);
+  MEM_delete(mutex);
 }
 
 /* Spin Locks */
@@ -494,7 +494,7 @@ ThreadRWMutex *BLI_rw_mutex_alloc()
 void BLI_rw_mutex_free(ThreadRWMutex *mutex)
 {
   BLI_rw_mutex_end(mutex);
-  MEM_freeN(mutex);
+  MEM_delete(mutex);
 }
 
 /* Ticket Mutex Lock */
@@ -521,7 +521,7 @@ void BLI_ticket_mutex_free(TicketMutex *ticket)
 {
   pthread_mutex_destroy(&ticket->mutex);
   pthread_cond_destroy(&ticket->cond);
-  MEM_freeN(ticket);
+  MEM_delete(ticket);
 }
 
 static bool ticket_mutex_lock(TicketMutex *ticket, const bool check_recursive)

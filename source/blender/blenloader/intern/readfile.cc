@@ -494,7 +494,7 @@ static void read_file_version_and_colorspace(FileData *fd, Main *main)
         STRNCPY(main->colorspace.scene_linear_name, fg->colorspace_scene_linear_name);
         main->colorspace.scene_linear_to_xyz = blender::float3x3(
             fg->colorspace_scene_linear_to_xyz);
-        MEM_freeN(fg);
+        MEM_delete(fg);
       }
       else if (bhead->code == BLO_CODE_ENDB) {
         break;
@@ -629,7 +629,7 @@ static BHeadN *get_bhead(FileData *fd)
           const off64_t seek_new = fd->file->seek(fd->file, bhead->len, SEEK_CUR);
           if (UNLIKELY(seek_new == -1)) {
             fd->is_eof = true;
-            MEM_freeN(new_bhead);
+            MEM_delete(new_bhead);
             new_bhead = nullptr;
           }
           else {
@@ -657,7 +657,7 @@ static BHeadN *get_bhead(FileData *fd)
 
           if (UNLIKELY(readsize != bhead->len)) {
             fd->is_eof = true;
-            MEM_freeN(new_bhead);
+            MEM_delete(new_bhead);
             new_bhead = nullptr;
           }
           else {
@@ -775,7 +775,7 @@ static BHead *blo_bhead_read_full(FileData *fd, BHead *thisblock)
   new_bhead_data->has_data = true;
   new_bhead_data->is_memchunk_identical = false;
   if (!blo_bhead_read_data(fd, thisblock, new_bhead_data + 1)) {
-    MEM_freeN(new_bhead_data);
+    MEM_delete(new_bhead_data);
     return nullptr;
   }
   return &new_bhead_data->bhead;
@@ -1177,10 +1177,10 @@ static bool is_minversion_older_than_blender(FileData *fd, ReportList *reports)
                 fd->relabase,
                 writer_ver_str,
                 min_reader_ver_str);
-      MEM_freeN(fg);
+      MEM_delete(fg);
       return true;
     }
-    MEM_freeN(fg);
+    MEM_delete(fg);
     return false;
   }
   return false;
@@ -1349,7 +1349,7 @@ void blo_filedata_free(FileData *fd)
       BLI_assert(new_bhead->has_data == 0);
     }
 #  endif
-    MEM_freeN(new_bhead);
+    MEM_delete(new_bhead);
   }
 #endif
   fd->file->close(fd->file);
@@ -1358,7 +1358,7 @@ void blo_filedata_free(FileData *fd)
     DNA_sdna_free(fd->filesdna);
   }
   if (fd->compflags) {
-    MEM_freeN(fd->compflags);
+    MEM_delete(fd->compflags);
   }
   if (fd->reconstruct_info) {
     DNA_reconstruct_info_free(fd->reconstruct_info);
@@ -1381,7 +1381,7 @@ void blo_filedata_free(FileData *fd)
   }
   blo_cache_storage_end(fd);
   if (fd->bheadmap) {
-    MEM_freeN(fd->bheadmap);
+    MEM_delete(fd->bheadmap);
   }
 
   MEM_delete(fd);
@@ -1696,7 +1696,7 @@ void blo_cache_storage_end(FileData *fd)
   if (fd->cache_storage != nullptr) {
     BLI_ghash_free(fd->cache_storage->cache_map, nullptr, nullptr);
     BLI_memarena_free(fd->cache_storage->memarena);
-    MEM_freeN(fd->cache_storage);
+    MEM_delete(fd->cache_storage);
     fd->cache_storage = nullptr;
   }
 }
@@ -1857,7 +1857,7 @@ static void *read_struct(FileData *fd, BHead *bh, const char *blockname, const i
 
 #ifdef USE_BHEAD_READ_ON_DEMAND
     if (bh_orig != bh) {
-      MEM_freeN(BHEADN_FROM_BHEAD(bh));
+      MEM_delete(BHEADN_FROM_BHEAD(bh));
     }
 #endif
   }
@@ -2036,7 +2036,7 @@ static void direct_link_id_embedded_id(BlendDataReader *reader,
           RPT_ERROR,
           RPT_("Data-block '%s' had an invalid embedded node group, which has not been read"),
           id->name);
-      MEM_SAFE_FREE(*nodetree);
+      MEM_SAFE_DELETE(*nodetree);
     }
     else {
       direct_link_id_common(reader,
@@ -2062,7 +2062,7 @@ static void direct_link_id_embedded_id(BlendDataReader *reader,
             RPT_ERROR,
             RPT_("Scene '%s' had an invalid root collection, which has not been read"),
             BKE_id_name(*id));
-        MEM_SAFE_FREE(scene->master_collection);
+        MEM_SAFE_DELETE(scene->master_collection);
       }
       else {
         direct_link_id_common(reader,
@@ -2159,7 +2159,7 @@ ID_Readfile_Data::Tags &BLO_readfile_id_runtime_tags_for_write(ID &id)
 
 void BLO_readfile_id_runtime_data_free(ID &id)
 {
-  MEM_SAFE_FREE(id.runtime->readfile_data);
+  MEM_SAFE_DELETE(id.runtime->readfile_data);
 }
 
 void BLO_readfile_id_runtime_data_free_all(Main &bmain)
@@ -2538,7 +2538,7 @@ static void direct_link_library(FileData *fd, Library *lib, Main *main)
       // change_link_placeholder_to_real_ID_pointer_fd(fd, lib, newmain->curlib);
 
       BLI_remlink(&main->libraries, lib);
-      MEM_freeN(lib);
+      MEM_delete(lib);
 
       /* Now, since Blender always expect **last** Main pointer from fd->bmain->split_mains
        * to be the active library Main pointer, where to add all non-library data-blocks found in
@@ -3269,7 +3269,7 @@ static BHead *read_libblock(FileData *fd,
   if (lb == nullptr) {
     /* Unknown ID type. */
     CLOG_WARN(&LOG, "Unknown id code '%c%c'", (idcode & 0xff), (idcode >> 8));
-    MEM_freeN(id);
+    MEM_delete(id);
     if (r_id) {
       *r_id = nullptr;
     }
@@ -3431,7 +3431,7 @@ static BHead *read_global(BlendFileData *bfd, FileData *fd, BHead *bhead)
   bfd->curscene = fg->curscene;
   bfd->cur_view_layer = fg->cur_view_layer;
 
-  MEM_freeN(fg);
+  MEM_delete(fg);
 
   fd->globalf = bfd->globalf;
   fd->fileflags = bfd->fileflags;
@@ -4805,7 +4805,7 @@ static void expand_doit_library(void *fdhandle,
         read_id_struct(fd, bheadlib, "Data for Library ID type", INDEX_ID_NULL));
     Main *libmain = blo_find_main_for_library_and_idname(
         fd, lib->filepath, fd->relabase, nullptr, nullptr, false);
-    MEM_freeN(lib);
+    MEM_delete(lib);
 
     if (libmain->curlib == nullptr) {
       BLO_reportf_wrap(fd->reports,
@@ -4846,7 +4846,7 @@ static void expand_doit_library(void *fdhandle,
         read_id_struct(fd, bheadlib, "Data for Library ID type", INDEX_ID_NULL));
     Main *libmain = blo_find_main_for_library_and_idname(
         fd, lib->filepath, fd->relabase, bhead, id_name, is_packed_id);
-    MEM_freeN(lib);
+    MEM_delete(lib);
 
     if (libmain->curlib == nullptr) {
       BLO_reportf_wrap(fd->reports,
@@ -5422,7 +5422,7 @@ static void read_library_linked_ids(FileData *basefd, FileData *fd, Main *mainva
          * #BKE_libblock_free_data on it would not work. */
         BKE_libblock_free_runtime_data(id);
 
-        MEM_freeN(id);
+        MEM_delete(id);
       }
       id = id_next;
     }

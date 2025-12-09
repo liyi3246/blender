@@ -189,10 +189,10 @@ void BKE_lightprobe_cache_blend_read(BlendDataReader *reader, LightProbeObjectCa
 
 template<typename T> static void spherical_harmonic_free(T &data)
 {
-  MEM_SAFE_FREE(data.L0);
-  MEM_SAFE_FREE(data.L1_a);
-  MEM_SAFE_FREE(data.L1_b);
-  MEM_SAFE_FREE(data.L1_c);
+  MEM_SAFE_DELETE(data.L0);
+  MEM_SAFE_DELETE(data.L1_a);
+  MEM_SAFE_DELETE(data.L1_b);
+  MEM_SAFE_DELETE(data.L1_c);
 }
 
 template<typename DataT, typename T> static void spherical_harmonic_copy(T &dst, T &src)
@@ -230,16 +230,16 @@ LightProbeGridCacheFrame *BKE_lightprobe_grid_cache_frame_copy(LightProbeGridCac
 
 void BKE_lightprobe_grid_cache_frame_free(LightProbeGridCacheFrame *cache)
 {
-  MEM_SAFE_FREE(cache->block_infos);
+  MEM_SAFE_DELETE(cache->block_infos);
   spherical_harmonic_free(cache->baking);
   spherical_harmonic_free(cache->irradiance);
   spherical_harmonic_free(cache->visibility);
-  MEM_SAFE_FREE(cache->baking.validity);
-  MEM_SAFE_FREE(cache->connectivity.validity);
+  MEM_SAFE_DELETE(cache->baking.validity);
+  MEM_SAFE_DELETE(cache->connectivity.validity);
   MEM_SAFE_FREE(cache->surfels);
-  MEM_SAFE_FREE(cache->baking.virtual_offset);
+  MEM_SAFE_DELETE(cache->baking.virtual_offset);
 
-  MEM_SAFE_FREE(cache);
+  MEM_SAFE_DELETE(cache);
 }
 
 void BKE_lightprobe_cache_create(Object *object)
@@ -277,7 +277,7 @@ void BKE_lightprobe_cache_free(Object *object)
     }
   }
 
-  MEM_SAFE_FREE(object->lightprobe_cache);
+  MEM_SAFE_DELETE(object->lightprobe_cache);
 }
 
 int64_t BKE_lightprobe_grid_cache_frame_sample_count(const LightProbeGridCacheFrame *cache)

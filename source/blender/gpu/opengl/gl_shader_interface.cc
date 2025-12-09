@@ -263,7 +263,7 @@ GLShaderInterface::GLShaderInterface(GLuint program)
       BLI_BITMAP_ENABLE(uniforms_from_blocks, ubo_uni_ids[u]);
     }
   }
-  MEM_freeN(ubo_uni_ids);
+  MEM_delete(ubo_uni_ids);
 
   int input_tot_len = attr_len + ubo_len + uniform_len + ssbo_len;
   inputs_ = MEM_calloc_arrayN<ShaderInput>(input_tot_len, __func__);
@@ -370,7 +370,7 @@ GLShaderInterface::GLShaderInterface(GLuint program)
     builtin_blocks_[u] = (block != nullptr) ? block->binding : -1;
   }
 
-  MEM_freeN(uniforms_from_blocks);
+  MEM_delete(uniforms_from_blocks);
 
   /* Resize name buffer to save some memory. */
   if (name_buffer_offset < name_buffer_len) {

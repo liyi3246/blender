@@ -850,7 +850,7 @@ void BM_data_layer_add(BMesh *bm, CustomData *data, int type)
 
   update_data_blocks(bm, &olddata, data);
   if (olddata.layers) {
-    MEM_freeN(olddata.layers);
+    MEM_delete(olddata.layers);
   }
 }
 
@@ -867,7 +867,7 @@ void BM_data_layer_add_named(BMesh *bm, CustomData *data, int type, const String
 
   update_data_blocks(bm, &olddata, data);
   if (olddata.layers) {
-    MEM_freeN(olddata.layers);
+    MEM_delete(olddata.layers);
   }
 }
 
@@ -923,7 +923,7 @@ void BM_data_layer_free(BMesh *bm, CustomData *data, int type)
 
   update_data_blocks(bm, &olddata, data);
   if (olddata.layers) {
-    MEM_freeN(olddata.layers);
+    MEM_delete(olddata.layers);
   }
 }
 
@@ -947,7 +947,7 @@ bool BM_data_layer_free_named(BMesh *bm, CustomData *data, StringRef name)
   }
 
   if (olddata.layers) {
-    MEM_freeN(olddata.layers);
+    MEM_delete(olddata.layers);
   }
 
   return had_layer;
@@ -970,7 +970,7 @@ void BM_data_layer_free_n(BMesh *bm, CustomData *data, int type, int n)
 
   update_data_blocks(bm, &olddata, data);
   if (olddata.layers) {
-    MEM_freeN(olddata.layers);
+    MEM_delete(olddata.layers);
   }
 }
 

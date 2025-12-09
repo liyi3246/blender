@@ -667,9 +667,9 @@ static void apply_mouse_slide(bContext *C, SlideMarkerData *data)
 static void free_slide_data(SlideMarkerData *data)
 {
   if (data->old_markers != nullptr) {
-    MEM_freeN(data->old_markers);
+    MEM_delete(data->old_markers);
   }
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 static wmOperatorStatus slide_marker_modal(bContext *C, wmOperator *op, const wmEvent *event)
@@ -1367,7 +1367,7 @@ static wmOperatorStatus average_tracks_exec(bContext *C, wmOperator *op)
   WM_event_add_notifier(C, NC_MOVIECLIP | NA_EDITED, clip);
 
   /* Free memory. */
-  MEM_freeN(source_tracks);
+  MEM_delete(source_tracks);
 
   return OPERATOR_FINISHED;
 }
@@ -1683,14 +1683,14 @@ static bool is_track_clean(MovieTrackingTrack *track, int frames, int del)
   }
 
   if (del) {
-    MEM_freeN(track->markers);
+    MEM_delete(track->markers);
 
     if (count) {
       track->markers = new_markers;
     }
     else {
       track->markers = nullptr;
-      MEM_freeN(new_markers);
+      MEM_delete(new_markers);
     }
 
     track->markersnr = count;

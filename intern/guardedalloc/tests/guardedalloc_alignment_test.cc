@@ -22,7 +22,7 @@ void DoBasicAlignmentChecks(const int alignment)
 
   bar = (int *)MEM_dupallocN(foo);
   CHECK_ALIGNMENT(bar, alignment);
-  MEM_freeN(bar);
+  MEM_delete(bar);
 
   foo = (int *)MEM_reallocN(foo, sizeof(int) * 5);
   CHECK_ALIGNMENT(foo, alignment);
@@ -30,7 +30,7 @@ void DoBasicAlignmentChecks(const int alignment)
   foo = (int *)MEM_recallocN(foo, sizeof(int) * 5);
   CHECK_ALIGNMENT(foo, alignment);
 
-  MEM_freeN(foo);
+  MEM_delete(foo);
 }
 
 }  // namespace

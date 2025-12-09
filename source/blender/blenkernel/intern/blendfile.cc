@@ -867,7 +867,7 @@ static void view3d_data_consistency_ensure(wmWindow *win, Scene *scene, ViewLaye
       }
 
       /* No valid object found for the local view3D, it has to be cleared off. */
-      MEM_freeN(v3d->localvd);
+      MEM_delete(v3d->localvd);
       v3d->localvd = nullptr;
       v3d->local_view_uid = 0;
 
@@ -879,7 +879,7 @@ static void view3d_data_consistency_ensure(wmWindow *win, Scene *scene, ViewLaye
         }
 
         RegionView3D *rv3d = static_cast<RegionView3D *>(region->regiondata);
-        MEM_SAFE_FREE(rv3d->localvd);
+        MEM_SAFE_DELETE(rv3d->localvd);
       }
     }
   }
@@ -1650,7 +1650,7 @@ bool BKE_blendfile_userdef_write_app_template(const char *filepath, ReportList *
   bool ok = BKE_blendfile_userdef_write(filepath, reports);
   BKE_blender_userdef_app_template_data_swap(&U, userdef_default);
   BKE_blender_userdef_data_free(userdef_default, false);
-  MEM_freeN(userdef_default);
+  MEM_delete(userdef_default);
   return ok;
 }
 
@@ -1753,7 +1753,7 @@ WorkspaceConfigFileData *BKE_blendfile_workspace_config_read(const char *filepat
 void BKE_blendfile_workspace_config_data_free(WorkspaceConfigFileData *workspace_config)
 {
   BKE_main_free(workspace_config->main);
-  MEM_freeN(workspace_config);
+  MEM_delete(workspace_config);
 }
 
 /** \} */

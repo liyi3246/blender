@@ -332,11 +332,11 @@ void ED_mesh_mirrtopo_init(BMEditMesh *em,
     }
   }
 
-  MEM_freeN(topo_pairs);
+  MEM_delete(topo_pairs);
   topo_pairs = nullptr;
 
-  MEM_freeN(topo_hash);
-  MEM_freeN(topo_hash_prev);
+  MEM_delete(topo_hash);
+  MEM_delete(topo_hash_prev);
 
   mesh_topo_store->index_lookup = index_lookup;
   mesh_topo_store->prev_vert_tot = totvert;
@@ -345,7 +345,7 @@ void ED_mesh_mirrtopo_init(BMEditMesh *em,
 
 void ED_mesh_mirrtopo_free(MirrTopoStore_t *mesh_topo_store)
 {
-  MEM_SAFE_FREE(mesh_topo_store->index_lookup);
+  MEM_SAFE_DELETE(mesh_topo_store->index_lookup);
   mesh_topo_store->prev_vert_tot = -1;
   mesh_topo_store->prev_edge_tot = -1;
 }

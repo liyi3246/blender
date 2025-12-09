@@ -44,7 +44,7 @@ template<class BufferType> static void imb_free_buffer(BufferType &buffer)
         break;
 
       case IB_TAKE_OWNERSHIP:
-        MEM_freeN(buffer.data);
+        MEM_delete(buffer.data);
         break;
     }
   }
@@ -207,7 +207,7 @@ void IMB_freeImBuf(ImBuf *ibuf)
     IMB_metadata_free(ibuf->metadata);
     colormanage_cache_free(ibuf);
     imb_free_dds_buffer(ibuf->dds_data);
-    MEM_freeN(ibuf);
+    MEM_delete(ibuf);
   }
 }
 

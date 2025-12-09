@@ -458,16 +458,16 @@ static wmOperatorStatus flyEnd(bContext *C, FlyInfo *fly)
 
 #ifdef WITH_INPUT_NDOF
   if (fly->ndof) {
-    MEM_freeN(fly->ndof);
+    MEM_delete(fly->ndof);
   }
 #endif
 
   if (fly->state == FLY_CONFIRM) {
-    MEM_freeN(fly);
+    MEM_delete(fly);
     return OPERATOR_FINISHED;
   }
 
-  MEM_freeN(fly);
+  MEM_delete(fly);
   return OPERATOR_CANCELLED;
 }
 
@@ -517,7 +517,7 @@ static void flyEvent(FlyInfo *fly, const wmEvent *event)
         puts("stop keeping track of 3D mouse position");
 #  endif
         if (fly->ndof) {
-          MEM_freeN(fly->ndof);
+          MEM_delete(fly->ndof);
           // free(fly->ndof);
           fly->ndof = nullptr;
         }
@@ -1121,7 +1121,7 @@ static wmOperatorStatus fly_invoke(bContext *C, wmOperator *op, const wmEvent *e
   op->customdata = fly;
 
   if (initFlyInfo(C, fly, op, event) == false) {
-    MEM_freeN(fly);
+    MEM_delete(fly);
     return OPERATOR_CANCELLED;
   }
 

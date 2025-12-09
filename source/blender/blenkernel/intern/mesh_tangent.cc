@@ -342,7 +342,7 @@ Array<Array<float4>> calc_uv_tangents(const Span<float3> vert_positions,
     }
   });
 
-  MEM_SAFE_FREE(face_as_quad_map);
+  MEM_SAFE_DELETE(face_as_quad_map);
 
   return results;
 }
@@ -388,7 +388,7 @@ Array<float4> calc_orco_tangents(const Span<float3> vert_positions,
   mikk::Mikktspace<SGLSLMeshToTangent> mikk(mesh2tangent);
   mikk.genTangSpace();
 
-  MEM_SAFE_FREE(face_as_quad_map);
+  MEM_SAFE_DELETE(face_as_quad_map);
 
   return results;
 }

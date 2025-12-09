@@ -101,10 +101,10 @@ void BKE_shaderfx_free_ex(ShaderFxData *fx, const int flag)
     fxi->free_data(fx);
   }
   if (fx->error) {
-    MEM_freeN(fx->error);
+    MEM_delete(fx->error);
   }
 
-  MEM_freeN(fx);
+  MEM_delete(fx);
 }
 
 void BKE_shaderfx_free(ShaderFxData *fx)

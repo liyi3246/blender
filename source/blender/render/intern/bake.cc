@@ -536,7 +536,7 @@ static TriTessFace *mesh_calc_tri_tessface(Mesh *mesh, bool tangent, Mesh *mesh_
     }
   }
 
-  MEM_freeN(corner_tris);
+  MEM_delete(corner_tris);
 
   return triangles;
 }
@@ -662,21 +662,21 @@ bool RE_bake_pixels_populate_from_objects(Mesh *me_low,
 cleanup:
   for (int i = 0; i < highpoly_num; i++) {
     if (tris_high[i]) {
-      MEM_freeN(tris_high[i]);
+      MEM_delete(tris_high[i]);
     }
   }
 
-  MEM_freeN(tris_high);
-  MEM_freeN(me_highpoly);
+  MEM_delete(tris_high);
+  MEM_delete(me_highpoly);
 
   if (me_eval_low) {
     BKE_id_free(nullptr, me_eval_low);
   }
   if (tris_low) {
-    MEM_freeN(tris_low);
+    MEM_delete(tris_low);
   }
   if (tris_cage) {
-    MEM_freeN(tris_cage);
+    MEM_delete(tris_cage);
   }
 
   return result;
@@ -796,8 +796,8 @@ void RE_bake_pixels_populate(Mesh *mesh,
     zbuf_free_span(&bd.zspan[i]);
   }
 
-  MEM_freeN(corner_tris);
-  MEM_freeN(bd.zspan);
+  MEM_delete(corner_tris);
+  MEM_delete(bd.zspan);
 }
 
 /* ******************** NORMALS ************************ */
@@ -960,7 +960,7 @@ void RE_bake_normal_world_to_tangent(const BakePixel pixel_array[],
   }
 
   /* garbage collection */
-  MEM_freeN(triangles);
+  MEM_delete(triangles);
 
   if (mesh_eval) {
     BKE_id_free(nullptr, mesh_eval);

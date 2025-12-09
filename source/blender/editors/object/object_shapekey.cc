@@ -249,7 +249,7 @@ void shape_key_mirror(
     }
   }
 
-  MEM_freeN(tag_elem);
+  MEM_delete(tag_elem);
 }
 
 static bool object_shape_key_mirror(
@@ -419,7 +419,7 @@ static wmOperatorStatus shape_key_remove_exec(bContext *C, wmOperator *op)
     if (RNA_boolean_get(op->ptr, "apply_mix")) {
       float *arr = BKE_key_evaluate_object_ex(
           ob, nullptr, nullptr, 0, static_cast<ID *>(ob->data));
-      MEM_freeN(arr);
+      MEM_delete(arr);
     }
     changed = BKE_object_shapekey_free(bmain, ob);
   }

@@ -608,7 +608,7 @@ static void free_geometry(gesture::GestureData &gesture_data)
 {
   TrimOperation *trim_operation = (TrimOperation *)gesture_data.operation;
   BKE_id_free(nullptr, trim_operation->mesh);
-  MEM_freeN(trim_operation->true_mesh_co);
+  MEM_delete(trim_operation->true_mesh_co);
 }
 
 static void gesture_end(bContext & /*C*/, gesture::GestureData &gesture_data)

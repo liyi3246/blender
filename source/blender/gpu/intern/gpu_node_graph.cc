@@ -49,7 +49,7 @@ static void gpu_node_link_free(GPUNodeLink *link)
     if (link->output) {
       link->output->link = nullptr;
     }
-    MEM_freeN(link);
+    MEM_delete(link);
   }
 }
 
@@ -168,7 +168,7 @@ static void gpu_node_input_link(GPUNode *node, GPUNodeLink *link, const GPUType 
   }
 
   if (link->link_type != GPU_NODE_LINK_OUTPUT) {
-    MEM_freeN(link);
+    MEM_delete(link);
   }
   BLI_addtail(&node->inputs, input);
 }
@@ -729,7 +729,7 @@ void GPU_image_tiled(GPUMaterial *mat,
 GPUNodeLink *GPU_color_band(GPUMaterial *mat, int size, float *pixels, float *r_row)
 {
   blender::gpu::Texture **colorband = gpu_material_ramp_texture_row_set(mat, size, pixels, r_row);
-  MEM_freeN(pixels);
+  MEM_delete(pixels);
 
   GPUNodeGraph *graph = gpu_material_node_graph(mat);
   GPUNodeLink *link = gpu_node_link_create();
@@ -955,7 +955,7 @@ static void gpu_node_free(GPUNode *node)
   }
 
   BLI_freelistN(&node->outputs);
-  MEM_freeN(node);
+  MEM_delete(node);
 }
 
 void gpu_node_graph_free_nodes(GPUNodeGraph *graph)

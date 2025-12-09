@@ -642,8 +642,8 @@ void BLI_box_pack_2d(
     box = boxarray + box_index;
     box->v[0] = box->v[1] = box->v[2] = box->v[3] = nullptr;
   }
-  MEM_freeN(vertex_pack_indices);
-  MEM_freeN(vs_ctx.vertarray);
+  MEM_delete(vertex_pack_indices);
+  MEM_delete(vs_ctx.vertarray);
 }
 
 void BLI_box_pack_2d_fixedarea(ListBase *boxes, int width, int height, ListBase *packed)
@@ -677,7 +677,7 @@ void BLI_box_pack_2d_fixedarea(ListBase *boxes, int width, int height, ListBase 
       if (box->w == space->w && box->h == space->h) {
         /* Box exactly fills space, so just remove the space. */
         BLI_remlink(&spaces, space);
-        MEM_freeN(space);
+        MEM_delete(space);
       }
       else if (box->w == space->w) {
         /* Box fills the entire width, so we can just contract the box

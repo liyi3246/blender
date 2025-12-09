@@ -388,7 +388,7 @@ static wmOperatorStatus palette_sort_exec(bContext *C, wmOperator *op)
 
   /* Free memory. */
   if (totcol > 0) {
-    MEM_SAFE_FREE(color_array);
+    MEM_SAFE_DELETE(color_array);
   }
 
   WM_event_add_notifier(C, NC_BRUSH | NA_EDITED, nullptr);
@@ -651,7 +651,7 @@ static void stencil_control_cancel(bContext * /*C*/, wmOperator *op)
 {
   StencilControlData *scd = static_cast<StencilControlData *>(op->customdata);
   stencil_restore(scd);
-  MEM_freeN(scd);
+  MEM_delete(scd);
 }
 
 static void stencil_control_calculate(StencilControlData *scd, const int mval[2])
@@ -715,7 +715,7 @@ static wmOperatorStatus stencil_control_modal(bContext *C, wmOperator *op, const
   StencilControlData *scd = static_cast<StencilControlData *>(op->customdata);
 
   if (event->type == scd->launch_event && event->val == KM_RELEASE) {
-    MEM_freeN(scd);
+    MEM_delete(scd);
     WM_event_add_notifier(C, NC_WINDOW, nullptr);
     return OPERATOR_FINISHED;
   }

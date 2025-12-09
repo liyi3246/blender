@@ -1236,7 +1236,7 @@ void bmo_create_monkey_exec(BMesh *bm, BMOperator *op)
     }
   }
 
-  MEM_freeN(tv);
+  MEM_delete(tv);
 
   BMO_slot_buffer_from_enabled_flag(bm, op, op->slots_out, "verts.out", BM_VERT, VERT_MARK);
 }
@@ -1502,7 +1502,7 @@ void bmo_create_cone_exec(BMesh *bm, BMOperator *op)
   }
 
   if (side_faces != nullptr) {
-    MEM_freeN(side_faces);
+    MEM_delete(side_faces);
   }
 
   BMO_slot_buffer_from_enabled_flag(bm, op, op->slots_out, "verts.out", BM_VERT, VERT_MARK);

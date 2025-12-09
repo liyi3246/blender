@@ -109,7 +109,7 @@ static void wm_gizmomap_select_array_ensure_len_alloc(wmGizmoMap *gzmap, int len
 void wm_gizmomap_select_array_clear(wmGizmoMap *gzmap)
 {
   wmGizmoMapSelectState *msel = &gzmap->gzmap_context.select;
-  MEM_SAFE_FREE(msel->items);
+  MEM_SAFE_DELETE(msel->items);
   msel->len = 0;
   msel->len_alloc = 0;
 }
@@ -205,7 +205,7 @@ static void wm_gizmomap_free_data(wmGizmoMap *gzmap)
 void wm_gizmomap_remove(wmGizmoMap *gzmap)
 {
   wm_gizmomap_free_data(gzmap);
-  MEM_freeN(gzmap);
+  MEM_delete(gzmap);
 }
 
 void WM_gizmomap_reinit(wmGizmoMap *gzmap)
@@ -1315,7 +1315,7 @@ void wm_gizmomaptypes_free()
       gzgt_next = gzgt_ref->next;
       WM_gizmomaptype_group_free(gzgt_ref);
     }
-    MEM_freeN(gzmap_type);
+    MEM_delete(gzmap_type);
   }
 }
 

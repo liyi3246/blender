@@ -577,7 +577,7 @@ static void draw_track_path(SpaceClip *sc, MovieClip * /*clip*/, MovieTrackingTr
   immUnbindProgram();
 
   if (path != path_static) {
-    MEM_freeN(path);
+    MEM_delete(path);
   }
 
 #undef MAX_STATIC_PATH
@@ -1690,7 +1690,7 @@ static void draw_tracking_tracks(SpaceClip *sc,
   GPU_matrix_pop();
 
   if (marker_pos) {
-    MEM_freeN(marker_pos);
+    MEM_delete(marker_pos);
   }
 }
 

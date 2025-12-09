@@ -91,7 +91,7 @@ template<typename T> static void grow_array(T **array, int *num, const int add_n
   T *new_array = MEM_calloc_arrayN<T>(new_array_num, "animrig::action/grow_array");
 
   blender::uninitialized_relocate_n(*array, *num, new_array);
-  MEM_SAFE_FREE(*array);
+  MEM_SAFE_DELETE(*array);
 
   *array = new_array;
   *num = new_array_num;
@@ -114,7 +114,7 @@ static void grow_array_and_insert(T **array, int *num, const int index, T item)
   new_array[index] = item;
   blender::uninitialized_relocate_n(*array + index, *num - index, new_array + index + 1);
 
-  MEM_SAFE_FREE(*array);
+  MEM_SAFE_DELETE(*array);
 
   *array = new_array;
   *num = new_array_num;
@@ -125,7 +125,7 @@ template<typename T> static void shrink_array(T **array, int *num, const int shr
   BLI_assert(shrink_num > 0);
   const int new_array_num = *num - shrink_num;
   if (new_array_num == 0) {
-    MEM_freeN(*array);
+    MEM_delete(*array);
     *array = nullptr;
     *num = 0;
     return;
@@ -134,7 +134,7 @@ template<typename T> static void shrink_array(T **array, int *num, const int shr
   T *new_array = MEM_calloc_arrayN<T>(new_array_num, __func__);
 
   blender::uninitialized_move_n(*array, new_array_num, new_array);
-  MEM_freeN(*array);
+  MEM_delete(*array);
 
   *array = new_array;
   *num = new_array_num;
@@ -148,7 +148,7 @@ template<typename T> static void shrink_array_and_remove(T **array, int *num, co
 
   blender::uninitialized_move_n(*array, index, new_array);
   blender::uninitialized_move_n(*array + index + 1, *num - index - 1, new_array + index);
-  MEM_freeN(*array);
+  MEM_delete(*array);
 
   *array = new_array;
   *num = new_array_num;
@@ -170,7 +170,7 @@ template<typename T> static void shrink_array_and_swap_remove(T **array, int *nu
     new_array[index] = (*array)[new_array_num];
     blender::uninitialized_move_n(*array + index + 1, *num - index - 2, new_array + index + 1);
   }
-  MEM_freeN(*array);
+  MEM_delete(*array);
 
   *array = new_array;
   *num = new_array_num;
@@ -932,7 +932,7 @@ Layer::~Layer()
   for (Strip *strip : this->strips()) {
     MEM_delete(strip);
   }
-  MEM_SAFE_FREE(this->strip_array);
+  MEM_SAFE_DELETE(this->strip_array);
   this->strip_array_num = 0;
 }
 
@@ -1707,7 +1707,7 @@ StripKeyframeData::~StripKeyframeData()
   for (Channelbag *channelbag_for_slot : this->channelbags()) {
     MEM_delete(channelbag_for_slot);
   }
-  MEM_SAFE_FREE(this->channelbag_array);
+  MEM_SAFE_DELETE(this->channelbag_array);
   this->channelbag_array_num = 0;
 }
 
@@ -2261,13 +2261,13 @@ Channelbag::~Channelbag()
   for (FCurve *fcu : this->fcurves()) {
     BKE_fcurve_free(fcu);
   }
-  MEM_SAFE_FREE(this->fcurve_array);
+  MEM_SAFE_DELETE(this->fcurve_array);
   this->fcurve_array_num = 0;
 
   for (bActionGroup *group : this->channel_groups()) {
-    MEM_SAFE_FREE(group);
+    MEM_SAFE_DELETE(group);
   }
-  MEM_SAFE_FREE(this->group_array);
+  MEM_SAFE_DELETE(this->group_array);
   this->group_array_num = 0;
 }
 
@@ -2468,7 +2468,7 @@ void Channelbag::channel_group_remove_raw(const int group_index)
 {
   BLI_assert(group_index >= 0 && group_index < this->channel_groups().size());
 
-  MEM_SAFE_FREE(this->group_array[group_index]);
+  MEM_SAFE_DELETE(this->group_array[group_index]);
   shrink_array_and_remove(&this->group_array, &this->group_array_num, group_index);
 }
 

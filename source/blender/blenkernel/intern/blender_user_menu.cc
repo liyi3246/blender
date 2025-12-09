@@ -87,7 +87,7 @@ void BKE_blender_user_menu_item_free(bUserMenuItem *umi)
       IDP_FreeProperty(umi_op->prop);
     }
   }
-  MEM_freeN(umi);
+  MEM_delete(umi);
 }
 
 void BKE_blender_user_menu_item_free_list(ListBase *lb)

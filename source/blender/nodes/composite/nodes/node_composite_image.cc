@@ -182,7 +182,7 @@ static void cmp_node_image_verify_outputs(bNodeTree *ntree, bNode *node)
         }
       }
       if (!link) {
-        MEM_freeN(reinterpret_cast<NodeImageLayer *>(sock->storage));
+        MEM_delete(reinterpret_cast<NodeImageLayer *>(sock->storage));
         blender::bke::node_remove_socket(*ntree, *node, *sock);
       }
       else {
@@ -220,10 +220,10 @@ static void node_composit_free_image(bNode *node)
 {
   /* free extra socket info */
   LISTBASE_FOREACH (bNodeSocket *, sock, &node->outputs) {
-    MEM_freeN(reinterpret_cast<NodeImageLayer *>(sock->storage));
+    MEM_delete(reinterpret_cast<NodeImageLayer *>(sock->storage));
   }
 
-  MEM_freeN(reinterpret_cast<ImageUser *>(node->storage));
+  MEM_delete(reinterpret_cast<ImageUser *>(node->storage));
 }
 
 static void node_composit_copy_image(bNodeTree * /*dst_ntree*/,

@@ -178,10 +178,10 @@ static void brush_painter_2d_require_imbuf(Brush *brush,
       IMB_freeImBuf(cache->ibuf);
     }
     if (cache->tex_mask) {
-      MEM_freeN(cache->tex_mask);
+      MEM_delete(cache->tex_mask);
     }
     if (cache->tex_mask_old) {
-      MEM_freeN(cache->tex_mask_old);
+      MEM_delete(cache->tex_mask_old);
     }
     cache->ibuf = nullptr;
     cache->tex_mask = nullptr;
@@ -210,10 +210,10 @@ static void brush_painter_cache_2d_free(BrushPainterCache *cache)
   }
   paint_curve_mask_cache_free_data(&cache->curve_mask_cache);
   if (cache->tex_mask) {
-    MEM_freeN(cache->tex_mask);
+    MEM_delete(cache->tex_mask);
   }
   if (cache->tex_mask_old) {
-    MEM_freeN(cache->tex_mask_old);
+    MEM_delete(cache->tex_mask_old);
   }
 }
 
@@ -362,7 +362,7 @@ static void brush_painter_mask_imbuf_partial_update(BrushPainter *painter,
   }
 
   if (tex_mask_old) {
-    MEM_freeN(tex_mask_old);
+    MEM_delete(tex_mask_old);
   }
 
   /* sample texture in new areas */
@@ -780,7 +780,7 @@ static void brush_painter_2d_refresh_cache(ImagePaintState *s,
     if (diameter != cache->lastdiameter || (mask_rotation != cache->last_mask_rotation) ||
         renew_maxmask)
     {
-      MEM_SAFE_FREE(cache->tex_mask);
+      MEM_SAFE_DELETE(cache->tex_mask);
 
       brush_painter_2d_tex_mapping(
           s, tile, diameter, pos, mouse, brush->mask_mtex.brush_map_mode, &painter->mask_mapping);
@@ -1628,12 +1628,12 @@ void *paint_2d_new_stroke(bContext *C, wmOperator *op, int mode)
   s->symmetry = settings->imapaint.paint.symmetry_flags;
 
   if (s->image == nullptr) {
-    MEM_freeN(s);
+    MEM_delete(s);
     return nullptr;
   }
   if (BKE_image_has_packedfile(s->image) && s->image->rr != nullptr) {
     BKE_report(op->reports, RPT_WARNING, "Packed MultiLayer files cannot be painted");
-    MEM_freeN(s);
+    MEM_delete(s);
     return nullptr;
   }
 
@@ -1647,16 +1647,16 @@ void *paint_2d_new_stroke(bContext *C, wmOperator *op, int mode)
 
   ImBuf *ibuf = BKE_image_acquire_ibuf(s->image, &s->tiles[0].iuser, nullptr);
   if (ibuf == nullptr) {
-    MEM_freeN(s->tiles);
-    MEM_freeN(s);
+    MEM_delete(s->tiles);
+    MEM_delete(s);
     return nullptr;
   }
 
   if (ibuf->channels != 4) {
     BKE_image_release_ibuf(s->image, ibuf, nullptr);
     BKE_report(op->reports, RPT_WARNING, "Image requires 4 color channels to paint");
-    MEM_freeN(s->tiles);
-    MEM_freeN(s);
+    MEM_delete(s->tiles);
+    MEM_delete(s);
     return nullptr;
   }
 
@@ -1679,9 +1679,9 @@ void *paint_2d_new_stroke(bContext *C, wmOperator *op, int mode)
   }
 
   if (!paint_2d_canvas_set(s, paint)) {
-    MEM_freeN(s->tiles);
+    MEM_delete(s->tiles);
 
-    MEM_freeN(s);
+    MEM_delete(s);
     return nullptr;
   }
 
@@ -1756,10 +1756,10 @@ void paint_2d_stroke_done(void *ps)
     brush_painter_cache_2d_free(&s->tiles[i].cache);
   }
   MEM_delete(s->painter);
-  MEM_freeN(s->tiles);
+  MEM_delete(s->tiles);
   paint_brush_exit_tex(s->brush);
 
-  MEM_freeN(s);
+  MEM_delete(s);
 }
 
 static void paint_2d_fill_add_pixel_byte(const int x_px,
@@ -2021,7 +2021,7 @@ void paint_2d_bucket_fill(const bContext *C,
       }
     }
 
-    MEM_freeN(touched);
+    MEM_delete(touched);
     BLI_stack_free(stack);
   }
 

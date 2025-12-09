@@ -70,7 +70,7 @@ void BKE_addon_free(bAddon *addon)
   if (addon->prop) {
     IDP_FreeProperty(addon->prop);
   }
-  MEM_freeN(addon);
+  MEM_delete(addon);
 }
 
 /** \} */

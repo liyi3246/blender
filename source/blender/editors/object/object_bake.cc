@@ -446,7 +446,7 @@ static void multiresbake_freejob(void *bkv)
     data = next;
   }
 
-  MEM_freeN(bkj);
+  MEM_delete(bkj);
 }
 
 static wmOperatorStatus multiresbake_image_exec(bContext *C, wmOperator *op)
@@ -462,7 +462,7 @@ static wmOperatorStatus multiresbake_image_exec(bContext *C, wmOperator *op)
 
   if (!bkr->data.first) {
     BKE_report(op->reports, RPT_ERROR, "No objects found to bake from");
-    MEM_freeN(bkr);
+    MEM_delete(bkr);
     return OPERATOR_CANCELLED;
   }
 

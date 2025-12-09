@@ -126,7 +126,7 @@ static void mesh_calc_hq_normal(Mesh *mesh,
         add_v3_v3(r_vert_nors[(*edge)[1]], edge_normal);
       }
     }
-    MEM_freeN(edge_ref_array);
+    MEM_delete(edge_ref_array);
   }
 
   /* normalize vertex normals and assign */
@@ -294,7 +294,7 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
       }
     }
 
-    MEM_freeN(orig_mvert_tag);
+    MEM_delete(orig_mvert_tag);
   }
 
   if (do_shell == false) {
@@ -562,7 +562,7 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
           }
         }
       }
-      MEM_freeN(edge_user_pairs);
+      MEM_delete(edge_user_pairs);
     }
 
     if (ofs_new != 0.0f) {
@@ -688,15 +688,15 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
         }
       }
       if (!do_rim) {
-        MEM_freeN(edge_users);
+        MEM_delete(edge_users);
       }
-      MEM_freeN(edge_angs);
+      MEM_delete(edge_angs);
     }
 
     if (do_clamp) {
-      MEM_freeN(vert_lens);
+      MEM_delete(vert_lens);
       if (do_angle_clamp) {
-        MEM_freeN(vert_angs);
+        MEM_delete(vert_angs);
       }
     }
   }
@@ -860,7 +860,7 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
           }
         }
       }
-      MEM_freeN(edge_user_pairs);
+      MEM_delete(edge_user_pairs);
     }
 
     if (do_clamp) {
@@ -886,7 +886,7 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
               }
             }
           }
-          MEM_freeN(vert_angs);
+          MEM_delete(vert_angs);
         }
         else {
           for (i = 0; i < verts_num; i++) {
@@ -896,7 +896,7 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
             }
           }
         }
-        MEM_freeN(vert_lens_sq);
+        MEM_delete(vert_lens_sq);
       }
     }
 
@@ -919,9 +919,9 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
         }
       }
       if (!do_rim) {
-        MEM_freeN(edge_users);
+        MEM_delete(edge_users);
       }
-      MEM_freeN(edge_angs);
+      MEM_delete(edge_angs);
     }
 
 #undef INVALID_UNUSED
@@ -962,15 +962,15 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
       }
     }
 
-    MEM_freeN(vert_angles);
+    MEM_delete(vert_angles);
   }
 
 #ifdef USE_NONMANIFOLD_WORKAROUND
-  MEM_SAFE_FREE(edge_tmp_tag);
+  MEM_SAFE_DELETE(edge_tmp_tag);
 #endif
 
   if (vert_nors) {
-    MEM_freeN(vert_nors);
+    MEM_delete(vert_nors);
   }
 
   /* Add vertex weights for rim and shell vgroups. */
@@ -1129,17 +1129,17 @@ Mesh *MOD_solidify_extrude_modifyMesh(ModifierData *md, const ModifierEvalContex
       new_face_index++;
     }
 
-    MEM_freeN(new_vert_arr);
-    MEM_freeN(new_edge_arr);
+    MEM_delete(new_vert_arr);
+    MEM_delete(new_edge_arr);
 
-    MEM_freeN(edge_users);
-    MEM_freeN(edge_order);
+    MEM_delete(edge_users);
+    MEM_delete(edge_order);
 
     result_edge_crease.finish();
   }
 
   if (old_vert_arr) {
-    MEM_freeN(old_vert_arr);
+    MEM_delete(old_vert_arr);
   }
 
   result_edge_bweight.finish();

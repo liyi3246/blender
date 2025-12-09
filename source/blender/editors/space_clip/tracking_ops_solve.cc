@@ -119,7 +119,7 @@ static void solve_camera_freejob(void *scv)
 
   if (!scj->context) {
     /* job weren't fully initialized due to some error */
-    MEM_freeN(scj);
+    MEM_delete(scj);
     return;
   }
 
@@ -161,7 +161,7 @@ static void solve_camera_freejob(void *scv)
     WM_main_add_notifier(NC_OBJECT, camera);
   }
 
-  MEM_freeN(tracking->stats);
+  MEM_delete(tracking->stats);
   tracking->stats = nullptr;
 
   DEG_id_tag_update(&clip->id, 0);
@@ -173,7 +173,7 @@ static void solve_camera_freejob(void *scv)
   WM_main_add_notifier(NC_SCENE, scene);
 
   BKE_tracking_reconstruction_context_free(scj->context);
-  MEM_freeN(scj);
+  MEM_delete(scj);
 }
 
 static wmOperatorStatus solve_camera_exec(bContext *C, wmOperator *op)
@@ -296,7 +296,7 @@ static wmOperatorStatus clear_solution_exec(bContext *C, wmOperator * /*op*/)
     track->flag &= ~TRACK_HAS_BUNDLE;
   }
 
-  MEM_SAFE_FREE(reconstruction->cameras);
+  MEM_SAFE_DELETE(reconstruction->cameras);
 
   reconstruction->camnr = 0;
   reconstruction->flag &= ~TRACKING_RECONSTRUCTED;

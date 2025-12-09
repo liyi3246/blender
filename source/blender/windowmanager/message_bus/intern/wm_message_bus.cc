@@ -61,7 +61,7 @@ void WM_msgbus_destroy(wmMsgBus *mbus)
     wmMsgTypeInfo *info = &wm_msg_types[i];
     BLI_gset_free(mbus->messages_gset[i], info->gset.key_free_fn);
   }
-  MEM_freeN(mbus);
+  MEM_delete(mbus);
 }
 
 void WM_msgbus_clear_by_owner(wmMsgBus *mbus, void *owner)
@@ -87,7 +87,7 @@ void WM_msgbus_clear_by_owner(wmMsgBus *mbus, void *owner)
           msg_lnk->params.free_data(msg_key, &msg_lnk->params);
         }
         BLI_remlink(&msg_key->values, msg_lnk);
-        MEM_freeN(msg_lnk);
+        MEM_delete(msg_lnk);
       }
     }
 
@@ -229,7 +229,7 @@ void wm_msg_subscribe_value_free(wmMsgSubscribeKey *msg_key, wmMsgSubscribeValue
     msg_lnk->params.free_data(msg_key, &msg_lnk->params);
   }
   BLI_remlink(&msg_key->values, msg_lnk);
-  MEM_freeN(msg_lnk);
+  MEM_delete(msg_lnk);
 }
 
 /** \} */

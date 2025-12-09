@@ -202,12 +202,12 @@ void BLI_heap_free(Heap *heap, HeapFreeFP ptrfreefp)
   do {
     HeapNode_Chunk *chunk_prev;
     chunk_prev = chunk->prev;
-    MEM_freeN(chunk);
+    MEM_delete(chunk);
     chunk = chunk_prev;
   } while (chunk);
 
-  MEM_freeN(heap->tree);
-  MEM_freeN(heap);
+  MEM_delete(heap->tree);
+  MEM_delete(heap);
 }
 
 void BLI_heap_clear(Heap *heap, HeapFreeFP ptrfreefp)
@@ -224,7 +224,7 @@ void BLI_heap_clear(Heap *heap, HeapFreeFP ptrfreefp)
   /* Remove all except the last chunk */
   while (heap->nodes.chunk->prev) {
     HeapNode_Chunk *chunk_prev = heap->nodes.chunk->prev;
-    MEM_freeN(heap->nodes.chunk);
+    MEM_delete(heap->nodes.chunk);
     heap->nodes.chunk = chunk_prev;
   }
   heap->nodes.chunk->size = 0;

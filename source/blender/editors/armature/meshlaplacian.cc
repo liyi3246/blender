@@ -285,28 +285,28 @@ static void laplacian_system_construct_end(LaplacianSystem *sys)
     laplacian_triangle_weights(sys, a, (*face)[0], (*face)[1], (*face)[2]);
   }
 
-  MEM_freeN(sys->faces);
+  MEM_delete(sys->faces);
   sys->faces = nullptr;
 
-  MEM_SAFE_FREE(sys->varea);
+  MEM_SAFE_DELETE(sys->varea);
 }
 
 static void laplacian_system_delete(LaplacianSystem *sys)
 {
   if (sys->verts) {
-    MEM_freeN(sys->verts);
+    MEM_delete(sys->verts);
   }
   if (sys->varea) {
-    MEM_freeN(sys->varea);
+    MEM_delete(sys->varea);
   }
   if (sys->vpinned) {
-    MEM_freeN(sys->vpinned);
+    MEM_delete(sys->vpinned);
   }
   if (sys->faces) {
-    MEM_freeN(sys->faces);
+    MEM_delete(sys->faces);
   }
   if (sys->fweights) {
-    MEM_freeN(sys->fweights);
+    MEM_delete(sys->fweights);
   }
 
   EIG_linear_solver_delete(sys->context);
@@ -600,13 +600,13 @@ static void heat_laplacian_create(LaplacianSystem *sys)
 static void heat_system_free(LaplacianSystem *sys)
 {
   BLI_bvhtree_free(sys->heat.bvhtree);
-  MEM_freeN(sys->heat.vltree);
-  MEM_freeN(sys->heat.corner_tris);
+  MEM_delete(sys->heat.vltree);
+  MEM_delete(sys->heat.corner_tris);
 
-  MEM_freeN(sys->heat.mindist);
-  MEM_freeN(sys->heat.H);
-  MEM_freeN(sys->heat.p);
-  MEM_freeN(sys->heat.vert_normals);
+  MEM_delete(sys->heat.mindist);
+  MEM_delete(sys->heat.H);
+  MEM_delete(sys->heat.p);
+  MEM_delete(sys->heat.vert_normals);
 }
 
 static float heat_limit_weight(float weight)
@@ -825,10 +825,10 @@ void heat_bone_weighting(Object *ob,
 
   /* free */
   if (vertsflipped) {
-    MEM_freeN(vertsflipped);
+    MEM_delete(vertsflipped);
   }
   if (mask) {
-    MEM_freeN(mask);
+    MEM_delete(mask);
   }
 
   heat_system_free(sys);
@@ -1210,7 +1210,7 @@ static void meshdeform_bind_floodfill(MeshDeformBind *mdb)
   }
 #endif
 
-  MEM_freeN(stack);
+  MEM_delete(stack);
 }
 
 static float meshdeform_boundary_phi(const MeshDeformBind *mdb,
@@ -1460,7 +1460,7 @@ static void meshdeform_matrix_solve(MeshDeformModifierData *mmd, MeshDeformBind 
   }
 
   if (totvar == 0) {
-    MEM_freeN(mdb->varidx);
+    MEM_delete(mdb->varidx);
     return;
   }
 
@@ -1569,7 +1569,7 @@ static void meshdeform_matrix_solve(MeshDeformModifierData *mmd, MeshDeformBind 
 #endif
 
   /* free */
-  MEM_freeN(mdb->varidx);
+  MEM_delete(mdb->varidx);
 
   EIG_linear_solver_delete(context);
 }
@@ -1730,18 +1730,18 @@ static void harmonic_coordinates_bind(MeshDeformModifierData *mmd, MeshDeformBin
     mmd->dyngridsize = mdb->size;
     copy_v3_v3(mmd->dyncellmin, mdb->min);
     mmd->dyncellwidth = mdb->width[0];
-    MEM_freeN(mdb->dyngrid);
+    MEM_delete(mdb->dyngrid);
   }
   else {
     mmd->bindweights = mdb->weights;
-    MEM_freeN(mdb->inside);
+    MEM_delete(mdb->inside);
   }
 
-  MEM_freeN(mdb->tag);
-  MEM_freeN(mdb->phi);
-  MEM_freeN(mdb->totalphi);
-  MEM_freeN(mdb->boundisect);
-  MEM_freeN(mdb->semibound);
+  MEM_delete(mdb->tag);
+  MEM_delete(mdb->phi);
+  MEM_delete(mdb->totalphi);
+  MEM_delete(mdb->boundisect);
+  MEM_delete(mdb->semibound);
   BLI_memarena_free(mdb->memarena);
 }
 
@@ -1799,7 +1799,7 @@ void ED_mesh_deform_bind_callback(Object *object,
   }
 
   /* free */
-  MEM_freeN(mdb.vertexcos);
+  MEM_delete(mdb.vertexcos);
 
   /* compact weights */
   BKE_modifier_mdef_compact_influences(reinterpret_cast<ModifierData *>(mmd_orig));

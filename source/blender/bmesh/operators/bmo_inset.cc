@@ -636,7 +636,7 @@ static float bm_edge_info_average_length_fallback(BMVert *v_lookup,
         }
       }
     }
-    MEM_freeN(vert_stack);
+    MEM_delete(vert_stack);
     *vert_lengths_p = vert_lengths;
   }
 
@@ -867,7 +867,7 @@ void bmo_inset_region_exec(BMesh *bm, BMOperator *op)
           if (use_vert_coords_orig) {
             vert_coords.add(vout[0], vout[0]->co);
           }
-          MEM_freeN(vout);
+          MEM_delete(vout);
           continue;
         }
 
@@ -1108,7 +1108,7 @@ void bmo_inset_region_exec(BMesh *bm, BMOperator *op)
           }
           /* end glue */
         }
-        MEM_freeN(vout);
+        MEM_delete(vout);
       }
     }
   }
@@ -1282,7 +1282,7 @@ void bmo_inset_region_exec(BMesh *bm, BMOperator *op)
     }
 
     BLI_memarena_free(interp_arena);
-    MEM_freeN(iface_array);
+    MEM_delete(iface_array);
   }
 
   /* we could flag new edges/verts too, is it useful? */
@@ -1361,10 +1361,10 @@ void bmo_inset_region_exec(BMesh *bm, BMOperator *op)
         copy_v3_v3(v->co, varr_co[i]);
       }
     }
-    MEM_freeN(varr_co);
+    MEM_delete(varr_co);
   }
 
-  MEM_freeN(edge_info);
+  MEM_delete(edge_info);
 }
 
 /** \} */

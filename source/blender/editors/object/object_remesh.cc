@@ -354,7 +354,7 @@ static void voxel_size_edit_cancel(bContext *C, wmOperator *op)
 
   ED_region_draw_cb_exit(region->runtime->type, cd->draw_handle);
 
-  MEM_freeN(cd);
+  MEM_delete(cd);
 
   ED_workspace_status_text(C, nullptr);
 }
@@ -392,7 +392,7 @@ static wmOperatorStatus voxel_size_edit_modal(bContext *C, wmOperator *op, const
   {
     ED_region_draw_cb_exit(region->runtime->type, cd->draw_handle);
     mesh->remesh_voxel_size = cd->voxel_size;
-    MEM_freeN(cd);
+    MEM_delete(cd);
     ED_region_tag_redraw(region);
     ED_workspace_status_text(C, nullptr);
     WM_event_add_notifier(C, NC_GEOM | ND_DATA, nullptr);
@@ -730,8 +730,8 @@ static bool mesh_is_manifold_consistent(Mesh *mesh)
     }
   }
 
-  MEM_freeN(edge_faces);
-  MEM_freeN(edge_vert);
+  MEM_delete(edge_faces);
+  MEM_delete(edge_vert);
 
   return is_manifold_consistent;
 }
@@ -739,7 +739,7 @@ static bool mesh_is_manifold_consistent(Mesh *mesh)
 static void quadriflow_free_job(void *customdata)
 {
   QuadriFlowJob *qj = static_cast<QuadriFlowJob *>(customdata);
-  MEM_freeN(qj);
+  MEM_delete(qj);
 }
 
 /* called by quadriflowjob, only to check job 'stop' value */

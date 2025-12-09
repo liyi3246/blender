@@ -548,7 +548,7 @@ static bool replace_bbone_scale_rnapath(char **p_old_path)
   {
     *p_old_path = BLI_strdupcat(old_path, "x");
 
-    MEM_freeN(old_path);
+    MEM_delete(old_path);
     return true;
   }
 
@@ -1731,7 +1731,7 @@ static void update_mapping_node_fcurve_rna_path_callback(FCurve *fcurve,
   }
 
   if (fcurve->rna_path != old_fcurve_rna_path) {
-    MEM_freeN(old_fcurve_rna_path);
+    MEM_delete(old_fcurve_rna_path);
   }
 }
 
@@ -1855,7 +1855,7 @@ static void update_mapping_node_inputs_and_properties(bNodeTree *ntree)
       BKE_fcurves_id_cb(&ntree->id, [&](ID * /*id*/, FCurve *fcu) {
         update_mapping_node_fcurve_rna_path_callback(fcu, nodePath, minimumNode, maximumNode);
       });
-      MEM_freeN(nodePath);
+      MEM_delete(nodePath);
     }
   }
 
@@ -2940,7 +2940,7 @@ void do_versions_after_linking_280(FileData *fd, Main *bmain)
           return;
         }
 
-        MEM_freeN(fcu->rna_path);
+        MEM_delete(fcu->rna_path);
         fcu->rna_path = BLI_strdupn("hide_viewport", 13);
       });
     }
@@ -3326,7 +3326,7 @@ void blo_do_versions_280(FileData *fd, Library * /*lib*/, Main *bmain)
             BKE_screen_remove_unused_scredges(screen);
             BKE_screen_remove_unused_scrverts(screen);
 
-            MEM_freeN(area);
+            MEM_delete(area);
           }
         }
         /* AREA_TEMP_INFO is deprecated from now on, it should only be set for info areas

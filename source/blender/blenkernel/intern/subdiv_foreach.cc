@@ -261,8 +261,8 @@ static void subdiv_foreach_ctx_init(Subdiv *subdiv, ForeachTaskContext *ctx)
 
 static void subdiv_foreach_ctx_free(ForeachTaskContext *ctx)
 {
-  MEM_freeN(ctx->coarse_vertices_used_map);
-  MEM_freeN(ctx->coarse_edges_used_map);
+  MEM_delete(ctx->coarse_vertices_used_map);
+  MEM_delete(ctx->coarse_edges_used_map);
 }
 
 /** \} */

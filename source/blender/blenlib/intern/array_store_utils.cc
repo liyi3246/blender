@@ -55,7 +55,7 @@ void BLI_array_store_at_size_clear(BArrayStore_AtSize *bs_stride)
   }
 
   /* It's possible this table was never used. */
-  MEM_SAFE_FREE(bs_stride->stride_table);
+  MEM_SAFE_DELETE(bs_stride->stride_table);
   bs_stride->stride_table_len = 0;
 }
 

@@ -225,7 +225,7 @@ int searchbox_size_x_guess(const bContext *C, const ButtonSearchUpdateFn update_
   update_fn(C, arg, "", &items, true);
 
   /* This is lazy-initialized in #search_item_add. */
-  MEM_SAFE_FREE(items.name_prefix_offsets);
+  MEM_SAFE_DELETE(items.name_prefix_offsets);
 
   return searchbox_size_x_from_items(items);
 }
@@ -358,7 +358,7 @@ bool searchbox_apply(Button *but, ARegion *region)
     }
 
     search_but->item_active = data->items.pointers[data->active];
-    MEM_SAFE_FREE(search_but->item_active_str);
+    MEM_SAFE_DELETE(search_but->item_active_str);
     search_but->item_active_str = BLI_strdup(data->items.names[data->active]);
 
     return true;
@@ -822,18 +822,18 @@ static void searchbox_region_free_fn(ARegion *region)
 
   /* free search data */
   for (int a = 0; a < data->items.maxitem; a++) {
-    MEM_freeN(data->items.names[a]);
+    MEM_delete(data->items.names[a]);
   }
-  MEM_freeN(data->items.names);
-  MEM_freeN(data->items.pointers);
-  MEM_freeN(data->items.icons);
-  MEM_freeN(data->items.but_flags);
+  MEM_delete(data->items.names);
+  MEM_delete(data->items.pointers);
+  MEM_delete(data->items.icons);
+  MEM_delete(data->items.but_flags);
 
   if (data->items.name_prefix_offsets != nullptr) {
-    MEM_freeN(data->items.name_prefix_offsets);
+    MEM_delete(data->items.name_prefix_offsets);
   }
 
-  MEM_freeN(data);
+  MEM_delete(data);
   region->regiondata = nullptr;
 }
 
@@ -1230,10 +1230,10 @@ void button_search_refresh(ButtonSearch *but)
   }
 
   for (int i = 0; i < items->maxitem; i++) {
-    MEM_freeN(items->names[i]);
+    MEM_delete(items->names[i]);
   }
-  MEM_freeN(items->names);
-  MEM_freeN(items);
+  MEM_delete(items->names);
+  MEM_delete(items);
 }
 
 /** \} */

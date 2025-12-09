@@ -163,14 +163,14 @@ static void brush_free_data(ID *id)
     BKE_curvemapping_free(brush->gpencil_settings->curve_rand_saturation);
     BKE_curvemapping_free(brush->gpencil_settings->curve_rand_value);
 
-    MEM_SAFE_FREE(brush->gpencil_settings);
+    MEM_SAFE_DELETE(brush->gpencil_settings);
   }
   if (brush->curves_sculpt_settings != nullptr) {
     BKE_curvemapping_free(brush->curves_sculpt_settings->curve_parameter_falloff);
-    MEM_freeN(brush->curves_sculpt_settings);
+    MEM_delete(brush->curves_sculpt_settings);
   }
 
-  MEM_SAFE_FREE(brush->gradient);
+  MEM_SAFE_DELETE(brush->gradient);
 
   BKE_previewimg_free(&(brush->preview));
 }

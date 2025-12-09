@@ -348,7 +348,7 @@ void mainwindow_free(MainWindow *mw)
 
   windowdata_free(GHOST_GetWindowUserData(mw->win));
   GHOST_DisposeWindow(sys, mw->win);
-  MEM_freeN(mw);
+  MEM_delete(mw);
 }
 
 /*
@@ -634,13 +634,13 @@ void loggerwindow_free(LoggerWindow *lw)
   int i;
 
   for (i = 0; i < lw->nloglines; i++) {
-    MEM_freeN(lw->loglines[i]);
+    MEM_delete(lw->loglines[i]);
   }
-  MEM_freeN(lw->loglines);
+  MEM_delete(lw->loglines);
 
   windowdata_free(GHOST_GetWindowUserData(lw->win));
   GHOST_DisposeWindow(sys, lw->win);
-  MEM_freeN(lw);
+  MEM_delete(lw);
 }
 
 /*
@@ -817,7 +817,7 @@ void extrawindow_free(ExtraWindow *ew)
 
   windowdata_free(GHOST_GetWindowUserData(ew->win));
   GHOST_DisposeWindow(sys, ew->win);
-  MEM_freeN(ew);
+  MEM_delete(ew);
 }
 
 /*
@@ -949,7 +949,7 @@ void multitestapp_free(MultiTestApp *app)
   mainwindow_free(app->main);
   loggerwindow_free(app->logger);
   GHOST_DisposeSystem(app->sys);
-  MEM_freeN(app);
+  MEM_delete(app);
 }
 
 /***/

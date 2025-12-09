@@ -304,7 +304,7 @@ struct DynamicPaintBakeJob {
 static void dpaint_bake_free(void *customdata)
 {
   DynamicPaintBakeJob *job = static_cast<DynamicPaintBakeJob *>(customdata);
-  MEM_freeN(job);
+  MEM_delete(job);
 }
 
 static void dpaint_bake_endjob(void *customdata)

@@ -141,7 +141,7 @@ MemFileUndoData *BKE_memfile_undo_encode(Main *bmain, MemFileUndoData *mfu_prev)
 void BKE_memfile_undo_free(MemFileUndoData *mfu)
 {
   BLO_memfile_free(&mfu->memfile);
-  MEM_freeN(mfu);
+  MEM_delete(mfu);
 }
 
 /** \} */

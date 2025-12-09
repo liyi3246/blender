@@ -194,7 +194,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
   }
 
   if (vweights) {
-    MEM_freeN(vweights);
+    MEM_delete(vweights);
   }
 
   updateFaceCount(ctx, dmd, bm->totface);

@@ -208,7 +208,7 @@ static void armature_free_data(ID *id)
       BLI_freelistN(&bcoll->bones);
       ANIM_bonecoll_free(bcoll, false);
     }
-    MEM_freeN(armature->collection_array);
+    MEM_delete(armature->collection_array);
   }
   armature->collection_array = nullptr;
   armature->collection_array_num = 0;
@@ -219,7 +219,7 @@ static void armature_free_data(ID *id)
   /* free editmode data */
   if (armature->edbo) {
     BKE_armature_editbonelist_free(armature->edbo, false);
-    MEM_freeN(armature->edbo);
+    MEM_delete(armature->edbo);
     armature->edbo = nullptr;
   }
 }
@@ -590,7 +590,7 @@ void BKE_armature_editbonelist_free(ListBase *lb, const bool do_id_user)
       IDP_FreeProperty_ex(edit_bone->system_properties, do_id_user);
     }
     BLI_remlink_safe(lb, edit_bone);
-    MEM_freeN(edit_bone);
+    MEM_delete(edit_bone);
   }
 }
 
@@ -1678,7 +1678,7 @@ static void allocate_bbone_cache(bPoseChannel *pchan,
         1 + uint(segments), "bPoseChannel_Runtime::bbone_segment_boundaries");
   }
   else if (!use_boundaries) {
-    MEM_SAFE_FREE(runtime->bbone_segment_boundaries);
+    MEM_SAFE_DELETE(runtime->bbone_segment_boundaries);
   }
 }
 

@@ -157,13 +157,13 @@ static void copy_data(const ModifierData *md, ModifierData *target, const int fl
 
   if (tclmd->sim_parms) {
     if (tclmd->sim_parms->effector_weights) {
-      MEM_freeN(tclmd->sim_parms->effector_weights);
+      MEM_delete(tclmd->sim_parms->effector_weights);
     }
-    MEM_freeN(tclmd->sim_parms);
+    MEM_delete(tclmd->sim_parms);
   }
 
   if (tclmd->coll_parms) {
-    MEM_freeN(tclmd->coll_parms);
+    MEM_delete(tclmd->coll_parms);
   }
 
   BKE_ptcache_free_list(&tclmd->ptcaches);
@@ -209,12 +209,12 @@ static void free_data(ModifierData *md)
 
     if (clmd->sim_parms) {
       if (clmd->sim_parms->effector_weights) {
-        MEM_freeN(clmd->sim_parms->effector_weights);
+        MEM_delete(clmd->sim_parms->effector_weights);
       }
-      MEM_freeN(clmd->sim_parms);
+      MEM_delete(clmd->sim_parms);
     }
     if (clmd->coll_parms) {
-      MEM_freeN(clmd->coll_parms);
+      MEM_delete(clmd->coll_parms);
     }
 
     if (md->flag & eModifierFlag_SharedCaches) {
@@ -226,11 +226,11 @@ static void free_data(ModifierData *md)
     clmd->point_cache = nullptr;
 
     if (clmd->hairdata) {
-      MEM_freeN(clmd->hairdata);
+      MEM_delete(clmd->hairdata);
     }
 
     if (clmd->solver_result) {
-      MEM_freeN(clmd->solver_result);
+      MEM_delete(clmd->solver_result);
     }
   }
 }

@@ -121,7 +121,7 @@ void tracks_map_merge(TracksMap *map, MovieTracking *tracking)
         track->search_flag = old_track->search_flag;
 
         /* Copy all the rest settings back from the map to the actual tracks. */
-        MEM_freeN(old_track->markers);
+        MEM_delete(old_track->markers);
         *old_track = *track;
         old_track->markers = static_cast<MovieTrackingMarker *>(MEM_dupallocN(old_track->markers));
 
@@ -182,11 +182,11 @@ void tracks_map_free(TracksMap *map)
     BKE_tracking_track_free(&map->tracks[i]);
   }
 
-  MEM_freeN(map->tracks);
+  MEM_delete(map->tracks);
 
   BLI_spin_end(&map->spin_lock);
 
-  MEM_freeN(map);
+  MEM_delete(map);
 }
 
 /** \} */
@@ -876,7 +876,7 @@ static void accessor_release_mask_callback(libmv_CacheKey cache_key)
 {
   if (cache_key != nullptr) {
     float *mask = (float *)cache_key;
-    MEM_freeN(mask);
+    MEM_delete(mask);
   }
 }
 
@@ -911,8 +911,8 @@ void tracking_image_accessor_destroy(TrackingImageAccessor *accessor)
 {
   libmv_FrameAccessorDestroy(accessor->libmv_accessor);
   BLI_spin_end(&accessor->cache_lock);
-  MEM_freeN(accessor->tracks);
-  MEM_freeN(accessor);
+  MEM_delete(accessor->tracks);
+  MEM_delete(accessor);
 }
 
 /** \} */

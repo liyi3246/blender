@@ -1153,8 +1153,8 @@ static void math_layer_info_init(BevelParams *bp, BMesh *bm)
       }
     }
   }
-  MEM_freeN(stack);
-  MEM_freeN(in_stack);
+  MEM_delete(stack);
+  MEM_delete(in_stack);
   /* We can usually get more pleasing result if components 0 and 1
    * are the topmost and bottom-most (in z-coordinate) components,
    * so adjust component indices to make that so. */
@@ -3519,14 +3519,14 @@ static bool adjust_the_cycle_or_chain_fast(BoundVert *vstart, int np, bool iscyc
     gprod *= g[0];
     if (fabs(gprod - 1.0f) > BEVEL_EPSILON) {
       /* Fast cycle calc only works if total product is 1. */
-      MEM_freeN(g);
-      MEM_freeN(g_prod);
+      MEM_delete(g);
+      MEM_delete(g_prod);
       return false;
     }
   }
   if (gprod_sum == 0.0f) {
-    MEM_freeN(g);
-    MEM_freeN(g_prod);
+    MEM_delete(g);
+    MEM_delete(g_prod);
     return false;
   }
   float p = spec_sum / gprod_sum;
@@ -3552,8 +3552,8 @@ static bool adjust_the_cycle_or_chain_fast(BoundVert *vstart, int np, bool iscyc
     v = v->adjchain;
   } while (v && v != vstart);
 
-  MEM_freeN(g);
-  MEM_freeN(g_prod);
+  MEM_delete(g);
+  MEM_delete(g_prod);
   return true;
 }
 #endif
@@ -5399,8 +5399,8 @@ static VMesh *square_out_adj_vmesh(BevelParams *bp, BevVert *bv)
 
   vmesh_copy_equiv_verts(vm);
 
-  MEM_freeN(centerline);
-  MEM_freeN(cset);
+  MEM_delete(centerline);
+  MEM_delete(cset);
   return vm;
 }
 

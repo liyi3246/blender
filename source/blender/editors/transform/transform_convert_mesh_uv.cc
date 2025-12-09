@@ -240,7 +240,7 @@ static void uv_set_connectivity_distance(const ToolSettings *ts,
   BLI_LINKSTACK_FREE(queue);
   BLI_LINKSTACK_FREE(queue_next);
 
-  MEM_freeN(dists_prev);
+  MEM_delete(dists_prev);
 #undef TMP_LOOP_SELECT_TAG
 }
 
@@ -392,12 +392,12 @@ static void createTransUVs(bContext *C, TransInfo *t)
 
   finally:
     if (is_prop_connected) {
-      MEM_SAFE_FREE(prop_dists);
+      MEM_SAFE_DELETE(prop_dists);
     }
     if (is_island_center) {
       BM_uv_element_map_free(elementmap);
 
-      MEM_freeN(island_center);
+      MEM_delete(island_center);
     }
   }
 }

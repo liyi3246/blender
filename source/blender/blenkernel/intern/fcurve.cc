@@ -79,18 +79,18 @@ void BKE_fcurve_free(FCurve *fcu)
   }
 
   /* Free curve data. */
-  MEM_SAFE_FREE(fcu->bezt);
-  MEM_SAFE_FREE(fcu->fpt);
+  MEM_SAFE_DELETE(fcu->bezt);
+  MEM_SAFE_DELETE(fcu->fpt);
 
   /* Free RNA-path, as this were allocated when getting the path string. */
-  MEM_SAFE_FREE(fcu->rna_path);
+  MEM_SAFE_DELETE(fcu->rna_path);
 
   /* Free extra data - i.e. modifiers, and driver. */
   fcurve_free_driver(fcu);
   free_fmodifiers(&fcu->modifiers);
 
   /* Free the f-curve itself. */
-  MEM_freeN(fcu);
+  MEM_delete(fcu);
 }
 
 void BKE_fcurves_free(ListBase *list)
@@ -167,7 +167,7 @@ void BKE_fcurves_copy(ListBase *dst, ListBase *src)
 
 void BKE_fcurve_rnapath_set(FCurve &fcu, blender::StringRef rna_path)
 {
-  MEM_SAFE_FREE(fcu.rna_path);
+  MEM_SAFE_DELETE(fcu.rna_path);
   fcu.rna_path = BLI_strdupn(rna_path.data(), rna_path.size());
 }
 
@@ -992,10 +992,10 @@ void fcurve_store_samples(FCurve *fcu, void *data, int start, int end, FcuSample
 
   /* Free any existing sample/keyframe data on curve. */
   if (fcu->bezt) {
-    MEM_freeN(fcu->bezt);
+    MEM_delete(fcu->bezt);
   }
   if (fcu->fpt) {
-    MEM_freeN(fcu->fpt);
+    MEM_delete(fcu->fpt);
   }
 
   /* Store the samples. */
@@ -1035,7 +1035,7 @@ void fcurve_samples_to_keyframes(FCurve *fcu, const int start, const int end)
 
   /* Free any existing sample/keyframe data on the curve. */
   if (fcu->bezt) {
-    MEM_freeN(fcu->bezt);
+    MEM_delete(fcu->bezt);
   }
 
   FPoint *fpt = fcu->fpt;
@@ -1075,7 +1075,7 @@ void fcurve_samples_to_keyframes(FCurve *fcu, const int start, const int end)
     bezt->vec[1][1] = fpt->vec[1];
   }
 
-  MEM_SAFE_FREE(fcu->fpt);
+  MEM_SAFE_DELETE(fcu->fpt);
 
   /* Not strictly needed since we use linear interpolation, but better be consistent here. */
   BKE_fcurve_handles_recalc(fcu);
@@ -1527,7 +1527,7 @@ static void berekeny(float f1, float f2, float f3, float f4, float *o, int b)
 
 static void fcurve_bezt_free(FCurve *fcu)
 {
-  MEM_SAFE_FREE(fcu->bezt);
+  MEM_SAFE_DELETE(fcu->bezt);
   fcu->totvert = 0;
 }
 

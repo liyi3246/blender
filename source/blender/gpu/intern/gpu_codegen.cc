@@ -133,7 +133,7 @@ GPUCodegen::GPUCodegen(GPUMaterial *mat_, GPUNodeGraph *graph_, const char *debu
 
 GPUCodegen::~GPUCodegen()
 {
-  MEM_SAFE_FREE(cryptomatte_input_);
+  MEM_SAFE_DELETE(cryptomatte_input_);
   MEM_delete(create_info);
   BLI_freelistN(&ubo_inputs_);
 };

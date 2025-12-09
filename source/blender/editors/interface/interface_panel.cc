@@ -438,7 +438,7 @@ static void reorder_instanced_panel_list(bContext *C, ARegion *region, Panel *dr
     }
   }
 
-  MEM_freeN(panel_sort);
+  MEM_delete(panel_sort);
 
   if (move_to_index == start_index) {
     /* In this case, the reorder was not changed, so don't do any updates or call the callback. */
@@ -858,7 +858,7 @@ void panel_end(Panel *panel, int width, int height)
 
 void panel_drawname_set(Panel *panel, StringRef name)
 {
-  MEM_SAFE_FREE(panel->drawname);
+  MEM_SAFE_DELETE(panel->drawname);
   panel->drawname = BLI_strdupn(name.data(), name.size());
 }
 
@@ -1909,7 +1909,7 @@ static bool uiAlignPanelStep(ARegion *region, const float factor, const bool dra
     }
   }
 
-  MEM_freeN(panel_sort);
+  MEM_delete(panel_sort);
 
   return changed;
 }
@@ -2128,7 +2128,7 @@ struct PanelDragCollapseHandle {
 static void ui_panel_drag_collapse_handler_remove(bContext * /*C*/, void *userdata)
 {
   PanelDragCollapseHandle *dragcol_data = static_cast<PanelDragCollapseHandle *>(userdata);
-  MEM_freeN(dragcol_data);
+  MEM_delete(dragcol_data);
 }
 
 static void ui_panel_drag_collapse(const bContext *C,
@@ -2445,7 +2445,7 @@ static void ui_panel_category_active_set(ARegion *region, const char *idname, bo
               &region->runtime->type->paneltypes, pc_act->idname, offsetof(PanelType, category)))
       {
         BLI_remlink(lb, pc_act);
-        MEM_freeN(pc_act);
+        MEM_delete(pc_act);
       }
     }
   }
@@ -2912,7 +2912,7 @@ static void panel_activate_state(const bContext *C, Panel *panel, const HandlePa
       data->animtimer = nullptr;
     }
 
-    MEM_freeN(data);
+    MEM_delete(data);
     panel->activedata = nullptr;
 
     WM_event_remove_ui_handler(

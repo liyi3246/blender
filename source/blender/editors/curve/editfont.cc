@@ -472,7 +472,7 @@ static void font_select_update_primary_clipboard(Object *obedit)
     return;
   }
   WM_clipboard_text_set(buf, true);
-  MEM_freeN(buf);
+  MEM_delete(buf);
 }
 
 /** \} */
@@ -546,7 +546,7 @@ static bool font_paste_utf8(bContext *C, const char *str, const size_t str_len)
 
   retval = font_paste_wchar(obedit, mem, tmplen, nullptr);
 
-  MEM_freeN(mem);
+  MEM_delete(mem);
 
   return retval;
 }
@@ -603,7 +603,7 @@ static wmOperatorStatus paste_from_file(bContext *C, ReportList *reports, const 
     retval = OPERATOR_CANCELLED;
   }
 
-  MEM_freeN(strp);
+  MEM_delete(strp);
 
   return retval;
 }
@@ -879,10 +879,10 @@ static void txt_add_object(bContext *C,
   }
 
   if (cu->str) {
-    MEM_freeN(cu->str);
+    MEM_delete(cu->str);
   }
   if (cu->strinfo) {
-    MEM_freeN(cu->strinfo);
+    MEM_delete(cu->strinfo);
   }
 
   cu->str = MEM_malloc_arrayN<char>(nbytes + 4, "str");
@@ -1139,7 +1139,7 @@ static void copy_selection(Object *obedit)
     if (buf) {
       BLI_str_utf32_as_utf8(buf, text_buf, len_utf8 + 1);
       WM_clipboard_text_set(buf, false);
-      MEM_freeN(buf);
+      MEM_delete(buf);
     }
   }
 }
@@ -1255,7 +1255,7 @@ static wmOperatorStatus paste_text_exec(bContext *C, wmOperator *op)
     clipboard_vfont.buf = MEM_malloc_arrayN<char>(len_utf8 + 1, __func__);
 
     if (clipboard_vfont.buf == nullptr) {
-      MEM_freeN(clipboard_system.buf);
+      MEM_delete(clipboard_system.buf);
       return OPERATOR_CANCELLED;
     }
 
@@ -1287,10 +1287,10 @@ static wmOperatorStatus paste_text_exec(bContext *C, wmOperator *op)
 
   /* cleanup */
   if (clipboard_vfont.buf) {
-    MEM_freeN(clipboard_vfont.buf);
+    MEM_delete(clipboard_vfont.buf);
   }
 
-  MEM_freeN(clipboard_system.buf);
+  MEM_delete(clipboard_system.buf);
 
   return retval;
 }
@@ -1904,7 +1904,7 @@ static wmOperatorStatus insert_text_exec(bContext *C, wmOperator *op)
     insert_into_textbuf(obedit, inserted_text[a]);
   }
 
-  MEM_freeN(inserted_text);
+  MEM_delete(inserted_text);
 
   kill_selection(obedit, len);
   text_update_edited(C, obedit, FO_EDIT);
@@ -2306,7 +2306,7 @@ void ED_curve_editfont_load(Object *obedit)
 
   /* Free the old curve string */
   if (cu->str) {
-    MEM_freeN(cu->str);
+    MEM_delete(cu->str);
   }
 
   /* Calculate the actual string length in UTF8 variable characters. */
@@ -2320,7 +2320,7 @@ void ED_curve_editfont_load(Object *obedit)
   BLI_str_utf32_as_utf8(cu->str, ef->textbuf, cu->len + 1);
 
   if (cu->strinfo) {
-    MEM_freeN(cu->strinfo);
+    MEM_delete(cu->strinfo);
   }
   cu->strinfo = MEM_calloc_arrayN<CharInfo>((cu->len_char32 + 4), "texteditinfo");
   memcpy(cu->strinfo, ef->textbufinfo, cu->len_char32 * sizeof(CharInfo));

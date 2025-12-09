@@ -64,7 +64,7 @@ static void test_lattice_deform(LatticeDeformTestContext *ctx, int32_t num_items
 static void test_lattice_deform_free(LatticeDeformTestContext *ctx)
 {
   BKE_lattice_deform_data_destroy(ctx->ldd);
-  MEM_freeN(ctx->coords);
+  MEM_delete(ctx->coords);
   IDType_ID_LT.free_data(&ctx->lattice.id);
   IDType_ID_OB.free_data(&ctx->ob_lattice.id);
   IDType_ID_OB.free_data(&ctx->ob_mesh.id);

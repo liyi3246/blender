@@ -285,7 +285,7 @@ void BKE_main_idmap_destroy(IDNameLib_Map *id_map)
   BLI_assert(id_map->type_maps_keys_pool == nullptr);
 
   MEM_delete(id_map->valid_id_pointers);
-  MEM_freeN(id_map);
+  MEM_delete(id_map);
 }
 
 /** \} */

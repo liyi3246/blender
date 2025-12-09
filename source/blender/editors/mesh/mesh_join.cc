@@ -576,7 +576,7 @@ wmOperatorStatus join_objects_exec(bContext *C, wmOperator *op)
                                        corner_ranges.total_size());
   BKE_mesh_copy_parameters_for_eval(dst_mesh, active_mesh);
   BLI_freelistN(&dst_mesh->vertex_group_names);
-  MEM_SAFE_FREE(dst_mesh->mat);
+  MEM_SAFE_DELETE(dst_mesh->mat);
   dst_mesh->totcol = 0;
 
   /* Inverse transform for all selected meshes in this object,
@@ -710,9 +710,9 @@ wmOperatorStatus join_objects_exec(bContext *C, wmOperator *op)
       id_us_min(&ma->id);
     }
   }
-  MEM_SAFE_FREE(active_object->mat);
-  MEM_SAFE_FREE(active_object->matbits);
-  MEM_SAFE_FREE(active_mesh->mat);
+  MEM_SAFE_DELETE(active_object->mat);
+  MEM_SAFE_DELETE(active_object->matbits);
+  MEM_SAFE_DELETE(active_mesh->mat);
 
   /* If the object had no slots, don't add an empty one. */
   if (active_object->totcol == 0 && materials.size() == 1 && materials[0] == nullptr) {

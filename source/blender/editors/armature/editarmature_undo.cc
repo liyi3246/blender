@@ -293,7 +293,7 @@ static void armature_undosys_step_free(UndoStep *us_p)
     ArmatureUndoStep_Elem *elem = &us->elems[i];
     undoarm_free_data(&elem->data);
   }
-  MEM_freeN(us->elems);
+  MEM_delete(us->elems);
 }
 
 static void armature_undosys_foreach_ID_ref(UndoStep *us_p,

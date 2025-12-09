@@ -112,7 +112,7 @@ static void template_recent_files_tooltip_func(bContext & /*C*/,
     BlendThumbnail *data = BLO_thumbnail_from_file(path);
     thumb = BKE_main_thumbnail_to_imbuf(nullptr, data);
     if (data) {
-      MEM_freeN(data);
+      MEM_delete(data);
     }
   }
 

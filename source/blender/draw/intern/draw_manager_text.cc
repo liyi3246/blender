@@ -85,7 +85,7 @@ void DRW_text_cache_destroy(DRWTextStore *dt)
     return;
   }
   BLI_memiter_destroy(dt->cache_strings);
-  MEM_freeN(dt);
+  MEM_delete(dt);
 }
 
 void DRW_text_cache_add(DRWTextStore *dt,

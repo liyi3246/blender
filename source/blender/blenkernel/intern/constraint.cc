@@ -247,7 +247,7 @@ void BKE_constraints_clear_evalob(bConstraintOb *cob)
   }
 
   /* Free temporary struct. */
-  MEM_freeN(cob);
+  MEM_delete(cob);
 }
 
 /* -------------- Space-Conversion API -------------- */
@@ -4569,7 +4569,7 @@ static void splineik_free(bConstraint *con)
   bSplineIKConstraint *data = static_cast<bSplineIKConstraint *>(con->data);
 
   /* binding array */
-  MEM_SAFE_FREE(data->points);
+  MEM_SAFE_DELETE(data->points);
 }
 
 static void splineik_copy(bConstraint *con, bConstraint *srccon)
@@ -5527,7 +5527,7 @@ static const blender::bke::GeometryComponent *find_source_component(
 static void geometry_attribute_free_data(bConstraint *con)
 {
   bGeometryAttributeConstraint *data = static_cast<bGeometryAttributeConstraint *>(con->data);
-  MEM_SAFE_FREE(data->attribute_name);
+  MEM_SAFE_DELETE(data->attribute_name);
 }
 
 static void geometry_attribute_id_looper(bConstraint *con, ConstraintIDFunc func, void *userdata)
@@ -6577,7 +6577,7 @@ void BKE_constraint_target_matrix_get(Depsgraph *depsgraph,
     if (cti->flush_constraint_targets) {
       cti->flush_constraint_targets(con, &targets, true);
     }
-    MEM_freeN(cob);
+    MEM_delete(cob);
   }
   else {
     /* invalid constraint - perhaps... */

@@ -189,8 +189,8 @@ static void initialize_posetree(Object * /*ob*/, bPoseChannel *pchan_tip)
         tree->parent = MEM_calloc_arrayN<int>(newsize, "ik tree parent");
         memcpy(tree->pchan, oldchan, sizeof(void *) * tree->totchannel);
         memcpy(tree->parent, oldparent, sizeof(int) * tree->totchannel);
-        MEM_freeN(oldchan);
-        MEM_freeN(oldparent);
+        MEM_delete(oldchan);
+        MEM_delete(oldparent);
 
         /* add new pose channels at the end, in reverse order */
         for (a = 0; a < segcount; a++) {
@@ -566,9 +566,9 @@ static void execute_posetree(Depsgraph *depsgraph, Scene *scene, Object *ob, Pos
     IK_FreeSegment(iktree[a]);
   }
 
-  MEM_freeN(iktree);
+  MEM_delete(iktree);
   if (ikstretch) {
-    MEM_freeN(ikstretch);
+    MEM_delete(ikstretch);
   }
 }
 
@@ -576,15 +576,15 @@ static void free_posetree(PoseTree *tree)
 {
   BLI_freelistN(&tree->targets);
   if (tree->pchan) {
-    MEM_freeN(tree->pchan);
+    MEM_delete(tree->pchan);
   }
   if (tree->parent) {
-    MEM_freeN(tree->parent);
+    MEM_delete(tree->parent);
   }
   if (tree->basis_change) {
-    MEM_freeN(tree->basis_change);
+    MEM_delete(tree->basis_change);
   }
-  MEM_freeN(tree);
+  MEM_delete(tree);
 }
 
 /* ------------------------------

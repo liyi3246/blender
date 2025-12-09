@@ -478,7 +478,7 @@ static void do_versions_sequencer_speed_effect_recursive(Scene *scene, const Lis
           }
           if (substr) {
             char *new_path = BLI_string_replaceN(fcu->rna_path, "speed_factor", substr);
-            MEM_freeN(fcu->rna_path);
+            MEM_delete(fcu->rna_path);
             fcu->rna_path = new_path;
           }
         }
@@ -641,10 +641,10 @@ static void strip_speed_factor_fix_rna_path(Strip *strip, ListBase *fcurves)
   char *path = BLI_sprintfN("sequence_editor.sequences_all[\"%s\"].pitch", name_esc);
   FCurve *fcu = BKE_fcurve_find(fcurves, path, 0);
   if (fcu != nullptr) {
-    MEM_freeN(fcu->rna_path);
+    MEM_delete(fcu->rna_path);
     fcu->rna_path = BLI_sprintfN("sequence_editor.sequences_all[\"%s\"].speed_factor", name_esc);
   }
-  MEM_freeN(path);
+  MEM_delete(path);
 }
 
 static bool version_fix_seq_meta_range(Strip *strip, void *user_data)
@@ -1427,7 +1427,7 @@ static bool replace_bbone_len_scale_rnapath(char **p_old_path, int *p_index)
     }
     else {
       *p_old_path = BLI_sprintfN("%s[%d]", old_path, index);
-      MEM_freeN(old_path);
+      MEM_delete(old_path);
     }
 
     return true;
@@ -2118,7 +2118,7 @@ static void version_liboverride_nla_frame_start_end(ID *id, AnimData *adt)
       version_liboverride_nla_strip_frame_start_end(liboverride, rna_path_track, strip);
     }
 
-    MEM_freeN(rna_path_track);
+    MEM_delete(rna_path_track);
   }
 }
 

@@ -119,7 +119,7 @@ void IMB_flipy(ImBuf *ibuf)
       top += x_size;
     }
 
-    MEM_freeN(line);
+    MEM_delete(line);
   }
 
   if (ibuf->float_buffer.data) {
@@ -144,7 +144,7 @@ void IMB_flipy(ImBuf *ibuf)
       topf += 4 * x_size;
     }
 
-    MEM_freeN(linef);
+    MEM_delete(linef);
   }
 }
 

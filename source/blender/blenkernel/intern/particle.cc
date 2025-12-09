@@ -145,7 +145,7 @@ static void particle_settings_free_data(ID *id)
   ParticleSettings *particle_settings = (ParticleSettings *)id;
 
   for (int a = 0; a < MAX_MTEX; a++) {
-    MEM_SAFE_FREE(particle_settings->mtex[a]);
+    MEM_SAFE_DELETE(particle_settings->mtex[a]);
   }
 
   if (particle_settings->clumpcurve) {
@@ -161,7 +161,7 @@ static void particle_settings_free_data(ID *id)
   BKE_partdeflect_free(particle_settings->pd);
   BKE_partdeflect_free(particle_settings->pd2);
 
-  MEM_SAFE_FREE(particle_settings->effector_weights);
+  MEM_SAFE_DELETE(particle_settings->effector_weights);
 
   BLI_freelistN(&particle_settings->instance_weights);
 
@@ -522,11 +522,11 @@ static ParticleCacheKey **psys_alloc_path_cache_buffers(ListBase *bufs, int tot,
 static void psys_free_path_cache_buffers(ParticleCacheKey **cache, ListBase *bufs)
 {
   if (cache) {
-    MEM_freeN(cache);
+    MEM_delete(cache);
   }
 
   LISTBASE_FOREACH (LinkData *, buf, bufs) {
-    MEM_freeN((ParticleCacheKey *)buf->data);
+    MEM_delete((ParticleCacheKey *)buf->data);
   }
   BLI_freelistN(bufs);
 }
@@ -839,7 +839,7 @@ int psys_uses_gravity(ParticleSimulationData *sim)
 static void fluid_free_settings(SPHFluidSettings *fluid)
 {
   if (fluid) {
-    MEM_freeN(fluid);
+    MEM_delete(fluid);
   }
 }
 
@@ -849,7 +849,7 @@ void free_hair(Object *object, ParticleSystem *psys, int dynamics)
 
   LOOP_PARTICLES
   {
-    MEM_SAFE_FREE(pa->hair);
+    MEM_SAFE_DELETE(pa->hair);
     pa->totkey = 0;
   }
 
@@ -887,7 +887,7 @@ void free_keyed_keys(ParticleSystem *psys)
   }
 
   if (psys->particles && psys->particles->keys) {
-    MEM_freeN(psys->particles->keys);
+    MEM_delete(psys->particles->keys);
 
     LOOP_PARTICLES
     {
@@ -922,7 +922,7 @@ void psys_free_path_cache(ParticleSystem *psys, PTCacheEdit *edit)
 void psys_free_children(ParticleSystem *psys)
 {
   if (psys->child) {
-    MEM_freeN(psys->child);
+    MEM_delete(psys->child);
     psys->child = nullptr;
     psys->totchild = 0;
   }
@@ -941,20 +941,20 @@ void psys_free_particles(ParticleSystem *psys)
       LOOP_PARTICLES
       {
         if (pa->hair) {
-          MEM_freeN(pa->hair);
+          MEM_delete(pa->hair);
         }
       }
     }
 
     if (psys->particles->keys) {
-      MEM_freeN(psys->particles->keys);
+      MEM_delete(psys->particles->keys);
     }
 
     if (psys->particles->boid) {
-      MEM_freeN(psys->particles->boid);
+      MEM_delete(psys->particles->boid);
     }
 
-    MEM_freeN(psys->particles);
+    MEM_delete(psys->particles);
     psys->particles = nullptr;
     psys->totpart = 0;
   }
@@ -962,13 +962,13 @@ void psys_free_particles(ParticleSystem *psys)
 void psys_free_pdd(ParticleSystem *psys)
 {
   if (psys->pdd) {
-    MEM_SAFE_FREE(psys->pdd->cdata);
+    MEM_SAFE_DELETE(psys->pdd->cdata);
 
-    MEM_SAFE_FREE(psys->pdd->vdata);
+    MEM_SAFE_DELETE(psys->pdd->vdata);
 
-    MEM_SAFE_FREE(psys->pdd->ndata);
+    MEM_SAFE_DELETE(psys->pdd->ndata);
 
-    MEM_SAFE_FREE(psys->pdd->vedata);
+    MEM_SAFE_DELETE(psys->pdd->vedata);
 
     psys->pdd->totpoint = 0;
     psys->pdd->totpart = 0;
@@ -1005,7 +1005,7 @@ void psys_free(Object *ob, ParticleSystem *psys)
     }
 
     if (psys->child) {
-      MEM_freeN(psys->child);
+      MEM_delete(psys->child);
       psys->child = nullptr;
       psys->totchild = 0;
     }
@@ -1037,19 +1037,19 @@ void psys_free(Object *ob, ParticleSystem *psys)
     blender::kdtree_3d_free(psys->tree);
 
     if (psys->fluid_springs) {
-      MEM_freeN(psys->fluid_springs);
+      MEM_delete(psys->fluid_springs);
     }
 
     BKE_effectors_free(psys->effectors);
 
     if (psys->pdd) {
       psys_free_pdd(psys);
-      MEM_freeN(psys->pdd);
+      MEM_delete(psys->pdd);
     }
 
     BKE_particle_batch_cache_free(psys);
 
-    MEM_freeN(psys);
+    MEM_delete(psys);
   }
 }
 
@@ -3469,11 +3469,11 @@ void psys_cache_paths(ParticleSimulationData *sim, float cfra, const bool use_re
   psys_sim_data_free(sim);
 
   if (vg_effector) {
-    MEM_freeN(vg_effector);
+    MEM_delete(vg_effector);
   }
 
   if (vg_length) {
-    MEM_freeN(vg_length);
+    MEM_delete(vg_length);
   }
 }
 
@@ -5454,7 +5454,7 @@ void BKE_particle_system_blend_read_after_liblink(BlendLibReader * /*reader*/,
       BKE_modifier_free((ModifierData *)psmd);
 
       BLI_remlink(particles, psys);
-      MEM_freeN(psys);
+      MEM_delete(psys);
     }
   }
 }

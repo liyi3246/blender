@@ -79,7 +79,7 @@ static void copy_data(const ModifierData *md, ModifierData *target, const int fl
 static void freeBind(CorrectiveSmoothModifierData *csmd)
 {
   blender::implicit_sharing::free_shared_data(&csmd->bind_coords, &csmd->bind_coords_sharing_info);
-  MEM_SAFE_FREE(csmd->delta_cache.deltas);
+  MEM_SAFE_DELETE(csmd->delta_cache.deltas);
 
   csmd->bind_coords_num = 0;
 }
@@ -144,7 +144,7 @@ static void mesh_get_boundaries(Mesh *mesh, float *smooth_weights)
     }
   }
 
-  MEM_freeN(boundaries);
+  MEM_delete(boundaries);
 }
 
 /* -------------------------------------------------------------------- */
@@ -221,8 +221,8 @@ static void smooth_iter__simple(CorrectiveSmoothModifierData *csmd,
     }
   }
 
-  MEM_freeN(vertex_edge_count_div);
-  MEM_freeN(smooth_data);
+  MEM_delete(vertex_edge_count_div);
+  MEM_delete(smooth_data);
 }
 
 /* -------------------------------------------------------------------- */
@@ -318,8 +318,8 @@ static void smooth_iter__length_weight(CorrectiveSmoothModifierData *csmd,
     }
   }
 
-  MEM_freeN(vertex_edge_count);
-  MEM_freeN(smooth_data);
+  MEM_delete(vertex_edge_count);
+  MEM_delete(smooth_data);
 }
 
 static void smooth_iter(CorrectiveSmoothModifierData *csmd,
@@ -371,7 +371,7 @@ static void smooth_verts(CorrectiveSmoothModifierData *csmd,
   smooth_iter(csmd, mesh, vertexCos, smooth_weights, uint(csmd->repeat));
 
   if (smooth_weights) {
-    MEM_freeN(smooth_weights);
+    MEM_delete(smooth_weights);
   }
 }
 
@@ -515,7 +515,7 @@ static void calc_deltas(CorrectiveSmoothModifierData *csmd,
                                                                  __func__);
 
   if (csmd->delta_cache.deltas_num != uint(corner_verts.size())) {
-    MEM_SAFE_FREE(csmd->delta_cache.deltas);
+    MEM_SAFE_DELETE(csmd->delta_cache.deltas);
   }
 
   /* allocate deltas if they have not yet been allocated, otherwise we will just write over them */
@@ -542,7 +542,7 @@ static void calc_deltas(CorrectiveSmoothModifierData *csmd,
     mul_v3_m3v3(csmd->delta_cache.deltas[l_index], imat, delta);
   }
 
-  MEM_SAFE_FREE(tangent_spaces);
+  MEM_SAFE_DELETE(tangent_spaces);
 }
 
 static void correctivesmooth_modifier_do(ModifierData *md,
@@ -716,9 +716,9 @@ static void correctivesmooth_modifier_do(ModifierData *md,
       madd_v3_v3fl(vertexCos[v_index], delta, scale);
     }
 
-    MEM_freeN(tangent_spaces);
-    MEM_freeN(tangent_weights);
-    MEM_freeN(tangent_weights_per_vertex);
+    MEM_delete(tangent_spaces);
+    MEM_delete(tangent_weights);
+    MEM_delete(tangent_weights_per_vertex);
   }
 
 #ifdef DEBUG_TIME
@@ -729,7 +729,7 @@ static void correctivesmooth_modifier_do(ModifierData *md,
 
   /* when the modifier fails to execute */
 error:
-  MEM_SAFE_FREE(csmd->delta_cache.deltas);
+  MEM_SAFE_DELETE(csmd->delta_cache.deltas);
   csmd->delta_cache.deltas_num = 0;
 }
 

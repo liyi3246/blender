@@ -101,7 +101,7 @@ static StripData *strip_data_alloc(StripType type)
 static void strip_data_free(StripData *data)
 {
   if (data->stripdata) {
-    MEM_freeN(data->stripdata);
+    MEM_delete(data->stripdata);
   }
 
   if (data->proxy) {
@@ -109,16 +109,16 @@ static void strip_data_free(StripData *data)
       MOV_close(data->proxy->anim);
     }
 
-    MEM_freeN(data->proxy);
+    MEM_delete(data->proxy);
   }
   if (data->crop) {
-    MEM_freeN(data->crop);
+    MEM_delete(data->crop);
   }
   if (data->transform) {
-    MEM_freeN(data->transform);
+    MEM_delete(data->transform);
   }
 
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 Strip *strip_alloc(ListBase *lb, int timeline_frame, int channel, StripType type)
@@ -192,7 +192,7 @@ static void seq_strip_free_ex(Scene *scene,
   }
 
   if (strip->stereo3d_format) {
-    MEM_freeN(strip->stereo3d_format);
+    MEM_delete(strip->stereo3d_format);
   }
 
   /* clipboard has no scene and will never have a sound handle or be active
@@ -212,11 +212,11 @@ static void seq_strip_free_ex(Scene *scene,
 
   if (strip->prop) {
     IDP_FreePropertyContent_ex(strip->prop, do_id_user);
-    MEM_freeN(strip->prop);
+    MEM_delete(strip->prop);
   }
   if (strip->system_properties) {
     IDP_FreePropertyContent_ex(strip->system_properties, do_id_user);
-    MEM_freeN(strip->system_properties);
+    MEM_delete(strip->system_properties);
   }
 
   /* free modifiers */
@@ -244,13 +244,13 @@ static void seq_strip_free_ex(Scene *scene,
   }
 
   if (strip->retiming_keys != nullptr) {
-    MEM_freeN(strip->retiming_keys);
+    MEM_delete(strip->retiming_keys);
     strip->retiming_keys = nullptr;
     strip->retiming_keys_num = 0;
   }
 
   MEM_SAFE_DELETE(strip->runtime);
-  MEM_freeN(strip);
+  MEM_delete(strip);
 }
 
 void strip_free(Scene *scene, Strip *strip)
@@ -312,7 +312,7 @@ void editing_free(Scene *scene, const bool do_id_user)
   preview_cache_destroy(scene);
   channels_free(&ed->channels);
 
-  MEM_freeN(ed);
+  MEM_delete(ed);
 
   scene->ed = nullptr;
 }
@@ -370,7 +370,7 @@ SequencerToolSettings *tool_settings_ensure(Scene *scene)
 
 void tool_settings_free(SequencerToolSettings *tool_settings)
 {
-  MEM_freeN(tool_settings);
+  MEM_delete(tool_settings);
 }
 
 eSeqImageFitMethod tool_settings_fit_method_get(Scene *scene)
@@ -472,7 +472,7 @@ Strip *meta_stack_pop(Editing *ed)
   Strip *meta_parent = ms->parent_strip;
   ed->current_meta_strip = ms->old_strip;
   BLI_remlink(&ed->metastack, ms);
-  MEM_freeN(ms);
+  MEM_delete(ms);
   return meta_parent;
 }
 

@@ -1467,11 +1467,11 @@ LightProbeGridCacheFrame *IrradianceBake::read_result_packed()
         cache_frame->baking.validity[i]);
   }
 
-  MEM_SAFE_FREE(cache_frame->baking.L0);
-  MEM_SAFE_FREE(cache_frame->baking.L1_a);
-  MEM_SAFE_FREE(cache_frame->baking.L1_b);
-  MEM_SAFE_FREE(cache_frame->baking.L1_c);
-  MEM_SAFE_FREE(cache_frame->baking.validity);
+  MEM_SAFE_DELETE(cache_frame->baking.L0);
+  MEM_SAFE_DELETE(cache_frame->baking.L1_a);
+  MEM_SAFE_DELETE(cache_frame->baking.L1_b);
+  MEM_SAFE_DELETE(cache_frame->baking.L1_c);
+  MEM_SAFE_DELETE(cache_frame->baking.validity);
 
   return cache_frame;
 }

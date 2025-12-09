@@ -87,7 +87,7 @@ static bool graph_panel_context(const bContext *C, bAnimListElem **ale, FCurve *
     *ale = elem;
   }
   else {
-    MEM_freeN(elem);
+    MEM_delete(elem);
   }
 
   return true;
@@ -237,7 +237,7 @@ static void graph_panel_properties(const bContext *C, Panel *panel)
   blender::ui::Layout &smooth_col = layout.column(true);
   smooth_col.prop(&fcu_ptr, "auto_smoothing", UI_ITEM_NONE, IFACE_("Handle Smoothing"), ICON_NONE);
 
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 /** \} */
@@ -589,7 +589,7 @@ static void graph_panel_key_properties(const bContext *C, Panel *panel)
     }
   }
 
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 /** \} */
@@ -922,7 +922,7 @@ static void graph_panel_drivers_header(const bContext *C, Panel *panel)
   }
 
   graph_draw_driven_property_enabled_btn(*panel->layout, ale->id, fcu, IFACE_("Driver"));
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 static void graph_draw_driven_property_panel(blender::ui::Layout &layout, ID *id, FCurve *fcu)
@@ -1244,7 +1244,7 @@ static void graph_panel_driven_property(const bContext *C, Panel *panel)
 
   graph_draw_driven_property_panel(*panel->layout, ale->id, fcu);
 
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 /* driver settings for active F-Curve
@@ -1262,7 +1262,7 @@ static void graph_panel_drivers(const bContext *C, Panel *panel)
   graph_draw_driver_settings_panel(*panel->layout, ale->id, fcu, false);
 
   /* cleanup */
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 /* ----------------------------------------------------------------- */
@@ -1391,7 +1391,7 @@ static void graph_panel_modifiers(const bContext *C, Panel *panel)
 
   ANIM_fmodifier_panels(C, ale->fcurve_owner_id, &fcu->modifiers, graph_fmodifier_panel_id);
 
-  MEM_freeN(ale);
+  MEM_delete(ale);
 }
 
 /** \} */

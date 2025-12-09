@@ -262,7 +262,7 @@ void init_session_data(const ToolSettings &ts, Object &ob)
       }
     }
     else {
-      MEM_SAFE_FREE(ss.mode.wpaint.alpha_weight);
+      MEM_SAFE_DELETE(ss.mode.wpaint.alpha_weight);
       if (!ss.mode.wpaint.dvert_prev.is_empty()) {
         BKE_defvert_array_free_elems(ss.mode.wpaint.dvert_prev.data(),
                                      ss.mode.wpaint.dvert_prev.size());

@@ -3412,7 +3412,7 @@ static wmOperatorStatus sequencer_change_path_exec(bContext *C, wmOperator *op)
     STRNCPY(strip->data->dirpath, directory);
 
     if (strip->data->stripdata) {
-      MEM_freeN(strip->data->stripdata);
+      MEM_delete(strip->data->stripdata);
     }
     strip->data->stripdata = se = MEM_calloc_arrayN<StripElem>(len, "stripelem");
 
@@ -3732,7 +3732,7 @@ static wmOperatorStatus sequencer_export_subtitles_exec(bContext *C, wmOperator 
             data->text_ptr);
 
     strip_next = static_cast<Strip *>(strip->next);
-    MEM_freeN(strip);
+    MEM_delete(strip);
   }
 
   fclose(file);

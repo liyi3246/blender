@@ -254,11 +254,11 @@ void BKE_lib_override_library_free(IDOverrideLibrary **liboverride, const bool d
     if ((*liboverride)->runtime->rna_path_to_override_properties != nullptr) {
       BLI_ghash_free((*liboverride)->runtime->rna_path_to_override_properties, nullptr, nullptr);
     }
-    MEM_SAFE_FREE((*liboverride)->runtime);
+    MEM_SAFE_DELETE((*liboverride)->runtime);
   }
 
   BKE_lib_override_library_clear(*liboverride, do_id_user);
-  MEM_freeN(*liboverride);
+  MEM_delete(*liboverride);
   *liboverride = nullptr;
 }
 
@@ -3688,7 +3688,7 @@ static bool lib_override_library_main_resync_on_library_indirect_level(
   BKE_main_id_tag_all(bmain, ID_TAG_DOIT, false);
 
   for (LinkNodePair *pair : id_roots.values()) {
-    MEM_freeN(pair);
+    MEM_delete(pair);
   }
 
   /* In some fairly rare (and degenerate) cases, some root ID from other liboverrides may have been
@@ -4070,7 +4070,7 @@ void lib_override_library_property_clear(IDOverrideLibraryProperty *op)
 {
   BLI_assert(op->rna_path != nullptr);
 
-  MEM_freeN(op->rna_path);
+  MEM_delete(op->rna_path);
 
   LISTBASE_FOREACH (IDOverrideLibraryPropertyOperation *, opop, &op->operations) {
     lib_override_library_property_operation_clear(opop);
@@ -4092,7 +4092,7 @@ bool BKE_lib_override_library_property_rna_path_change(IDOverrideLibrary *libove
   }
 
   /* Switch over the RNA path. */
-  MEM_SAFE_FREE(liboverride_property->rna_path);
+  MEM_SAFE_DELETE(liboverride_property->rna_path);
   liboverride_property->rna_path = BLI_strdup(new_rna_path);
 
   /* Put property back into the lookup mapping, using the new RNA path. */
@@ -4356,10 +4356,10 @@ void lib_override_library_property_operation_copy(IDOverrideLibraryPropertyOpera
 void lib_override_library_property_operation_clear(IDOverrideLibraryPropertyOperation *opop)
 {
   if (opop->subitem_reference_name) {
-    MEM_freeN(opop->subitem_reference_name);
+    MEM_delete(opop->subitem_reference_name);
   }
   if (opop->subitem_local_name) {
-    MEM_freeN(opop->subitem_local_name);
+    MEM_delete(opop->subitem_local_name);
   }
 }
 

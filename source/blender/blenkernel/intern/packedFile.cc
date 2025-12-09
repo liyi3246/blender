@@ -184,7 +184,7 @@ void BKE_packedfile_free(PackedFile *pf)
     BLI_assert(pf->sharing_info != nullptr);
 
     pf->sharing_info->remove_user_and_delete_if_last();
-    MEM_freeN(pf);
+    MEM_delete(pf);
   }
   else {
     printf("%s: Trying to free a nullptr pointer\n", __func__);
@@ -653,7 +653,7 @@ int BKE_packedfile_unpack_vfont(Main *bmain,
       BKE_packedfile_free(vfont->packedfile);
       vfont->packedfile = nullptr;
       STRNCPY(vfont->filepath, new_file_path);
-      MEM_freeN(new_file_path);
+      MEM_delete(new_file_path);
     }
   }
 
@@ -672,7 +672,7 @@ int BKE_packedfile_unpack_sound(Main *bmain,
         bmain, reports, (ID *)sound, sound->filepath, sound->packedfile, how);
     if (new_file_path != nullptr) {
       STRNCPY(sound->filepath, new_file_path);
-      MEM_freeN(new_file_path);
+      MEM_delete(new_file_path);
 
       BKE_packedfile_free(sound->packedfile);
       sound->packedfile = nullptr;
@@ -721,14 +721,14 @@ int BKE_packedfile_unpack_image(Main *bmain,
             BKE_image_ensure_tile_token(ima->filepath, sizeof(ima->filepath));
           }
         }
-        MEM_freeN(new_file_path);
+        MEM_delete(new_file_path);
       }
       else {
         ret_value = RET_ERROR;
       }
 
       BLI_remlink(&ima->packedfiles, imapf);
-      MEM_freeN(imapf);
+      MEM_delete(imapf);
     }
   }
 
@@ -751,7 +751,7 @@ int BKE_packedfile_unpack_volume(Main *bmain,
         bmain, reports, (ID *)volume, volume->filepath, volume->packedfile, how);
     if (new_file_path != nullptr) {
       STRNCPY(volume->filepath, new_file_path);
-      MEM_freeN(new_file_path);
+      MEM_delete(new_file_path);
 
       BKE_packedfile_free(volume->packedfile);
       volume->packedfile = nullptr;
@@ -790,7 +790,7 @@ int BKE_packedfile_unpack_all_libraries(Main *bmain, ReportList *reports)
         BKE_packedfile_free(lib->packedfile);
         lib->packedfile = nullptr;
 
-        MEM_freeN(newname);
+        MEM_delete(newname);
       }
     }
   }
@@ -1003,6 +1003,6 @@ void BKE_packedfile_blend_read(BlendDataReader *reader, PackedFile **pf_p, Strin
               __func__,
               filepath.c_str());
     BLI_assert(pf->sharing_info == nullptr);
-    MEM_SAFE_FREE(*pf_p);
+    MEM_SAFE_DELETE(*pf_p);
   }
 }

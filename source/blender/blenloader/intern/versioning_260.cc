@@ -435,7 +435,7 @@ static void do_versions_nodetree_multi_file_output_format_2_62_1(Scene *sce, bNo
       blender::bke::node_remove_socket(*ntree, *node, *old_image);
       blender::bke::node_remove_socket(*ntree, *node, *old_z);
       if (old_data) {
-        MEM_freeN(old_data);
+        MEM_delete(old_data);
       }
     }
     else if (node->type_legacy == CMP_NODE_OUTPUT_MULTI_FILE__DEPRECATED) {
@@ -1155,7 +1155,7 @@ static bool strip_colorbalance_update_cb(Strip *strip, void * /*user_data*/)
     cbmd->color_multiply = strip->mul;
     strip->mul = 1.0f;
 
-    MEM_freeN(data->color_balance_legacy);
+    MEM_delete(data->color_balance_legacy);
     data->color_balance_legacy = nullptr;
   }
   return true;

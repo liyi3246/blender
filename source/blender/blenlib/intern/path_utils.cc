@@ -484,7 +484,7 @@ bool BLI_path_make_safe_filename_ex(char *filename, bool allow_tokens)
       }
     }
 
-    MEM_freeN(filename_lower);
+    MEM_delete(filename_lower);
   }
 #endif
 
@@ -2020,10 +2020,10 @@ int BLI_path_cmp_normalized(const char *p1, const char *p2)
   const int result = BLI_path_cmp(norm_p1, norm_p2);
 
   if (norm_p1 != norm_p1_buf) {
-    MEM_freeN(norm_p1);
+    MEM_delete(norm_p1);
   }
   if (norm_p2 != norm_p2_buf) {
-    MEM_freeN(norm_p2);
+    MEM_delete(norm_p2);
   }
   return result;
 }

@@ -451,7 +451,7 @@ Mesh *BKE_mesh_mirror_apply_mirror_on_axis_for_modifier(MirrorModifierData *mmd,
           }
         }
 
-        MEM_freeN(flip_map);
+        MEM_delete(flip_map);
       }
     }
   }

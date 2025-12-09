@@ -691,7 +691,7 @@ static void area_animate_highlight_cb(const wmWindow * /*win*/, void *userdata)
   double now = BLI_time_now_seconds();
   if (now > data->end_time) {
     WM_draw_cb_exit(data->win, data->draw_callback);
-    MEM_freeN(const_cast<AreaAnimateHighlightData *>(data));
+    MEM_delete(const_cast<AreaAnimateHighlightData *>(data));
     data = nullptr;
     return;
   }

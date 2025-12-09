@@ -1315,7 +1315,7 @@ static void buttons_panel_context_draw(const bContext *C, Panel *panel)
       uiItemLDrag(&row, ptr, name, icon);
 
       if (name != namebuf) {
-        MEM_freeN(name);
+        MEM_delete(name);
       }
     }
     else {

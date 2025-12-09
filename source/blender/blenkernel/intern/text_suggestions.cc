@@ -31,7 +31,7 @@ static void txttl_free_suggest()
   SuggItem *item, *prev;
   for (item = suggestions.last; item; item = prev) {
     prev = item->prev;
-    MEM_freeN(item);
+    MEM_delete(item);
   }
   suggestions.first = suggestions.last = nullptr;
   suggestions.firstmatch = suggestions.lastmatch = nullptr;
@@ -41,7 +41,7 @@ static void txttl_free_suggest()
 
 static void txttl_free_docs()
 {
-  MEM_SAFE_FREE(documentation);
+  MEM_SAFE_DELETE(documentation);
 }
 
 /**************************/

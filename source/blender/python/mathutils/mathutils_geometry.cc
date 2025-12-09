@@ -1338,7 +1338,7 @@ static PyObject *M_Geometry_interpolate_bezier(PyObject * /*self*/, PyObject *ar
   for (i = 0; i < resolu; i++, fp = fp + dims) {
     PyList_SET_ITEM(list, i, Vector_CreatePyObject(fp, dims, nullptr));
   }
-  MEM_freeN(coord_array);
+  MEM_delete(coord_array);
   return list;
 }
 
@@ -1475,7 +1475,7 @@ static int boxPack_FromPyObject(PyObject *value, BoxPack **r_boxarray)
   for (i = 0; i < len; i++) {
     list_item = PyList_GET_ITEM(value, i);
     if (!PyList_Check(list_item) || PyList_GET_SIZE(list_item) < 4) {
-      MEM_freeN(boxarray);
+      MEM_delete(boxarray);
       PyErr_SetString(PyExc_TypeError, "can only pack a list of [x, y, w, h]");
       return -1;
     }
@@ -1491,7 +1491,7 @@ static int boxPack_FromPyObject(PyObject *value, BoxPack **r_boxarray)
 
     /* accounts for error case too and overwrites with own error */
     if (box->w < 0.0f || box->h < 0.0f) {
-      MEM_freeN(boxarray);
+      MEM_delete(boxarray);
       PyErr_SetString(PyExc_TypeError,
                       "error parsing width and height values from list: "
                       "[x, y, w, h], not numbers or below zero");
@@ -1557,7 +1557,7 @@ static PyObject *M_Geometry_box_pack_2d(PyObject * /*self*/, PyObject *boxlist)
     BLI_box_pack_2d(boxarray, len, sort_boxes, &tot_width, &tot_height);
 
     boxPack_ToPyObject(boxlist, boxarray);
-    MEM_freeN(boxarray);
+    MEM_delete(boxarray);
   }
 
   ret = PyTuple_New(2);
@@ -1635,7 +1635,7 @@ static PyObject *M_Geometry_convex_hull_2d(PyObject * /*self*/, PyObject *pointl
       PyList_SET_ITEM(ret, i, PyLong_FromLong(index_map[i]));
     }
 
-    MEM_freeN(index_map);
+    MEM_delete(index_map);
 
     PyMem_Free(points);
   }

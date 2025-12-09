@@ -217,7 +217,7 @@ static std::optional<TextLayout> get_text_layout(GeoNodeExecParams &params)
                         &final_font_size);
 
   if (text_free) {
-    MEM_freeN(r_text);
+    MEM_delete(r_text);
   }
 
   Span<CharInfo> info{cu.strinfo, text_len};
@@ -251,10 +251,10 @@ static std::optional<TextLayout> get_text_layout(GeoNodeExecParams &params)
   BLI_str_utf8_as_utf32(layout.char_codes.data(), layout.text.c_str(), layout.char_codes.size());
   layout.char_codes.remove_last();
 
-  MEM_SAFE_FREE(chartransdata);
-  MEM_SAFE_FREE(cu.str);
-  MEM_SAFE_FREE(cu.strinfo);
-  MEM_SAFE_FREE(cu.tb);
+  MEM_SAFE_DELETE(chartransdata);
+  MEM_SAFE_DELETE(cu.str);
+  MEM_SAFE_DELETE(cu.strinfo);
+  MEM_SAFE_DELETE(cu.tb);
 
   return layout;
 }

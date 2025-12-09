@@ -115,7 +115,7 @@ void wm_gizmogroup_free(bContext *C, wmGizmoGroup *gzgroup)
     gzgroup->type->users -= 1;
   }
 
-  MEM_freeN(gzgroup);
+  MEM_delete(gzgroup);
 }
 
 void WM_gizmo_group_tag_remove(wmGizmoGroup *gzgroup)
@@ -473,7 +473,7 @@ static void gizmo_tweak_finish(bContext *C, wmOperator *op, const bool cancel, b
       ED_undo_push(C, mtweak->gz_modal->parent_gzgroup->type->name);
     }
   }
-  MEM_freeN(mtweak);
+  MEM_delete(mtweak);
 }
 
 static wmOperatorStatus gizmo_tweak_modal(bContext *C, wmOperator *op, const wmEvent *event)
@@ -1037,7 +1037,7 @@ wmGizmoGroup *WM_gizmomaptype_group_init_runtime_with_region(wmGizmoMapType *gzm
 
 void WM_gizmomaptype_group_free(wmGizmoGroupTypeRef *gzgt_ref)
 {
-  MEM_freeN(gzgt_ref);
+  MEM_delete(gzgt_ref);
 }
 
 void WM_gizmomaptype_group_unlink(bContext *C,

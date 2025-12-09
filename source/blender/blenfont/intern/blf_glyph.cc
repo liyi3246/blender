@@ -155,7 +155,7 @@ GlyphCacheBLF::~GlyphCacheBLF()
     GPU_texture_free(this->texture);
   }
   if (this->bitmap_result) {
-    MEM_freeN(this->bitmap_result);
+    MEM_delete(this->bitmap_result);
   }
 }
 
@@ -1427,7 +1427,7 @@ GlyphBLF *blf_glyph_ensure_subpixel(FontBLF *font, GlyphCacheBLF *gc, GlyphBLF *
 GlyphBLF::~GlyphBLF()
 {
   if (this->bitmap) {
-    MEM_freeN(this->bitmap);
+    MEM_delete(this->bitmap);
   }
 }
 
@@ -1844,7 +1844,7 @@ static void blf_glyph_to_curves(const FT_Outline &ftoutline,
     }
   }
 
-  MEM_freeN(onpoints);
+  MEM_delete(onpoints);
 }
 
 static FT_GlyphSlot blf_glyphslot_ensure_outline(FontBLF *font, uint charcode, bool use_fallback)

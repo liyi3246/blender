@@ -471,8 +471,8 @@ void BLI_bitmap_draw_2d_poly_v2i_n(const int xmin,
     }
   }
 
-  MEM_freeN(span_y);
-  MEM_freeN(node_x);
+  MEM_delete(span_y);
+  MEM_delete(node_x);
 }
 
 /** \} */

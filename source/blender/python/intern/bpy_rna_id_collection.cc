@@ -297,10 +297,10 @@ static PyObject *bpy_user_map(PyObject *self, PyObject *args, PyObject *kwds)
 
 error:
   if (key_types_bitmap != nullptr) {
-    MEM_freeN(key_types_bitmap);
+    MEM_delete(key_types_bitmap);
   }
   if (val_types_bitmap != nullptr) {
-    MEM_freeN(val_types_bitmap);
+    MEM_delete(val_types_bitmap);
   }
 
   return ret;
@@ -500,7 +500,7 @@ static PyObject *bpy_file_path_map(PyObject *self, PyObject *args, PyObject *kwd
 
 error:
   if (key_types_bitmap != nullptr) {
-    MEM_freeN(key_types_bitmap);
+    MEM_delete(key_types_bitmap);
   }
 
   return ret;

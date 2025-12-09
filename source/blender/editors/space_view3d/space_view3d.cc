@@ -269,7 +269,7 @@ static void view3d_free(SpaceLink *sl)
   View3D *vd = (View3D *)sl;
 
   if (vd->localvd) {
-    MEM_freeN(vd->localvd);
+    MEM_delete(vd->localvd);
   }
 
   ED_view3d_local_stats_free(vd);
@@ -515,10 +515,10 @@ static void view3d_main_region_free(ARegion *region)
 
   if (rv3d) {
     if (rv3d->localvd) {
-      MEM_freeN(rv3d->localvd);
+      MEM_delete(rv3d->localvd);
     }
     if (rv3d->clipbb) {
-      MEM_freeN(rv3d->clipbb);
+      MEM_delete(rv3d->clipbb);
     }
 
     if (rv3d->view_render) {
@@ -529,7 +529,7 @@ static void view3d_main_region_free(ARegion *region)
       view3d_smooth_free(rv3d);
     }
 
-    MEM_freeN(rv3d);
+    MEM_delete(rv3d);
     region->regiondata = nullptr;
   }
 }

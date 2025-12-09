@@ -137,7 +137,7 @@ static void graph_free(SpaceLink *sl)
 
   if (si->ads) {
     BLI_freelistN(&si->ads->chanbase);
-    MEM_freeN(si->ads);
+    MEM_delete(si->ads);
   }
 
   if (si->runtime.ghost_curves.first) {

@@ -171,8 +171,8 @@ LinkNode *BM_mesh_calc_path_uv_vert(BMesh *bm,
     } while ((l = loops_prev[BM_elem_index_get(l)]));
   }
 
-  MEM_freeN(loops_prev);
-  MEM_freeN(cost);
+  MEM_delete(loops_prev);
+  MEM_delete(cost);
   BLI_heapsimple_free(heap, nullptr);
 
   return path;
@@ -374,8 +374,8 @@ LinkNode *BM_mesh_calc_path_uv_edge(BMesh *bm,
     } while ((l = loops_prev[BM_elem_index_get(l)]));
   }
 
-  MEM_freeN(loops_prev);
-  MEM_freeN(cost);
+  MEM_delete(loops_prev);
+  MEM_delete(cost);
   BLI_heapsimple_free(heap, nullptr);
 
   return path;
@@ -603,8 +603,8 @@ LinkNode *BM_mesh_calc_path_uv_face(BMesh *bm,
     } while ((f = faces_prev[BM_elem_index_get(f)]));
   }
 
-  MEM_freeN(faces_prev);
-  MEM_freeN(cost);
+  MEM_delete(faces_prev);
+  MEM_delete(cost);
   BLI_heapsimple_free(heap, nullptr);
 
   return path;

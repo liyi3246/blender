@@ -1274,7 +1274,7 @@ void BKE_collision_relations_free(ListBase *relations)
 {
   if (relations) {
     BLI_freelistN(relations);
-    MEM_freeN(relations);
+    MEM_delete(relations);
   }
 }
 
@@ -1310,7 +1310,7 @@ Object **BKE_collision_objects_create(Depsgraph *depsgraph,
   }
 
   if (num == 0) {
-    MEM_freeN(objects);
+    MEM_delete(objects);
     objects = nullptr;
   }
 
@@ -1321,7 +1321,7 @@ Object **BKE_collision_objects_create(Depsgraph *depsgraph,
 void BKE_collision_objects_free(Object **objects)
 {
   if (objects) {
-    MEM_freeN(objects);
+    MEM_delete(objects);
   }
 }
 
@@ -1366,7 +1366,7 @@ void BKE_collider_cache_free(ListBase **colliders)
 {
   if (*colliders) {
     BLI_freelistN(*colliders);
-    MEM_freeN(*colliders);
+    MEM_delete(*colliders);
     *colliders = nullptr;
   }
 }
@@ -1649,10 +1649,10 @@ int cloth_bvh_collision(
       }
 
       for (i = 0; i < numcollobj; i++) {
-        MEM_SAFE_FREE(collisions[i]);
+        MEM_SAFE_DELETE(collisions[i]);
       }
 
-      MEM_freeN(collisions);
+      MEM_delete(collisions);
     }
 
     /* Self collisions. */
@@ -1674,7 +1674,7 @@ int cloth_bvh_collision(
         }
       }
 
-      MEM_SAFE_FREE(collisions);
+      MEM_SAFE_DELETE(collisions);
     }
 
     /* Apply all collision resolution. */
@@ -1695,15 +1695,15 @@ int cloth_bvh_collision(
 
   if (overlap_obj) {
     for (i = 0; i < numcollobj; i++) {
-      MEM_SAFE_FREE(overlap_obj[i]);
+      MEM_SAFE_DELETE(overlap_obj[i]);
     }
 
-    MEM_freeN(overlap_obj);
+    MEM_delete(overlap_obj);
   }
 
-  MEM_SAFE_FREE(coll_counts_obj);
+  MEM_SAFE_DELETE(coll_counts_obj);
 
-  MEM_SAFE_FREE(overlap_self);
+  MEM_SAFE_DELETE(overlap_self);
 
   BKE_collision_objects_free(collobjs);
 

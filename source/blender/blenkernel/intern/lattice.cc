@@ -102,7 +102,7 @@ static void lattice_free_data(ID *id)
 
   BLI_freelistN(&lattice->vertex_group_names);
 
-  MEM_SAFE_FREE(lattice->def);
+  MEM_SAFE_DELETE(lattice->def);
   if (lattice->dvert) {
     BKE_defvert_array_free(lattice->dvert, lattice->pntsu * lattice->pntsv * lattice->pntsw);
     lattice->dvert = nullptr;
@@ -111,14 +111,14 @@ static void lattice_free_data(ID *id)
     Lattice *editlt = lattice->editlatt->latt;
 
     if (editlt->def) {
-      MEM_freeN(editlt->def);
+      MEM_delete(editlt->def);
     }
     if (editlt->dvert) {
       BKE_defvert_array_free(editlt->dvert, lattice->pntsu * lattice->pntsv * lattice->pntsw);
     }
 
-    MEM_freeN(editlt);
-    MEM_freeN(lattice->editlatt);
+    MEM_delete(editlt);
+    MEM_delete(lattice->editlatt);
     lattice->editlatt = nullptr;
   }
 }
@@ -372,7 +372,7 @@ void BKE_lattice_resize(Lattice *lt, int u_new, int v_new, int w_new, Object *lt
   lt->pntsw = w_new;
 
   lt->actbp = LT_ACTBP_NONE;
-  MEM_freeN(lt->def);
+  MEM_delete(lt->def);
   lt->def = MEM_calloc_arrayN<BPoint>(size_t(lt->pntsu) * size_t(lt->pntsv) * size_t(lt->pntsw),
                                       "lattice bp");
 
@@ -382,7 +382,7 @@ void BKE_lattice_resize(Lattice *lt, int u_new, int v_new, int w_new, Object *lt
     copy_v3_v3(bp->vec, vert_coords[i]);
   }
 
-  MEM_freeN(vert_coords);
+  MEM_delete(vert_coords);
 }
 
 Lattice *BKE_lattice_add(Main *bmain, const char *name)

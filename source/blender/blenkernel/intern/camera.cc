@@ -99,7 +99,7 @@ static void camera_free_data(ID *id)
   Camera *cam = (Camera *)id;
   BLI_freelistN(&cam->bg_images);
   if (cam->custom_bytecode) {
-    MEM_freeN(cam->custom_bytecode);
+    MEM_delete(cam->custom_bytecode);
   }
 }
 
@@ -1276,7 +1276,7 @@ void BKE_camera_background_image_remove(Camera *cam, CameraBGImage *bgpic)
 {
   BLI_remlink(&cam->bg_images, bgpic);
 
-  MEM_freeN(bgpic);
+  MEM_delete(bgpic);
 }
 
 void BKE_camera_background_image_clear(Camera *cam)

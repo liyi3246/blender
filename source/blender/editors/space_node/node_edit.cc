@@ -170,7 +170,7 @@ static void compo_freejob(void *cjv)
     }
 
     bke::node_tree_free_tree(*cj->localtree);
-    MEM_freeN(cj->localtree);
+    MEM_delete(cj->localtree);
   }
 
   MEM_delete(cj);
@@ -956,7 +956,7 @@ static void node_resize_exit(bContext *C, wmOperator *op, bool cancel)
     node->height = nsw->oldheight;
   }
 
-  MEM_freeN(nsw);
+  MEM_delete(nsw);
   op->customdata = nullptr;
 }
 

@@ -44,8 +44,8 @@ void zbuf_alloc_span(ZSpan *zspan, int rectx, int recty)
 void zbuf_free_span(ZSpan *zspan)
 {
   if (zspan) {
-    MEM_SAFE_FREE(zspan->span1);
-    MEM_SAFE_FREE(zspan->span2);
+    MEM_SAFE_DELETE(zspan->span1);
+    MEM_SAFE_DELETE(zspan->span2);
   }
 }
 

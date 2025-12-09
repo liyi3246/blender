@@ -442,8 +442,8 @@ ImBuf *imb_loadiris(const uchar *mem, size_t size, int flags, ImFileColorSpace &
     }
 #undef MFILE_CAPACITY_AT_PTR_OK_OR_FAIL
   fail_rle:
-    MEM_freeN(starttab);
-    MEM_freeN(lengthtab);
+    MEM_delete(starttab);
+    MEM_delete(lengthtab);
 
     if (!ibuf) {
       return nullptr;
@@ -884,11 +884,11 @@ static bool output_iris(const char *filepath,
   fseek(outf, HEADER_SIZE, SEEK_SET);
   goodwrite *= writetab(outf, starttab, tablen);
   goodwrite *= writetab(outf, lengthtab, tablen);
-  MEM_freeN(image);
-  MEM_freeN(starttab);
-  MEM_freeN(lengthtab);
-  MEM_freeN(rlebuf);
-  MEM_freeN(lumbuf);
+  MEM_delete(image);
+  MEM_delete(starttab);
+  MEM_delete(lengthtab);
+  MEM_delete(rlebuf);
+  MEM_delete(lumbuf);
   fclose(outf);
   if (goodwrite) {
     return true;

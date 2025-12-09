@@ -700,7 +700,7 @@ static void space_text_update_drawcache(SpaceText *st, const ARegion *region)
     }
   }
   else {
-    MEM_SAFE_FREE(drawcache->line_height);
+    MEM_SAFE_DELETE(drawcache->line_height);
 
     if (full_update || drawcache->update) {
       nlines = BLI_listbase_count(&txt->lines);
@@ -786,10 +786,10 @@ void space_text_free_caches(SpaceText *st)
 
   if (drawcache) {
     if (drawcache->line_height) {
-      MEM_freeN(drawcache->line_height);
+      MEM_delete(drawcache->line_height);
     }
 
-    MEM_freeN(drawcache);
+    MEM_delete(drawcache);
   }
 }
 

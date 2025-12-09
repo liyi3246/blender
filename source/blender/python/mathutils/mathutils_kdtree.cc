@@ -304,7 +304,7 @@ static PyObject *py_kdtree_find_n(PyKDTree *self, PyObject *args, PyObject *kwar
     PyList_SET_ITEM(py_list, i, kdtree_nearest_to_py(&nearest[i]));
   }
 
-  MEM_freeN(nearest);
+  MEM_delete(nearest);
 
   return py_list;
 }
@@ -362,7 +362,7 @@ static PyObject *py_kdtree_find_range(PyKDTree *self, PyObject *args, PyObject *
   }
 
   if (nearest) {
-    MEM_freeN(nearest);
+    MEM_delete(nearest);
   }
 
   return py_list;

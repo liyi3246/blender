@@ -53,7 +53,7 @@ void animviz_free_motionpath_cache(bMotionPath *mpath)
 
   /* free the path if necessary */
   if (mpath->points) {
-    MEM_freeN(mpath->points);
+    MEM_delete(mpath->points);
   }
 
   GPU_VERTBUF_DISCARD_SAFE(mpath->points_vbo);
@@ -76,7 +76,7 @@ void animviz_free_motionpath(bMotionPath *mpath)
   animviz_free_motionpath_cache(mpath);
 
   /* now the instance itself */
-  MEM_freeN(mpath);
+  MEM_delete(mpath);
 }
 
 /* ------------------- */

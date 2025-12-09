@@ -304,8 +304,8 @@ static LinkNode *mesh_calc_path_region_elem(BMesh *bm,
     }
   }
 
-  MEM_freeN(stack);
-  MEM_freeN(stack_other);
+  MEM_delete(stack);
+  MEM_delete(stack_other);
 
   /* Now we have depths recorded from both sides,
    * select elements that use tagged verts. */
@@ -386,7 +386,7 @@ static LinkNode *mesh_calc_path_region_elem(BMesh *bm,
 
   for (int side = 0; side < 2; side++) {
     if (depths[side]) {
-      MEM_freeN(depths[side]);
+      MEM_delete(depths[side]);
     }
   }
 

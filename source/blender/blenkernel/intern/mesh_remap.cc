@@ -639,9 +639,9 @@ void BKE_mesh_remap_calc_verts_from_mesh(const int mode,
         }
       }
 
-      MEM_freeN(vcos);
-      MEM_freeN(indices);
-      MEM_freeN(weights);
+      MEM_delete(vcos);
+      MEM_delete(indices);
+      MEM_delete(weights);
     }
     else {
       CLOG_WARN(&LOG, "Unsupported mesh-to-mesh vertex mapping mode (%d)!", mode);
@@ -803,7 +803,7 @@ void BKE_mesh_remap_calc_edges_from_mesh(const int mode,
         }
       }
 
-      MEM_freeN(v_dst_to_src_map);
+      MEM_delete(v_dst_to_src_map);
     }
     else if (mode == MREMAP_MODE_EDGE_NEAREST) {
       treedata = me_src->bvh_edges();
@@ -982,8 +982,8 @@ void BKE_mesh_remap_calc_edges_from_mesh(const int mode,
         }
       }
 
-      MEM_freeN(indices);
-      MEM_freeN(weights);
+      MEM_delete(indices);
+      MEM_delete(weights);
     }
     else {
       CLOG_WARN(&LOG, "Unsupported mesh-to-mesh edge mapping mode (%d)!", mode);
@@ -1140,8 +1140,8 @@ static void mesh_island_to_astar_graph(MeshIslandStore *islands,
     face_status[pidx_isld] = POLY_COMPLETE;
   }
 
-  MEM_freeN(done_edges);
-  MEM_freeN(face_status);
+  MEM_delete(done_edges);
+  MEM_delete(face_status);
 }
 
 #undef POLY_UNSET
@@ -1952,32 +1952,32 @@ void BKE_mesh_remap_calc_loops_from_mesh(const int mode,
     }
 
     for (tindex = 0; tindex < num_trees; tindex++) {
-      MEM_freeN(islands_res[tindex]);
+      MEM_delete(islands_res[tindex]);
       if (isld_steps_src) {
         BLI_astar_graph_free(&as_graphdata[tindex]);
       }
     }
-    MEM_freeN(islands_res);
+    MEM_delete(islands_res);
     BKE_mesh_loop_islands_free(&island_store);
     if (isld_steps_src) {
-      MEM_freeN(as_graphdata);
+      MEM_delete(as_graphdata);
       BLI_astar_solution_free(&as_solution);
     }
 
     if (face_to_corner_tri_map_src) {
-      MEM_freeN(face_to_corner_tri_map_src);
+      MEM_delete(face_to_corner_tri_map_src);
     }
     if (face_to_corner_tri_map_src_buff) {
-      MEM_freeN(face_to_corner_tri_map_src_buff);
+      MEM_delete(face_to_corner_tri_map_src_buff);
     }
     if (vcos_interp) {
-      MEM_freeN(vcos_interp);
+      MEM_delete(vcos_interp);
     }
     if (indices_interp) {
-      MEM_freeN(indices_interp);
+      MEM_delete(indices_interp);
     }
     if (weights_interp) {
-      MEM_freeN(weights_interp);
+      MEM_delete(weights_interp);
     }
   }
 }
@@ -2242,10 +2242,10 @@ void BKE_mesh_remap_calc_faces_from_mesh(const int mode,
         }
       }
 
-      MEM_freeN(tri_vidx_2d);
-      MEM_freeN(face_vcos_2d);
-      MEM_freeN(indices);
-      MEM_freeN(weights);
+      MEM_delete(tri_vidx_2d);
+      MEM_delete(face_vcos_2d);
+      MEM_delete(indices);
+      MEM_delete(weights);
       BLI_rng_free(rng);
     }
     else {

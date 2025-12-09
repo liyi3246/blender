@@ -273,7 +273,7 @@ static void colorband_init_from_table_rgba_resample(ColorBand *coba,
   coba->tot = i;
   coba->cur = 0;
 
-  MEM_freeN(carr);
+  MEM_delete(carr);
 }
 
 void BKE_colorband_init_from_table_rgba(ColorBand *coba,

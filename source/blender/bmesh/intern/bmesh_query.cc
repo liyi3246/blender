@@ -2248,7 +2248,7 @@ int BM_mesh_calc_face_groups(BMesh *bm,
     group_curr++;
   }
 
-  MEM_freeN(stack);
+  MEM_delete(stack);
 
   /* reduce alloc to required size */
   if (group_index_len != group_curr) {
@@ -2373,7 +2373,7 @@ int BM_mesh_calc_edge_groups(BMesh *bm,
     group_curr++;
   }
 
-  MEM_freeN(stack);
+  MEM_delete(stack);
 
   /* reduce alloc to required size */
   if (group_index_len != group_curr) {
@@ -2462,7 +2462,7 @@ int BM_mesh_calc_edge_groups_as_arrays(
     g[2] = STACK_SIZE(faces) - faces_init;
   }
 
-  MEM_freeN(stack);
+  MEM_delete(stack);
 
   /* Reduce alloc to required size. */
   groups = static_cast<int (*)[3]>(MEM_reallocN(groups, sizeof(*groups) * STACK_SIZE(groups)));

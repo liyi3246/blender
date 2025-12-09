@@ -200,7 +200,7 @@ void wm_xr_runtime_data_free(wmXrRuntimeData **runtime)
 
     GHOST_XrContextDestroy(context);
   }
-  MEM_SAFE_FREE(*runtime);
+  MEM_SAFE_DELETE(*runtime);
 }
 
 /** \} */ /* XR Runtime Data. */

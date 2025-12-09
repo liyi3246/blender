@@ -44,16 +44,16 @@ CurveProfile *BKE_curveprofile_add(eCurveProfilePresets preset)
 
 void BKE_curveprofile_free_data(CurveProfile *profile)
 {
-  MEM_SAFE_FREE(profile->path);
-  MEM_SAFE_FREE(profile->table);
-  MEM_SAFE_FREE(profile->segments);
+  MEM_SAFE_DELETE(profile->path);
+  MEM_SAFE_DELETE(profile->table);
+  MEM_SAFE_DELETE(profile->segments);
 }
 
 void BKE_curveprofile_free(CurveProfile *profile)
 {
   if (profile) {
     BKE_curveprofile_free_data(profile);
-    MEM_freeN(profile);
+    MEM_delete(profile);
   }
 }
 
@@ -218,7 +218,7 @@ bool BKE_curveprofile_remove_point(CurveProfile *profile, CurveProfilePoint *poi
          profile->path + i_delete + 1,
          sizeof(CurveProfilePoint) * (profile->path_len - i_delete - 1));
 
-  MEM_freeN(profile->path);
+  MEM_delete(profile->path);
   profile->path = new_path;
   profile->path_len -= 1;
   return true;
@@ -246,7 +246,7 @@ void BKE_curveprofile_remove_by_flag(CurveProfile *profile, const short flag)
   }
   new_path[i_new] = profile->path[i_old];
 
-  MEM_freeN(profile->path);
+  MEM_delete(profile->path);
   profile->path = new_path;
   profile->path_len -= n_removed;
 }
@@ -313,7 +313,7 @@ CurveProfilePoint *BKE_curveprofile_insert(CurveProfile *profile, float x, float
   }
 
   /* Free the old path and use the new one. */
-  MEM_freeN(profile->path);
+  MEM_delete(profile->path);
   profile->path = new_path;
   return new_pt;
 }
@@ -367,7 +367,7 @@ void BKE_curveprofile_reverse(CurveProfile *profile)
   }
 
   /* Free the old points and use the new ones */
-  MEM_freeN(profile->path);
+  MEM_delete(profile->path);
   profile->path = new_path;
 }
 
@@ -423,7 +423,7 @@ void BKE_curveprofile_reset_view(CurveProfile *profile)
 
 void BKE_curveprofile_reset(CurveProfile *profile)
 {
-  MEM_SAFE_FREE(profile->path);
+  MEM_SAFE_DELETE(profile->path);
 
   eCurveProfilePresets preset = static_cast<eCurveProfilePresets>(profile->preset);
   switch (preset) {
@@ -508,7 +508,7 @@ void BKE_curveprofile_reset(CurveProfile *profile)
     profile->path[i].profile = profile;
   }
 
-  MEM_SAFE_FREE(profile->table);
+  MEM_SAFE_DELETE(profile->table);
   profile->table = nullptr;
 }
 
@@ -796,8 +796,8 @@ static void create_samples(CurveProfile *profile,
     BLI_assert(i_sample <= n_segments);
   }
 
-  MEM_freeN(curve_sorted);
-  MEM_freeN(n_samples);
+  MEM_delete(curve_sorted);
+  MEM_delete(n_samples);
 }
 
 void BKE_curveprofile_set_defaults(CurveProfile *profile)
@@ -934,7 +934,7 @@ static void curveprofile_make_table(CurveProfile *profile)
   new_table[n_samples - 1].x = 0.0f;
   new_table[n_samples - 1].y = 1.0f;
 
-  MEM_SAFE_FREE(profile->table);
+  MEM_SAFE_DELETE(profile->table);
   profile->table = new_table;
 }
 
@@ -959,7 +959,7 @@ static void curveprofile_make_segments_table(CurveProfile *profile)
     create_samples(profile, n_samples, profile->flag & PROF_SAMPLE_STRAIGHT_EDGES, new_table);
   }
 
-  MEM_SAFE_FREE(profile->segments);
+  MEM_SAFE_DELETE(profile->segments);
   profile->segments = new_table;
 }
 

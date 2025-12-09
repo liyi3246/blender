@@ -1111,7 +1111,7 @@ static void pack_island_box_pack_2d(const Span<std::unique_ptr<UVAABBIsland>> aa
   }
 
   /* Housekeeping. */
-  MEM_freeN(box_array);
+  MEM_delete(box_array);
 }
 
 /**

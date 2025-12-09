@@ -123,11 +123,11 @@ static void texture_free_data(ID *id)
   /* is no lib link block, but texture extension */
   if (texture->nodetree) {
     blender::bke::node_tree_free_embedded_tree(texture->nodetree);
-    MEM_freeN(texture->nodetree);
+    MEM_delete(texture->nodetree);
     texture->nodetree = nullptr;
   }
 
-  MEM_SAFE_FREE(texture->coba);
+  MEM_SAFE_DELETE(texture->coba);
 
   BKE_icon_id_delete((ID *)texture);
   BKE_previewimg_free(&texture->preview);
@@ -429,7 +429,7 @@ MTex *BKE_texture_mtex_add_id(ID *id, int slot)
 
   if (mtex_ar[slot]) {
     id_us_min((ID *)mtex_ar[slot]->tex);
-    MEM_freeN(mtex_ar[slot]);
+    MEM_delete(mtex_ar[slot]);
     mtex_ar[slot] = nullptr;
   }
 
@@ -473,7 +473,7 @@ void set_current_linestyle_texture(FreestyleLineStyle *linestyle, Tex *newtex)
     id_us_plus(&newtex->id);
   }
   else {
-    MEM_SAFE_FREE(linestyle->mtex[act]);
+    MEM_SAFE_DELETE(linestyle->mtex[act]);
   }
 }
 
@@ -578,7 +578,7 @@ void set_current_particle_texture(ParticleSettings *part, Tex *newtex)
     id_us_plus(&newtex->id);
   }
   else {
-    MEM_SAFE_FREE(part->mtex[act]);
+    MEM_SAFE_DELETE(part->mtex[act]);
   }
 }
 

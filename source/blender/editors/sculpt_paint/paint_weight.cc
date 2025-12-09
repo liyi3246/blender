@@ -121,14 +121,14 @@ struct WPaintData : public PaintModeData {
 
   ~WPaintData() override
   {
-    MEM_SAFE_FREE(defbase_sel);
-    MEM_SAFE_FREE(vgroup_validmap);
-    MEM_SAFE_FREE(vgroup_locked);
-    MEM_SAFE_FREE(vgroup_unlocked);
-    MEM_SAFE_FREE(lock_flags);
-    MEM_SAFE_FREE(active.lock);
-    MEM_SAFE_FREE(mirror.lock);
-    MEM_SAFE_FREE(precomputed_weight);
+    MEM_SAFE_DELETE(defbase_sel);
+    MEM_SAFE_DELETE(vgroup_validmap);
+    MEM_SAFE_DELETE(vgroup_locked);
+    MEM_SAFE_DELETE(vgroup_unlocked);
+    MEM_SAFE_DELETE(lock_flags);
+    MEM_SAFE_DELETE(active.lock);
+    MEM_SAFE_DELETE(mirror.lock);
+    MEM_SAFE_DELETE(precomputed_weight);
   }
 };
 
@@ -910,7 +910,7 @@ static bool wpaint_stroke_test_start(bContext *C, wmOperator *op, const float mo
         dg = (bDeformGroup *)BLI_findlink(&mesh.vertex_group_names, i);
         if (dg->flag & DG_LOCK_WEIGHT) {
           BKE_report(op->reports, RPT_WARNING, "Multipaint group is locked, aborting");
-          MEM_freeN(defbase_sel);
+          MEM_delete(defbase_sel);
           return false;
         }
       }

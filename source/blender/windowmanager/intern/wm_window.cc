@@ -278,10 +278,10 @@ void wm_window_free(bContext *C, wmWindowManager *wm, wmWindow *win)
   wm_window_timers_delete_removed(wm);
 
   if (win->runtime->eventstate) {
-    MEM_freeN(win->runtime->eventstate);
+    MEM_delete(win->runtime->eventstate);
   }
   if (win->runtime->event_last_handled) {
-    MEM_freeN(win->runtime->event_last_handled);
+    MEM_delete(win->runtime->event_last_handled);
   }
   if (win->event_queue_consecutive_gesture_data) {
     WM_event_consecutive_data_free(win);
@@ -298,10 +298,10 @@ void wm_window_free(bContext *C, wmWindowManager *wm, wmWindow *win)
   wm_ghostwindow_destroy(wm, win);
 
   BKE_workspace_instance_hook_free(G_MAIN, win->workspace_hook);
-  MEM_freeN(win->stereo3d_format);
+  MEM_delete(win->stereo3d_format);
 
   MEM_delete(win->runtime);
-  MEM_freeN(win);
+  MEM_delete(win);
 }
 
 static int find_free_winid(wmWindowManager *wm)
@@ -2460,7 +2460,7 @@ void wm_window_timers_delete_removed(wmWindowManager *wm)
 
     /* Actual removal and freeing of the timer. */
     BLI_remlink(&wm->runtime->timers, wt);
-    MEM_freeN(wt);
+    MEM_delete(wt);
   }
 }
 
@@ -2528,10 +2528,10 @@ void wm_clipboard_free()
   for (int i = 0; i < ARRAY_SIZE(g_wm_clipboard_text_simulate->buffers); i++) {
     char *buf = g_wm_clipboard_text_simulate->buffers[i];
     if (buf) {
-      MEM_freeN(buf);
+      MEM_delete(buf);
     }
   }
-  MEM_freeN(g_wm_clipboard_text_simulate);
+  MEM_delete(g_wm_clipboard_text_simulate);
   g_wm_clipboard_text_simulate = nullptr;
 }
 
@@ -2562,7 +2562,7 @@ static void wm_clipboard_text_set_impl(const char *buf, bool selection)
           MEM_callocN<std::remove_pointer_t<decltype(g_wm_clipboard_text_simulate)>>(__func__);
     }
     char **buf_src_p = &(g_wm_clipboard_text_simulate->buffers[int(selection)]);
-    MEM_SAFE_FREE(*buf_src_p);
+    MEM_SAFE_DELETE(*buf_src_p);
     *buf_src_p = BLI_strdup(buf);
     return;
   }
@@ -2676,7 +2676,7 @@ void WM_clipboard_text_set(const char *buf, bool selection)
     *p2 = '\0';
 
     wm_clipboard_text_set_impl(newbuf, selection);
-    MEM_freeN(newbuf);
+    MEM_delete(newbuf);
 #else
     wm_clipboard_text_set_impl(buf, selection);
 #endif

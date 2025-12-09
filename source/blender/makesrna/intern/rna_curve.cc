@@ -589,10 +589,10 @@ static void rna_Curve_body_set(PointerRNA *ptr, const char *value)
   cu->pos = len_chars;
 
   if (cu->str) {
-    MEM_freeN(cu->str);
+    MEM_delete(cu->str);
   }
   if (cu->strinfo) {
-    MEM_freeN(cu->strinfo);
+    MEM_delete(cu->strinfo);
   }
 
   cu->str = MEM_malloc_arrayN<char>(len_bytes + sizeof(char32_t), "str");

@@ -263,7 +263,7 @@ void wm_event_free(wmEvent *event)
 
   wm_event_custom_free(event);
 
-  MEM_freeN(event);
+  MEM_delete(event);
 }
 
 /** A version of #wm_event_free that holds the last handled event. */
@@ -275,7 +275,7 @@ static void wm_event_free_last_handled(wmWindow *win, wmEvent *event)
 #ifndef NDEBUG
   {
     wmEvent *event_copy = static_cast<wmEvent *>(MEM_dupallocN(event));
-    MEM_freeN(event);
+    MEM_delete(event);
     event = event_copy;
   }
 #endif
@@ -420,7 +420,7 @@ void WM_main_remove_notifier_reference(const void *reference)
         }
         else {
           BLI_remlink(&wm->runtime->notifier_queue, note);
-          MEM_freeN(note);
+          MEM_delete(note);
         }
       }
     }
@@ -617,7 +617,7 @@ void wm_event_do_notifiers(bContext *C)
     {
       if (wm_notifier_is_clear(note)) {
         note_next = note->next;
-        MEM_freeN(note);
+        MEM_delete(note);
         continue;
       }
 
@@ -703,7 +703,7 @@ void wm_event_do_notifiers(bContext *C)
       note_next = note->next;
       if (wm_notifier_is_clear(note)) {
         BLI_remlink(&wm->runtime->notifier_queue, (void *)note);
-        MEM_freeN(note);
+        MEM_delete(note);
       }
     }
 
@@ -734,7 +734,7 @@ void wm_event_do_notifiers(bContext *C)
              BLI_pophead(&wm->runtime->notifier_queue)))
   {
     if (wm_notifier_is_clear(note)) {
-      MEM_freeN(note);
+      MEM_delete(note);
       continue;
     }
     /* NOTE: no need to set `wm->runtime->notifier_current` since it's been removed from the queue.
@@ -808,7 +808,7 @@ void wm_event_do_notifiers(bContext *C)
       }
     }
 
-    MEM_freeN(note);
+    MEM_delete(note);
   }
 #endif /* If 1 (postpone disabling for in favor of message-bus), eventually. */
 
@@ -1070,7 +1070,7 @@ void WM_global_reportf(eReportType type, const char *format, ...)
   va_end(args);
 
   WM_global_report(type, str);
-  MEM_freeN(str);
+  MEM_delete(str);
 }
 
 /** \} */
@@ -1135,7 +1135,7 @@ bool WM_operator_poll_or_report_error(bContext *C, wmOperatorType *ot, ReportLis
               CTX_IFACE_(ot->translation_context, ot->name),
               msg ? msg : IFACE_("poll failed"));
   if (msg_free) {
-    MEM_freeN(msg);
+    MEM_delete(msg);
   }
   return false;
 }
@@ -2192,7 +2192,7 @@ void WM_operator_name_call_ptr_with_depends_on_cursor(bContext *C,
 void wm_event_free_handler(wmEventHandler *handler)
 {
   /* Future extra custom-data free? */
-  MEM_freeN(handler);
+  MEM_delete(handler);
 }
 
 /**
@@ -3093,7 +3093,7 @@ static std::string keymap_handler_log_kmi_op_str(bContext *C, const wmKeyMapItem
     else { /* Fallback. */
       char *c_str = IDP_reprN(kmi->properties, nullptr);
       kmi_props = c_str;
-      MEM_freeN(c_str);
+      MEM_delete(c_str);
     }
   }
   return fmt::format("{}({})", kmi->idname, kmi_props.value_or(""));
@@ -4647,7 +4647,7 @@ void WM_event_consecutive_data_free(wmWindow *win)
   if (cdata->custom_data) {
     MEM_freeN(cdata->custom_data);
   }
-  MEM_freeN(cdata);
+  MEM_delete(cdata);
   win->event_queue_consecutive_gesture_data = nullptr;
 }
 

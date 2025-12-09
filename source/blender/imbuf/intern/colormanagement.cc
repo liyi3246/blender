@@ -741,21 +741,21 @@ static bool colormanage_use_look(const char *look_name, const char *view_name)
 
 void colormanage_cache_free(ImBuf *ibuf)
 {
-  MEM_SAFE_FREE(ibuf->display_buffer_flags);
+  MEM_SAFE_DELETE(ibuf->display_buffer_flags);
 
   if (ibuf->colormanage_cache) {
     ColormanageCacheData *cache_data = colormanage_cachedata_get(ibuf);
     MovieCache *moviecache = colormanage_moviecache_get(ibuf);
 
     if (cache_data) {
-      MEM_freeN(cache_data);
+      MEM_delete(cache_data);
     }
 
     if (moviecache) {
       IMB_moviecache_free(moviecache);
     }
 
-    MEM_freeN(ibuf->colormanage_cache);
+    MEM_delete(ibuf->colormanage_cache);
 
     ibuf->colormanage_cache = nullptr;
   }
@@ -1900,7 +1900,7 @@ static void do_display_buffer_apply_thread(DisplayBufferThread *handle)
     }
   }
 
-  MEM_freeN(linear_buffer);
+  MEM_delete(linear_buffer);
 }
 
 static void display_buffer_apply_threaded(ImBuf *ibuf,
@@ -2983,7 +2983,7 @@ void IMB_display_buffer_transform_apply(uchar *display_buffer,
                              width,
                              width);
 
-  MEM_freeN(buffer);
+  MEM_delete(buffer);
 }
 
 void IMB_display_buffer_release(void *cache_handle)
@@ -3996,7 +3996,7 @@ static void partial_buffer_update_rect(ImBuf *ibuf,
                                width,
                                ymin);
 
-    MEM_freeN(display_buffer_float);
+    MEM_delete(display_buffer_float);
   }
 }
 

@@ -115,7 +115,7 @@ static void spreadsheet_free(SpaceLink *sl)
   for (const int i : IndexRange(sspreadsheet->num_tables)) {
     spreadsheet_table_free(sspreadsheet->tables[i]);
   }
-  MEM_SAFE_FREE(sspreadsheet->tables);
+  MEM_SAFE_DELETE(sspreadsheet->tables);
   spreadsheet_table_id_free_content(&sspreadsheet->geometry_id.base);
 }
 
@@ -419,7 +419,7 @@ static void update_visible_columns(SpreadsheetTable &table, DataSource &data_sou
   }
 
   /* Update the stored column pointers. */
-  MEM_SAFE_FREE(table.columns);
+  MEM_SAFE_DELETE(table.columns);
   table.columns = MEM_calloc_arrayN<SpreadsheetColumn *>(new_columns.size(), __func__);
   table.num_columns = new_columns.size();
   std::copy_n(new_columns.begin(), new_columns.size(), table.columns);

@@ -85,7 +85,7 @@ static void queue_free_chunk(QueueChunk *data)
 {
   while (data) {
     QueueChunk *data_next = data->next;
-    MEM_freeN(data);
+    MEM_delete(data);
     data = data_next;
   }
 }
@@ -94,7 +94,7 @@ void BLI_gsqueue_free(GSQueue *queue)
 {
   queue_free_chunk(queue->chunk_first);
   queue_free_chunk(queue->chunk_free);
-  MEM_freeN(queue);
+  MEM_delete(queue);
 }
 
 void BLI_gsqueue_push(GSQueue *queue, const void *item)

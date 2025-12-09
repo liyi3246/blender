@@ -311,7 +311,7 @@ static void screen_user_menu_draw(const bContext *C, Menu *menu)
     }
   }
   if (um_array) {
-    MEM_freeN(um_array);
+    MEM_delete(um_array);
   }
 
   if (is_empty) {

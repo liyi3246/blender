@@ -56,7 +56,7 @@ static void node_free(bNode *node)
 {
   NodeConvertToDisplay *nctd = static_cast<NodeConvertToDisplay *>(node->storage);
   BKE_color_managed_view_settings_free(&nctd->view_settings);
-  MEM_freeN(nctd);
+  MEM_delete(nctd);
 }
 
 static void node_copy(bNodeTree * /*dest_ntree*/, bNode *dest_node, const bNode *src_node)

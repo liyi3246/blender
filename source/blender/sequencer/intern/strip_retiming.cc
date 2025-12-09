@@ -122,7 +122,7 @@ void retiming_data_ensure(Strip *strip)
 void retiming_data_clear(Strip *strip)
 {
   if (strip->retiming_keys != nullptr) {
-    MEM_freeN(strip->retiming_keys);
+    MEM_delete(strip->retiming_keys);
     strip->retiming_keys = nullptr;
     strip->retiming_keys_num = 0;
   }
@@ -355,7 +355,7 @@ static SeqRetimingKey *strip_retiming_add_key(Strip *strip, float frame_index)
            keys + new_key_index,
            (keys_count - new_key_index) * sizeof(SeqRetimingKey));
   }
-  MEM_freeN(keys);
+  MEM_delete(keys);
   strip->retiming_keys = new_keys;
   strip->retiming_keys_num++;
 
@@ -463,7 +463,7 @@ void retiming_remove_multiple_keys(Strip *strip, Vector<SeqRetimingKey *> &keys_
     keys_copied++;
   }
 
-  MEM_freeN(strip->retiming_keys);
+  MEM_delete(strip->retiming_keys);
   strip->retiming_keys = new_keys;
   strip->retiming_keys_num = new_keys_count;
 }
@@ -486,7 +486,7 @@ static void strip_retiming_remove_key_ex(Strip *strip, SeqRetimingKey *key)
   memcpy(keys + key_index,
          strip->retiming_keys + key_index + 1,
          (keys_count - key_index - 1) * sizeof(SeqRetimingKey));
-  MEM_freeN(strip->retiming_keys);
+  MEM_delete(strip->retiming_keys);
   strip->retiming_keys = keys;
   strip->retiming_keys_num--;
 }

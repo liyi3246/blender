@@ -69,9 +69,9 @@ Bitmap *create_bitmap(const int2 &size)
 void free_bitmap(Bitmap *bm)
 {
   if (bm != nullptr) {
-    MEM_freeN(bm->map);
+    MEM_delete(bm->map);
   }
-  MEM_SAFE_FREE(bm);
+  MEM_SAFE_DELETE(bm);
 }
 
 ImBuf *bitmap_to_image(const Bitmap &bm)

@@ -71,7 +71,7 @@ static void undolatt_to_editlatt(UndoLattice *ult,
   const int len_src = ult->pntsu * ult->pntsv * ult->pntsw;
   const int len_dst = editlatt->latt->pntsu * editlatt->latt->pntsv * editlatt->latt->pntsw;
   if (len_src != len_dst) {
-    MEM_freeN(editlatt->latt->def);
+    MEM_delete(editlatt->latt->def);
     editlatt->latt->def = static_cast<BPoint *>(MEM_dupallocN(ult->def));
   }
   else {
@@ -157,7 +157,7 @@ static void *undolatt_from_editlatt(UndoLattice *ult,
 static void undolatt_free_data(UndoLattice *ult)
 {
   if (ult->def) {
-    MEM_freeN(ult->def);
+    MEM_delete(ult->def);
   }
   if (ult->dvert) {
     BKE_defvert_array_free(ult->dvert, ult->pntsu * ult->pntsv * ult->pntsw);
@@ -323,7 +323,7 @@ static void lattice_undosys_step_free(UndoStep *us_p)
     LatticeUndoStep_Elem *elem = &us->elems[i];
     undolatt_free_data(&elem->data);
   }
-  MEM_freeN(us->elems);
+  MEM_delete(us->elems);
 }
 
 static void lattice_undosys_foreach_ID_ref(UndoStep *us_p,

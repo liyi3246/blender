@@ -402,7 +402,7 @@ void BKE_mesh_to_curve_nurblist(const Mesh *mesh, ListBase *nurblist, const int 
       BLI_addtail(&edges, edl);
     }
   }
-  MEM_freeN(edge_users);
+  MEM_delete(edge_users);
 
   if (edges.first) {
     while (edges.first) {

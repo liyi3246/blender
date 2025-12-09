@@ -21,7 +21,7 @@
 
 #include <fmt/format.h>
 
-#include "MEM_guardedalloc.h" /* for MEM_freeN MEM_mallocN MEM_callocN */
+#include "MEM_guardedalloc.h"
 
 #include "BLI_ghash.h"
 #include "BLI_index_range.hh"
@@ -125,14 +125,14 @@
 void DNA_sdna_free(SDNA *sdna)
 {
   if (sdna->data_alloc) {
-    MEM_freeN(sdna->data);
+    MEM_delete(sdna->data);
   }
 
-  MEM_SAFE_FREE(sdna->members);
-  MEM_SAFE_FREE(sdna->members_array_num);
-  MEM_SAFE_FREE(sdna->types);
-  MEM_SAFE_FREE(sdna->structs);
-  MEM_SAFE_FREE(sdna->types_alignment);
+  MEM_SAFE_DELETE(sdna->members);
+  MEM_SAFE_DELETE(sdna->members_array_num);
+  MEM_SAFE_DELETE(sdna->types);
+  MEM_SAFE_DELETE(sdna->structs);
+  MEM_SAFE_DELETE(sdna->types_alignment);
 
 #ifdef WITH_DNA_GHASH
   if (sdna->types_to_structs_map) {
@@ -144,15 +144,15 @@ void DNA_sdna_free(SDNA *sdna)
     BLI_memarena_free(sdna->mem_arena);
   }
 
-  MEM_SAFE_FREE(sdna->alias.members);
-  MEM_SAFE_FREE(sdna->alias.types);
+  MEM_SAFE_DELETE(sdna->alias.members);
+  MEM_SAFE_DELETE(sdna->alias.types);
 #ifdef WITH_DNA_GHASH
   if (sdna->alias.types_to_structs_map) {
     BLI_ghash_free(sdna->alias.types_to_structs_map, nullptr, nullptr);
   }
 #endif
 
-  MEM_freeN(sdna);
+  MEM_delete(sdna);
 }
 
 int DNA_struct_size(const SDNA *sdna, int struct_index)
@@ -1590,12 +1590,12 @@ void DNA_reconstruct_info_free(DNA_ReconstructInfo *reconstruct_info)
        new_struct_index++)
   {
     if (reconstruct_info->steps[new_struct_index] != nullptr) {
-      MEM_freeN(reconstruct_info->steps[new_struct_index]);
+      MEM_delete(reconstruct_info->steps[new_struct_index]);
     }
   }
-  MEM_freeN(reconstruct_info->steps);
-  MEM_freeN(reconstruct_info->step_counts);
-  MEM_freeN(reconstruct_info);
+  MEM_delete(reconstruct_info->steps);
+  MEM_delete(reconstruct_info->step_counts);
+  MEM_delete(reconstruct_info);
 }
 
 int DNA_struct_member_offset_by_name_without_alias(const SDNA *sdna,
@@ -1844,10 +1844,10 @@ static void sdna_expand_names(SDNA *sdna)
       names_expand_index++;
     }
   }
-  MEM_freeN(sdna->members);
+  MEM_delete(sdna->members);
   sdna->members = names_expand;
 
-  MEM_freeN(sdna->members_array_num);
+  MEM_delete(sdna->members_array_num);
   sdna->members_array_num = names_array_len_expand;
 
   sdna->members_num = names_expand_len;

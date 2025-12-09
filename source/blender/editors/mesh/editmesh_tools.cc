@@ -1285,7 +1285,7 @@ static bool edbm_connect_vert_pair(BMEditMesh *em, Mesh *mesh, wmOperator *op)
       EDBM_redo_state_free(&em_backup);
     }
   }
-  MEM_freeN(verts);
+  MEM_delete(verts);
 
   return len;
 }
@@ -4393,7 +4393,7 @@ static bool mesh_separate_loose(
   int groups_len = BM_mesh_calc_edge_groups_as_arrays(
       bm_old, vert_groups.data(), edge_groups.data(), face_groups.data(), &groups);
   if (groups_len <= 1) {
-    MEM_SAFE_FREE(groups);
+    MEM_SAFE_DELETE(groups);
     return false;
   }
 
@@ -4433,7 +4433,7 @@ static bool mesh_separate_loose(
     BM_mesh_bm_to_me(nullptr, bm_old, me_old, &to_mesh_params);
   }
 
-  MEM_freeN(groups);
+  MEM_delete(groups);
   return result;
 }
 
@@ -4818,7 +4818,7 @@ static bool edbm_fill_grid_prepare(BMesh *bm, int offset, int *span_p, const boo
       if ((ele_sort[0].sort_value - ele_sort[verts_len - 3].sort_value) > eps_even) {
         span = BLI_findindex(verts, ele_sort[0].data);
       }
-      MEM_freeN(ele_sort);
+      MEM_delete(ele_sort);
     }
     /* end span calc */
     int start = 0;
@@ -4841,7 +4841,7 @@ static bool edbm_fill_grid_prepare(BMesh *bm, int offset, int *span_p, const boo
   /* else let the bmesh-operator handle it */
 
   BM_mesh_edgeloops_free(&eloops);
-  MEM_freeN(edges);
+  MEM_delete(edges);
 
   *span_p = span;
 
@@ -4973,7 +4973,7 @@ static void edbm_fill_grid_split_join_finish(BMEditMesh *em,
   BMO_op_exec(em->bm, &split_join->weld_op);
   BMO_op_finish(em->bm, &split_join->weld_op);
 
-  MEM_freeN(split_join);
+  MEM_delete(split_join);
 }
 
 static wmOperatorStatus edbm_fill_grid_exec(bContext *C, wmOperator *op)
@@ -5784,7 +5784,7 @@ static wmOperatorStatus edbm_decimate_exec(bContext *C, wmOperator *op)
     BM_mesh_decimate_collapse(
         em->bm, ratio_adjust, vweights, vertex_group_factor, false, symmetry_axis, symmetry_eps);
 
-    MEM_freeN(vweights);
+    MEM_delete(vweights);
 
     {
       short selectmode = em->selectmode;
@@ -6835,8 +6835,8 @@ static void sort_bmelem_flag(bContext *C,
         continue;
       }
       if (ELEM(aff, 0, tot)) {
-        MEM_freeN(tb);
-        MEM_freeN(mp);
+        MEM_delete(tb);
+        MEM_delete(mp);
         map[j] = nullptr;
         continue;
       }
@@ -6854,7 +6854,7 @@ static void sort_bmelem_flag(bContext *C,
       for (i = tot, tb = tbuf[j] + tot - 1; i--; tb--) {
         mp[*tb] = i;
       }
-      MEM_freeN(tbuf[j]);
+      MEM_delete(tbuf[j]);
     }
   }
 
@@ -6975,13 +6975,13 @@ static void sort_bmelem_flag(bContext *C,
   if (affected[0] == 0 && affected[1] == 0 && affected[2] == 0) {
     for (j = 3; j--;) {
       if (pblock[j]) {
-        MEM_freeN(pblock[j]);
+        MEM_delete(pblock[j]);
       }
       if (sblock[j]) {
-        MEM_freeN(sblock[j]);
+        MEM_delete(sblock[j]);
       }
       if (map[j]) {
-        MEM_freeN(map[j]);
+        MEM_delete(map[j]);
       }
     }
     return;
@@ -7013,10 +7013,10 @@ static void sort_bmelem_flag(bContext *C,
       }
     }
     if (pb) {
-      MEM_freeN(pb);
+      MEM_delete(pb);
     }
     if (sb) {
-      MEM_freeN(sb);
+      MEM_delete(sb);
     }
   }
 
@@ -7033,7 +7033,7 @@ static void sort_bmelem_flag(bContext *C,
 
   for (j = 3; j--;) {
     if (map[j]) {
-      MEM_freeN(map[j]);
+      MEM_delete(map[j]);
     }
   }
 }
@@ -7375,7 +7375,7 @@ static int edbm_bridge_edge_loops_for_single_editmesh(wmOperator *op,
   }
 
   if (totface_del_arr) {
-    MEM_freeN(totface_del_arr);
+    MEM_delete(totface_del_arr);
   }
 
   if (EDBM_op_finish(em, &bmop, op, true)) {
@@ -8010,7 +8010,7 @@ static wmOperatorStatus mesh_symmetry_snap_exec(bContext *C, wmOperator *op)
     EDBM_update(static_cast<Mesh *>(obedit->data), &params);
 
     /* No need to end cache, just free the array. */
-    MEM_freeN(index);
+    MEM_delete(index);
   }
 
   if (totvertfail) {
@@ -9633,8 +9633,8 @@ static wmOperatorStatus edbm_set_normals_from_faces_exec(bContext *C, wmOperator
       }
     }
 
-    MEM_freeN(loop_set);
-    MEM_freeN(vert_normals);
+    MEM_delete(loop_set);
+    MEM_delete(vert_normals);
     EDBMUpdate_Params params{};
     params.calc_looptris = true;
     params.calc_normals = false;
@@ -9744,7 +9744,7 @@ static wmOperatorStatus edbm_smooth_normals_exec(bContext *C, wmOperator *op)
     }
 
     BM_loop_normal_editdata_array_free(lnors_ed_arr);
-    MEM_freeN(smooth_normal);
+    MEM_delete(smooth_normal);
 
     EDBMUpdate_Params params{};
     params.calc_looptris = true;

@@ -690,7 +690,7 @@ void InstancesTreeViewItem::on_activate(bContext &C)
 
   SpaceSpreadsheet &sspreadsheet = *CTX_wm_space_spreadsheet(&C);
 
-  MEM_SAFE_FREE(sspreadsheet.geometry_id.instance_ids);
+  MEM_SAFE_DELETE(sspreadsheet.geometry_id.instance_ids);
   sspreadsheet.geometry_id.instance_ids = MEM_calloc_arrayN<SpreadsheetInstanceID>(
       instance_ids.size(), __func__);
   sspreadsheet.geometry_id.instance_ids_num = instance_ids.size();
@@ -1042,9 +1042,9 @@ struct ViewerDataPath {
     table_id.viewer_item_identifier = this->viewer_item;
     if (table_id.bundle_path) {
       for (const int i : IndexRange(table_id.bundle_path_num)) {
-        MEM_freeN(table_id.bundle_path[i].identifier);
+        MEM_delete(table_id.bundle_path[i].identifier);
       }
-      MEM_freeN(table_id.bundle_path);
+      MEM_delete(table_id.bundle_path);
     }
     table_id.bundle_path = MEM_calloc_arrayN<SpreadsheetBundlePathElem>(this->bundles.size(),
                                                                         __func__);

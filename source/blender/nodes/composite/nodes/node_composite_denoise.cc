@@ -300,7 +300,7 @@ class DenoiseOperation : public NodeOperation {
     }
 
     for (float *buffer : temporary_buffers_to_free) {
-      MEM_freeN(buffer);
+      MEM_delete(buffer);
     }
 #endif
   }

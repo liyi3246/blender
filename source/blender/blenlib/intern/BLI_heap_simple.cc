@@ -159,8 +159,8 @@ void BLI_heapsimple_free(HeapSimple *heap, HeapSimpleFreeFP ptrfreefp)
     }
   }
 
-  MEM_freeN(heap->tree);
-  MEM_freeN(heap);
+  MEM_delete(heap->tree);
+  MEM_delete(heap);
 }
 
 void BLI_heapsimple_clear(HeapSimple *heap, HeapSimpleFreeFP ptrfreefp)

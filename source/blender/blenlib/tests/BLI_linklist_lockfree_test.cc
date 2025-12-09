@@ -108,7 +108,7 @@ TEST(LockfreeLinkList, InsertMultipleConcurrent)
   for (int node_index = 0; node_index < nodes_num; ++node_index) {
     EXPECT_TRUE(visited_nodes[node_index]);
   }
-  MEM_freeN(visited_nodes);
+  MEM_delete(visited_nodes);
   /* Cleanup data. */
   BLI_linklist_lockfree_free(&list, MEM_freeN);
   BLI_task_pool_free(pool);

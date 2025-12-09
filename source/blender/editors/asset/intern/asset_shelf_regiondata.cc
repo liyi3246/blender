@@ -43,7 +43,7 @@ namespace blender::ed::asset::shelf {
 RegionAssetShelf *regiondata_duplicate(const RegionAssetShelf *shelf_regiondata)
 {
   static_assert(std::is_trivial_v<RegionAssetShelf>,
-                "RegionAssetShelf needs to be trivial to allow freeing with MEM_freeN()");
+                "RegionAssetShelf needs to be trivial to allow freeing with MEM_delete()");
   RegionAssetShelf *new_shelf_regiondata = MEM_callocN<RegionAssetShelf>(__func__);
   *new_shelf_regiondata = *shelf_regiondata;
 
@@ -66,7 +66,7 @@ void regiondata_free(RegionAssetShelf *shelf_regiondata)
   LISTBASE_FOREACH_MUTABLE (AssetShelf *, shelf, &shelf_regiondata->shelves) {
     MEM_delete(shelf);
   }
-  MEM_freeN(shelf_regiondata);
+  MEM_delete(shelf_regiondata);
 }
 
 void regiondata_blend_write(BlendWriter *writer, const RegionAssetShelf *shelf_regiondata)

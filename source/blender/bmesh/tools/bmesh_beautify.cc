@@ -388,7 +388,7 @@ void BM_mesh_beautify_fill(BMesh *bm,
   }
 
   BLI_heap_free(eheap, nullptr);
-  MEM_freeN(eheap_table);
+  MEM_delete(eheap_table);
 
   BLI_mempool_destroy(edge_state_pool);
 

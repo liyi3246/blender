@@ -139,15 +139,15 @@ EditMesh_PreSelEdgeRing *EDBM_preselect_edgering_create()
 void EDBM_preselect_edgering_destroy(EditMesh_PreSelEdgeRing *psel)
 {
   EDBM_preselect_edgering_clear(psel);
-  MEM_freeN(psel);
+  MEM_delete(psel);
 }
 
 void EDBM_preselect_edgering_clear(EditMesh_PreSelEdgeRing *psel)
 {
-  MEM_SAFE_FREE(psel->edges);
+  MEM_SAFE_DELETE(psel->edges);
   psel->edges_len = 0;
 
-  MEM_SAFE_FREE(psel->verts);
+  MEM_SAFE_DELETE(psel->verts);
   psel->verts_len = 0;
 }
 

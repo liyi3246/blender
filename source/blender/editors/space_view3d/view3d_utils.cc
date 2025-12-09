@@ -902,13 +902,13 @@ static void view3d_boxview_clip(ScrArea *area)
         rv3d->rflag |= RV3D_CLIPPING;
         memcpy(rv3d->clip, clip, sizeof(clip));
         if (rv3d->clipbb) {
-          MEM_freeN(rv3d->clipbb);
+          MEM_delete(rv3d->clipbb);
         }
         rv3d->clipbb = static_cast<BoundBox *>(MEM_dupallocN(bb));
       }
     }
   }
-  MEM_freeN(bb);
+  MEM_delete(bb);
 }
 
 /**
@@ -1165,7 +1165,7 @@ static float view_autodist_depth_margin(ARegion *region, const int mval[2], int 
   ViewDepths depth_temp = {0};
   view3d_depths_rect_create(region, &rect, &depth_temp);
   float depth_close = view3d_depth_near(&depth_temp);
-  MEM_SAFE_FREE(depth_temp.depths);
+  MEM_SAFE_DELETE(depth_temp.depths);
   return depth_close;
 }
 

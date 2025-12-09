@@ -951,7 +951,7 @@ class Texture : NonCopyable {
 
   /**
    * Returns a buffer containing the texture data for the specified miplvl.
-   * The memory block needs to be manually freed by MEM_freeN().
+   * The memory block needs to be manually freed by MEM_delete().
    */
   template<typename T> T *read(eGPUDataFormat format, int miplvl = 0)
   {

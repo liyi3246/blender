@@ -117,7 +117,7 @@ PyObject *pyop_poll(PyObject * /*self*/, PyObject *args)
                    "expected a string enum in (%s)",
                    opname,
                    enum_str);
-      MEM_freeN(enum_str);
+      MEM_delete(enum_str);
       return nullptr;
     }
     /* Copy back to the properly typed enum. */
@@ -199,7 +199,7 @@ PyObject *pyop_call(PyObject * /*self*/, PyObject *args)
                    "expected a string enum in (%s)",
                    opname,
                    enum_str);
-      MEM_freeN(enum_str);
+      MEM_delete(enum_str);
       return nullptr;
     }
     /* Copy back to the properly typed enum. */
@@ -215,7 +215,7 @@ PyObject *pyop_call(PyObject * /*self*/, PyObject *args)
                  msg ? msg : "failed, context is incorrect");
     CTX_wm_operator_poll_msg_clear(C);
     if (msg_free) {
-      MEM_freeN(msg);
+      MEM_delete(msg);
     }
     error_val = -1;
   }
@@ -267,7 +267,7 @@ PyObject *pyop_call(PyObject * /*self*/, PyObject *args)
       BKE_reports_clear(reports);
       if ((reports->flag & RPT_FREE) == 0) {
         BKE_reports_free(reports);
-        MEM_freeN(reports);
+        MEM_delete(reports);
       }
       else {
         /* The WM is now responsible for running the modal operator,

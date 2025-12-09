@@ -854,11 +854,11 @@ bool BKE_ocean_init(Ocean *o,
     /* Success. */
   }
   else {
-    MEM_SAFE_FREE(o->_k);
-    MEM_SAFE_FREE(o->_h0);
-    MEM_SAFE_FREE(o->_h0_minus);
-    MEM_SAFE_FREE(o->_kx);
-    MEM_SAFE_FREE(o->_kz);
+    MEM_SAFE_DELETE(o->_k);
+    MEM_SAFE_DELETE(o->_h0);
+    MEM_SAFE_DELETE(o->_h0_minus);
+    MEM_SAFE_DELETE(o->_kx);
+    MEM_SAFE_DELETE(o->_kz);
 
     BLI_rw_mutex_unlock(&o->oceanmutex);
     return false;
@@ -1039,54 +1039,54 @@ void BKE_ocean_free_data(Ocean *oc)
 
   if (oc->_do_disp_y) {
     fftw_destroy_plan(oc->_disp_y_plan);
-    MEM_freeN(oc->_disp_y);
+    MEM_delete(oc->_disp_y);
   }
 
   if (oc->_do_normals) {
-    MEM_freeN(oc->_fft_in_nx);
-    MEM_freeN(oc->_fft_in_nz);
+    MEM_delete(oc->_fft_in_nx);
+    MEM_delete(oc->_fft_in_nz);
     fftw_destroy_plan(oc->_N_x_plan);
     fftw_destroy_plan(oc->_N_z_plan);
-    MEM_freeN(oc->_N_x);
+    MEM_delete(oc->_N_x);
     // fftwf_free(oc->_N_y); /* (MEM01) */
-    MEM_freeN(oc->_N_z);
+    MEM_delete(oc->_N_z);
   }
 
   if (oc->_do_chop) {
-    MEM_freeN(oc->_fft_in_x);
-    MEM_freeN(oc->_fft_in_z);
+    MEM_delete(oc->_fft_in_x);
+    MEM_delete(oc->_fft_in_z);
     fftw_destroy_plan(oc->_disp_x_plan);
     fftw_destroy_plan(oc->_disp_z_plan);
-    MEM_freeN(oc->_disp_x);
-    MEM_freeN(oc->_disp_z);
+    MEM_delete(oc->_disp_x);
+    MEM_delete(oc->_disp_z);
   }
 
   if (oc->_do_jacobian) {
-    MEM_freeN(oc->_fft_in_jxx);
-    MEM_freeN(oc->_fft_in_jzz);
-    MEM_freeN(oc->_fft_in_jxz);
+    MEM_delete(oc->_fft_in_jxx);
+    MEM_delete(oc->_fft_in_jzz);
+    MEM_delete(oc->_fft_in_jxz);
     fftw_destroy_plan(oc->_Jxx_plan);
     fftw_destroy_plan(oc->_Jzz_plan);
     fftw_destroy_plan(oc->_Jxz_plan);
-    MEM_freeN(oc->_Jxx);
-    MEM_freeN(oc->_Jzz);
-    MEM_freeN(oc->_Jxz);
+    MEM_delete(oc->_Jxx);
+    MEM_delete(oc->_Jzz);
+    MEM_delete(oc->_Jxz);
   }
 
   BLI_thread_unlock(LOCK_FFTW);
 
   if (oc->_fft_in) {
-    MEM_freeN(oc->_fft_in);
+    MEM_delete(oc->_fft_in);
   }
 
   /* check that ocean data has been initialized */
   if (oc->_htilda) {
-    MEM_freeN(oc->_htilda);
-    MEM_freeN(oc->_k);
-    MEM_freeN(oc->_h0);
-    MEM_freeN(oc->_h0_minus);
-    MEM_freeN(oc->_kx);
-    MEM_freeN(oc->_kz);
+    MEM_delete(oc->_htilda);
+    MEM_delete(oc->_k);
+    MEM_delete(oc->_h0);
+    MEM_delete(oc->_h0_minus);
+    MEM_delete(oc->_kx);
+    MEM_delete(oc->_kz);
   }
 
   BLI_rw_mutex_unlock(&oc->oceanmutex);
@@ -1101,7 +1101,7 @@ void BKE_ocean_free(Ocean *oc)
   BKE_ocean_free_data(oc);
   BLI_rw_mutex_end(&oc->oceanmutex);
 
-  MEM_freeN(oc);
+  MEM_delete(oc);
 }
 
 #  undef GRAVITY
@@ -1178,7 +1178,7 @@ void BKE_ocean_free_cache(OceanCache *och)
         IMB_freeImBuf(och->ibufs_disp[f]);
       }
     }
-    MEM_freeN(och->ibufs_disp);
+    MEM_delete(och->ibufs_disp);
   }
 
   if (och->ibufs_foam) {
@@ -1187,7 +1187,7 @@ void BKE_ocean_free_cache(OceanCache *och)
         IMB_freeImBuf(och->ibufs_foam[f]);
       }
     }
-    MEM_freeN(och->ibufs_foam);
+    MEM_delete(och->ibufs_foam);
   }
 
   if (och->ibufs_spray) {
@@ -1196,7 +1196,7 @@ void BKE_ocean_free_cache(OceanCache *och)
         IMB_freeImBuf(och->ibufs_spray[f]);
       }
     }
-    MEM_freeN(och->ibufs_spray);
+    MEM_delete(och->ibufs_spray);
   }
 
   if (och->ibufs_spray_inverse) {
@@ -1205,7 +1205,7 @@ void BKE_ocean_free_cache(OceanCache *och)
         IMB_freeImBuf(och->ibufs_spray_inverse[f]);
       }
     }
-    MEM_freeN(och->ibufs_spray_inverse);
+    MEM_delete(och->ibufs_spray_inverse);
   }
 
   if (och->ibufs_norm) {
@@ -1214,13 +1214,13 @@ void BKE_ocean_free_cache(OceanCache *och)
         IMB_freeImBuf(och->ibufs_norm[f]);
       }
     }
-    MEM_freeN(och->ibufs_norm);
+    MEM_delete(och->ibufs_norm);
   }
 
   if (och->time) {
-    MEM_freeN(och->time);
+    MEM_delete(och->time);
   }
-  MEM_freeN(och);
+  MEM_delete(och);
 }
 
 void BKE_ocean_cache_eval_uv(OceanCache *och, OceanResult *ocr, int f, float u, float v)
@@ -1534,7 +1534,7 @@ void BKE_ocean_bake(Ocean *o,
 
     if (cancel) {
       if (prev_foam) {
-        MEM_freeN(prev_foam);
+        MEM_delete(prev_foam);
       }
       // BLI_rng_free(rng);
       return;
@@ -1543,7 +1543,7 @@ void BKE_ocean_bake(Ocean *o,
 
   // BLI_rng_free(rng);
   if (prev_foam) {
-    MEM_freeN(prev_foam);
+    MEM_delete(prev_foam);
   }
   och->baked = 1;
 }
@@ -1608,7 +1608,7 @@ void BKE_ocean_free(Ocean *oc)
   if (!oc) {
     return;
   }
-  MEM_freeN(oc);
+  MEM_delete(oc);
 }
 
 /* ********* Baking/Caching ********* */
@@ -1619,7 +1619,7 @@ void BKE_ocean_free_cache(OceanCache *och)
     return;
   }
 
-  MEM_freeN(och);
+  MEM_delete(och);
 }
 
 void BKE_ocean_cache_eval_uv(

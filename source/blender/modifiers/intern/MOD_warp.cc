@@ -325,7 +325,7 @@ static void warpModifier_do(WarpModifierData *wmd,
   }
 
   if (tex_co) {
-    MEM_freeN(tex_co);
+    MEM_delete(tex_co);
   }
 }
 

@@ -643,7 +643,7 @@ static void rna_StripElements_pop(ID *id, Strip *strip, ReportList *reports, int
     memcpy(&new_se[index], &se[index + 1], sizeof(StripElem) * (strip->len - index));
   }
 
-  MEM_freeN(strip->data->stripdata);
+  MEM_delete(strip->data->stripdata);
   strip->data->stripdata = new_se;
 
   WM_main_add_notifier(NC_SCENE | ND_SEQUENCER, scene);

@@ -1202,7 +1202,7 @@ static wmOperatorStatus surface_set_exec(bContext *C, wmOperator *op)
     Object &curves_ob = *selected_ob;
     Curves &curves_id = *static_cast<Curves *>(curves_ob.data);
 
-    MEM_SAFE_FREE(curves_id.surface_uv_map);
+    MEM_SAFE_DELETE(curves_id.surface_uv_map);
     if (!new_uv_map_name.is_empty()) {
       curves_id.surface_uv_map = BLI_strdupn(new_uv_map_name.data(), new_uv_map_name.size());
     }

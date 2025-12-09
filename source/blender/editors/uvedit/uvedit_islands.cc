@@ -163,8 +163,8 @@ int bm_mesh_calc_uv_islands(const Scene *scene,
     island_added += 1;
   }
 
-  MEM_freeN(groups_array);
-  MEM_freeN(group_index);
+  MEM_delete(groups_array);
+  MEM_delete(group_index);
   return island_added;
 }
 

@@ -442,7 +442,7 @@ static void pose_slide_apply_vec3(tPoseSlideOp *pso,
   }
 
   /* Free the temp path we got. */
-  MEM_freeN(path);
+  MEM_delete(path);
 }
 
 /**
@@ -695,7 +695,7 @@ static void pose_slide_apply_quat(tPoseSlideOp *pso, tPChanFCurveLink *pfl)
   }
 
   /* Free the path now. */
-  MEM_freeN(path);
+  MEM_delete(path);
 }
 
 static void pose_slide_rest_pose_apply_vec3(tPoseSlideOp *pso, float vec[3], float default_value)

@@ -383,7 +383,7 @@ static void transformops_exit(bContext *C, wmOperator *op)
 
   TransInfo *t = static_cast<TransInfo *>(op->customdata);
   saveTransform(C, t, op);
-  MEM_freeN(t);
+  MEM_delete(t);
   op->customdata = nullptr;
   G.moving = 0;
 }
@@ -416,7 +416,7 @@ static int transformops_data(bContext *C, wmOperator *op, const wmEvent *event)
       op->customdata = t;
     }
     else {
-      MEM_freeN(t);
+      MEM_delete(t);
     }
   }
 

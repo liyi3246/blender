@@ -2073,7 +2073,7 @@ void draw_but_CURVEPROFILE(ARegion *region,
       }
     }
     immEnd();
-    MEM_freeN(tri_indices);
+    MEM_delete(tri_indices);
   }
 
   /* Draw the profile's path so the edge stands out a bit. */
@@ -2092,7 +2092,7 @@ void draw_but_CURVEPROFILE(ARegion *region,
     immEnd();
   }
 
-  MEM_SAFE_FREE(table_coords);
+  MEM_SAFE_DELETE(table_coords);
 
   /* Draw the handles for the selected control points. */
   pts = profile->path;

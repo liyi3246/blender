@@ -248,7 +248,7 @@ static void v3d_cursor_plane_draw_grid(const int resolution,
     }
   }
 
-  MEM_freeN(coords);
+  MEM_delete(coords);
 
   immEnd();
 
@@ -1053,7 +1053,7 @@ void ED_view3d_cursor_snap_state_free(V3DSnapCursorState *state)
 
   SnapStateIntern *state_intern = STATE_INTERN_GET(state);
   BLI_remlink(&data_intern->state_intern, state_intern);
-  MEM_freeN(state_intern);
+  MEM_delete(state_intern);
   if (BLI_listbase_is_empty(&data_intern->state_intern)) {
     v3d_cursor_snap_free();
   }

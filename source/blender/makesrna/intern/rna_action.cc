@@ -691,7 +691,7 @@ static FCurve *rna_Channelbag_fcurve_new_from_fcurve(ID *dna_action_id,
     return nullptr;
   }
   FCurve *copy = BKE_fcurve_copy(source);
-  MEM_SAFE_FREE(copy->rna_path);
+  MEM_SAFE_DELETE(copy->rna_path);
   copy->rna_path = BLI_strdupn(data_path, strlen(data_path));
   self.fcurve_append(*copy);
 
@@ -967,7 +967,7 @@ static void rna_Action_pose_markers_remove(bAction *act,
     return;
   }
 
-  MEM_freeN(marker);
+  MEM_delete(marker);
   marker_ptr->invalidate();
 }
 

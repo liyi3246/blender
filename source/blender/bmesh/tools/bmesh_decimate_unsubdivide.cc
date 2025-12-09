@@ -291,8 +291,8 @@ void BM_mesh_decimate_unsubdivide_ex(BMesh *bm, const int iterations, const bool
   /* Ensure the vert index values will be recomputed. */
   bm->elem_index_dirty |= BM_VERT;
 
-  MEM_freeN(verts_collapse);
-  MEM_freeN(verts_ignore);
+  MEM_delete(verts_collapse);
+  MEM_delete(verts_ignore);
 }
 
 void BM_mesh_decimate_unsubdivide(BMesh *bm, const int iterations)

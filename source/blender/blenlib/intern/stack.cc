@@ -88,7 +88,7 @@ static void stack_free_chunks(StackChunk *data)
 {
   while (data) {
     StackChunk *data_next = data->next;
-    MEM_freeN(data);
+    MEM_delete(data);
     data = data_next;
   }
 }
@@ -97,7 +97,7 @@ void BLI_stack_free(BLI_Stack *stack)
 {
   stack_free_chunks(stack->chunk_curr);
   stack_free_chunks(stack->chunk_free);
-  MEM_freeN(stack);
+  MEM_delete(stack);
 }
 
 void *BLI_stack_push_r(BLI_Stack *stack)

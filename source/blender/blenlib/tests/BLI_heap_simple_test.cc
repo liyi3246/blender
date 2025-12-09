@@ -106,7 +106,7 @@ static void random_heapsimple_helper(const int items_total, const int random_see
   }
   EXPECT_TRUE(BLI_heapsimple_is_empty(heap));
   BLI_heapsimple_free(heap, nullptr);
-  MEM_freeN(values);
+  MEM_delete(values);
 }
 
 TEST(heap, SimpleRand1)

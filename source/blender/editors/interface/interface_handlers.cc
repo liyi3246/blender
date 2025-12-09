@@ -1492,7 +1492,7 @@ static void ui_multibut_free(HandleButtonData *data, Block *block)
       LinkNode *next = list->next;
       ButtonMultiState *mbut_state = static_cast<ButtonMultiState *>(list->link);
       MEM_delete(mbut_state);
-      MEM_freeN(list);
+      MEM_delete(list);
       list = next;
     }
   }
@@ -1826,7 +1826,7 @@ static void ui_drag_toggle_set(bContext *C, uiDragToggleHandle *drag_info, const
 static void ui_handler_region_drag_toggle_remove(bContext * /*C*/, void *userdata)
 {
   uiDragToggleHandle *drag_info = static_cast<uiDragToggleHandle *>(userdata);
-  MEM_freeN(drag_info);
+  MEM_delete(drag_info);
 }
 
 static int ui_handler_region_drag_toggle(bContext *C, const wmEvent *event, void *userdata)
@@ -2064,7 +2064,7 @@ static void ui_selectcontext_apply(bContext *C,
             RNA_property_update(C, &lptr, lprop);
           }
 
-          MEM_freeN(tmparray);
+          MEM_delete(tmparray);
 
           return;
         }
@@ -2232,7 +2232,7 @@ static bool ui_but_drag_init(bContext *C,
         WM_event_start_drag(C, ICON_COLOR, WM_DRAG_COLOR, drag_info, WM_DRAG_FREE_DATA);
       }
       else {
-        MEM_freeN(drag_info);
+        MEM_delete(drag_info);
         return false;
       }
     }
@@ -2300,7 +2300,7 @@ static void ui_apply_but(
     }
 
     if (data->text_edit.edit_string) {
-      MEM_freeN(data->text_edit.edit_string);
+      MEM_delete(data->text_edit.edit_string);
     }
     data->text_edit.edit_string = data->text_edit.original_string;
     data->text_edit.original_string = nullptr;
@@ -2960,7 +2960,7 @@ static void ui_but_paste(bContext *C, Button *but, HandleButtonData *data, const
       break;
   }
 
-  MEM_freeN(buf_paste);
+  MEM_delete(buf_paste);
 }
 
 void button_clipboard_free()
@@ -3404,7 +3404,7 @@ static bool ui_textedit_copypaste(Button *but, TextEdit &text_edit, const int mo
 
       changed = true;
 
-      MEM_freeN(pbuf);
+      MEM_delete(pbuf);
     }
   }
   /* cut & copy */
@@ -3417,7 +3417,7 @@ static bool ui_textedit_copypaste(Button *but, TextEdit &text_edit, const int mo
     buf[sellen] = '\0';
 
     WM_clipboard_text_set(buf, false);
-    MEM_freeN(buf);
+    MEM_delete(buf);
 
     /* for cut only, delete the selection afterwards */
     if (mode == UI_TEXTEDIT_CUT) {
@@ -3490,7 +3490,7 @@ static void ui_textedit_begin(bContext *C, Button *but, HandleButtonData *data)
   const bool is_num_but = ELEM(but->type, ButtonType::Num, ButtonType::NumSlider);
   bool no_zero_strip = false;
 
-  MEM_SAFE_FREE(text_edit.edit_string);
+  MEM_SAFE_DELETE(text_edit.edit_string);
 
   WorkspaceStatus status(C);
 
@@ -4933,7 +4933,7 @@ static int ui_do_but_text_value_cycle(bContext *C,
 
   if (but_string[0] == '\0') {
     /* Don't append a number to an empty string. */
-    MEM_freeN(but_string);
+    MEM_delete(but_string);
     return WM_UI_HANDLER_CONTINUE;
   }
 
@@ -4945,7 +4945,7 @@ static int ui_do_but_text_value_cycle(bContext *C,
 
   /* Decode the string, parsing head, digits, tail. */
   int num = BLI_path_sequence_decode(but_string, head, str_maxncpy, tail, str_maxncpy, &digits);
-  MEM_freeN(but_string);
+  MEM_delete(but_string);
   if (num == 0 && digits == 0) {
     BLI_str_rstrip_digits(head);
   }
@@ -4961,9 +4961,9 @@ static int ui_do_but_text_value_cycle(bContext *C,
   button_set_string_interactive(C, but, string);
 
   /* Free the strings. */
-  MEM_freeN(string);
-  MEM_freeN(head);
-  MEM_freeN(tail);
+  MEM_delete(string);
+  MEM_delete(head);
+  MEM_delete(tail);
 
   return WM_UI_HANDLER_BREAK;
 }
@@ -7385,7 +7385,7 @@ static int ui_do_but_HSVCIRCLE(
 
         RNA_property_update(C, &but->rnapoin, but->rnaprop);
 
-        MEM_freeN(def);
+        MEM_delete(def);
       }
       return WM_UI_HANDLER_BREAK;
     }
@@ -9121,10 +9121,10 @@ static void button_activate_exit(
 
   /* clean up */
   if (data->text_edit.edit_string) {
-    MEM_freeN(data->text_edit.edit_string);
+    MEM_delete(data->text_edit.edit_string);
   }
   if (data->text_edit.original_string) {
-    MEM_freeN(data->text_edit.original_string);
+    MEM_delete(data->text_edit.original_string);
   }
 
 #ifdef USE_ALLSELECT
@@ -9946,7 +9946,7 @@ static int ui_handle_button_event(bContext *C, const wmEvent *event, Button *but
         (data->text_edit.edit_string[0] == '\0') &&
         (but->rnaprop && ELEM(RNA_property_type(but->rnaprop), PROP_FLOAT, PROP_INT)))
     {
-      MEM_SAFE_FREE(data->text_edit.edit_string);
+      MEM_SAFE_DELETE(data->text_edit.edit_string);
       ui_button_value_default(but, &data->value);
 
 #ifdef USE_DRAG_MULTINUM
@@ -10094,7 +10094,7 @@ static int ui_handle_list_event(bContext *C,
         }
         CLAMP(current_idx, 0, dyn_data->items_shown - 1);
         value = org_order[current_idx];
-        MEM_freeN(org_order);
+        MEM_delete(org_order);
       }
       else {
         value += inc;
@@ -12580,8 +12580,8 @@ static void block_interaction_end(bContext *C,
 {
   BLI_assert(callbacks->end_fn != nullptr);
   callbacks->end_fn(C, &interaction->params, callbacks->arg1, interaction->user_data);
-  MEM_freeN(interaction->params.unique_retval_ids);
-  MEM_freeN(interaction);
+  MEM_delete(interaction->params.unique_retval_ids);
+  MEM_delete(interaction);
 }
 
 static void block_interaction_update(bContext *C,

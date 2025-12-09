@@ -670,16 +670,16 @@ uint gpu_select_pick_end()
     hits++;
   }
 
-  MEM_freeN(depth_data);
+  MEM_delete(depth_data);
 
-  MEM_SAFE_FREE(ps->gpu.rect_depth);
-  MEM_SAFE_FREE(ps->gpu.rect_depth_test);
+  MEM_SAFE_DELETE(ps->gpu.rect_depth);
+  MEM_SAFE_DELETE(ps->gpu.rect_depth_test);
 
   if (g_pick_state.mode == GPU_SELECT_PICK_ALL) {
     /* 'hits' already freed as 'depth_data' */
   }
   else {
-    MEM_freeN(ps->nearest.rect_id);
+    MEM_delete(ps->nearest.rect_id);
     ps->nearest.rect_id = nullptr;
   }
 

@@ -468,7 +468,7 @@ void bmo_smooth_vert_exec(BMesh * /*bm*/, BMOperator *op)
     i++;
   }
 
-  MEM_freeN(cos);
+  MEM_delete(cos);
 }
 
 /**************************************************************************** *

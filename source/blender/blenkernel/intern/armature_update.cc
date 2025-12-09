@@ -114,7 +114,7 @@ static void splineik_init_tree_from_pchan(Scene * /*scene*/,
 
     /* Setup new empty array for the points list. */
     if (ik_data->points) {
-      MEM_freeN(ik_data->points);
+      MEM_delete(ik_data->points);
     }
     ik_data->numpoints = ik_data->chainlen + 1;
     ik_data->points = MEM_malloc_arrayN<float>(size_t(ik_data->numpoints), "Spline IK Binding");
@@ -767,7 +767,7 @@ static void splineik_execute_tree(
 
     /* free the tree info specific to SplineIK trees now */
     if (tree->chain) {
-      MEM_freeN(tree->chain);
+      MEM_delete(tree->chain);
     }
 
     /* free this tree */
@@ -790,7 +790,7 @@ void BKE_splineik_execute_tree(
 
 void BKE_pose_pchan_index_rebuild(bPose *pose)
 {
-  MEM_SAFE_FREE(pose->chan_array);
+  MEM_SAFE_DELETE(pose->chan_array);
   const int num_channels = BLI_listbase_count(&pose->chanbase);
   pose->chan_array = MEM_malloc_arrayN<bPoseChannel *>(size_t(num_channels), "pose->chan_array");
   int pchan_index = 0;

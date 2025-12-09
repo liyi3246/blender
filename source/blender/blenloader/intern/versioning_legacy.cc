@@ -103,7 +103,7 @@ static void vcol_to_fcol(Mesh *mesh)
     mcoln += 4;
   }
 
-  MEM_freeN(mesh->mcol);
+  MEM_delete(mesh->mcol);
   mesh->mcol = (MCol *)mcolmain;
 }
 
@@ -286,7 +286,7 @@ static void customdata_version_242(Mesh *mesh)
 
     if (mesh->tface) {
       if (mesh->mcol) {
-        MEM_freeN(mesh->mcol);
+        MEM_delete(mesh->mcol);
       }
 
       mesh->mcol = static_cast<MCol *>(CustomData_add_layer(
@@ -303,7 +303,7 @@ static void customdata_version_242(Mesh *mesh)
         memcpy(mtf->uv, tf->uv, sizeof(tf->uv));
       }
 
-      MEM_freeN(mesh->tface);
+      MEM_delete(mesh->tface);
       mesh->tface = nullptr;
     }
     else if (mesh->mcol) {
@@ -313,7 +313,7 @@ static void customdata_version_242(Mesh *mesh)
   }
 
   if (mesh->tface) {
-    MEM_freeN(mesh->tface);
+    MEM_delete(mesh->tface);
     mesh->tface = nullptr;
   }
 
@@ -374,7 +374,7 @@ static void do_version_ntree_242_2(bNodeTree *ntree)
           iuser->cycl = nia->cyclic;
 
           node->storage = iuser;
-          MEM_freeN(nia);
+          MEM_delete(nia);
         }
         else {
           ImageUser *iuser = MEM_callocN<ImageUser>("node image user");
@@ -393,10 +393,10 @@ static void do_version_free_effect_245(Effect *eff)
   if (eff->type == EFF_PARTICLE) {
     paf = (PartEff *)eff;
     if (paf->keys) {
-      MEM_freeN(paf->keys);
+      MEM_delete(paf->keys);
     }
   }
-  MEM_freeN(eff);
+  MEM_delete(eff);
 }
 
 static void do_version_free_effects_245(ListBase *lb)
@@ -2164,11 +2164,11 @@ void blo_do_versions_pre250(FileData *fd, Library *lib, Main *bmain)
 
         for (k = 0; k < sb->totkey; k++) {
           if (sb->keys[k]) {
-            MEM_freeN(sb->keys[k]);
+            MEM_delete(sb->keys[k]);
           }
         }
 
-        MEM_freeN(sb->keys);
+        MEM_delete(sb->keys);
 
         sb->keys = nullptr;
         sb->totkey = 0;
@@ -2189,11 +2189,11 @@ void blo_do_versions_pre250(FileData *fd, Library *lib, Main *bmain)
 
         for (k = 0; k < sb->totkey; k++) {
           if (sb->keys[k]) {
-            MEM_freeN(sb->keys[k]);
+            MEM_delete(sb->keys[k]);
           }
         }
 
-        MEM_freeN(sb->keys);
+        MEM_delete(sb->keys);
 
         sb->keys = nullptr;
         sb->totkey = 0;
@@ -2411,9 +2411,9 @@ void blo_do_versions_pre250(FileData *fd, Library *lib, Main *bmain)
             eModifierType_Fluidsim);
         BLI_addhead(&ob->modifiers, (ModifierData *)fluidmd);
 
-        MEM_freeN(fluidmd->fss);
+        MEM_delete(fluidmd->fss);
         fluidmd->fss = static_cast<FluidsimSettings *>(MEM_dupallocN(ob->fluidsimSettings));
-        MEM_freeN(ob->fluidsimSettings);
+        MEM_delete(ob->fluidsimSettings);
 
         fluidmd->fss->lastgoodframe = INT_MAX;
         fluidmd->fss->flag = 0;

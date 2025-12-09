@@ -78,7 +78,7 @@ using blender::float2;
 void ED_node_tree_start(ARegion *region, SpaceNode *snode, bNodeTree *ntree, ID *id, ID *from)
 {
   LISTBASE_FOREACH_MUTABLE (bNodeTreePath *, path, &snode->treepath) {
-    MEM_freeN(path);
+    MEM_delete(path);
   }
   BLI_listbase_clear(&snode->treepath);
 
@@ -168,7 +168,7 @@ void ED_node_tree_pop(ARegion *region, SpaceNode *snode)
   }
 
   BLI_remlink(&snode->treepath, path);
-  MEM_freeN(path);
+  MEM_delete(path);
 
   /* update current tree */
   path = (bNodeTreePath *)snode->treepath.last;
@@ -1543,7 +1543,7 @@ static void node_id_remap(ID *old_id, ID *new_id, SpaceNode *snode)
       path_next = path->next;
 
       BLI_remlink(&snode->treepath, path);
-      MEM_freeN(path);
+      MEM_delete(path);
     }
 
     /* edittree is just the last in the path,
@@ -1655,7 +1655,7 @@ static void node_foreach_id(SpaceLink *space_link, LibraryForeachIDData *data)
         for (bNodeTreePath *path_next; path; path = path_next) {
           path_next = path->next;
           BLI_remlink(&snode->treepath, path);
-          MEM_freeN(path);
+          MEM_delete(path);
         }
         break;
       }
@@ -1704,7 +1704,7 @@ static void node_space_subtype_item_extend(bContext *C, EnumPropertyItem **item,
   const EnumPropertyItem *item_src = RNA_enum_node_tree_types_itemf_impl(C, &free);
   RNA_enum_items_add(item, totitem, item_src);
   if (free) {
-    MEM_freeN(item_src);
+    MEM_delete(item_src);
   }
 }
 

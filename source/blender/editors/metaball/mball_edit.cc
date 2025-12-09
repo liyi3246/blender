@@ -605,7 +605,7 @@ static wmOperatorStatus delete_metaelems_exec(bContext *C, wmOperator * /*op*/)
             mb->lastelem = nullptr;
           }
           BLI_remlink(mb->editelems, ml);
-          MEM_freeN(ml);
+          MEM_delete(ml);
         }
         ml = next;
       }

@@ -168,7 +168,7 @@ uiListNameFilter::uiListNameFilter(uiList &list)
 
 uiListNameFilter::~uiListNameFilter()
 {
-  MEM_SAFE_FREE(storage_.filter_dyn);
+  MEM_SAFE_DELETE(storage_.filter_dyn);
 }
 
 eUIListFilterResult uiListNameFilter::operator()(const PointerRNA & /*itemptr*/,
@@ -277,7 +277,7 @@ void list_filter_and_sort_items(uiList *ui_list,
 
       /* free name */
       if (namebuf) {
-        MEM_freeN(namebuf);
+        MEM_delete(namebuf);
       }
       i++;
     }
@@ -299,7 +299,7 @@ void list_filter_and_sort_items(uiList *ui_list,
     }
 
     if (names) {
-      MEM_freeN(names);
+      MEM_delete(names);
     }
   }
 }
@@ -345,8 +345,8 @@ static void uilist_free_dyn_data(uiList *ui_list)
     return;
   }
 
-  MEM_SAFE_FREE(dyn_data->items_filter_flags);
-  MEM_SAFE_FREE(dyn_data->items_filter_neworder);
+  MEM_SAFE_DELETE(dyn_data->items_filter_flags);
+  MEM_SAFE_DELETE(dyn_data->items_filter_neworder);
   MEM_SAFE_FREE(dyn_data->customdata);
 }
 
@@ -686,8 +686,8 @@ static uiList *ui_list_ensure(const bContext *C,
   ui_list->layout_type = layout_type;
 
   /* Reset filtering data. */
-  MEM_SAFE_FREE(dyn_data->items_filter_flags);
-  MEM_SAFE_FREE(dyn_data->items_filter_neworder);
+  MEM_SAFE_DELETE(dyn_data->items_filter_flags);
+  MEM_SAFE_DELETE(dyn_data->items_filter_neworder);
   dyn_data->items_len = dyn_data->items_shown = -1;
 
   return ui_list;

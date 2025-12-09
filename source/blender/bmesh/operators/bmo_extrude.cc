@@ -620,7 +620,7 @@ void bmo_extrude_face_region_exec(BMesh *bm, BMOperator *op)
         BLI_assert(!BM_vert_is_edge_pair(v));
       }
     }
-    MEM_freeN(dissolve_verts);
+    MEM_delete(dissolve_verts);
   }
 
   /* cleanup */
@@ -685,7 +685,7 @@ static void calc_solidify_normals(BMesh *bm)
       BMO_vert_flag_enable(bm, e->v2, VERT_NONMAN);
     }
   }
-  MEM_freeN(edge_face_count);
+  MEM_delete(edge_face_count);
   edge_face_count = nullptr; /* don't re-use */
 
   BM_ITER_MESH (v, &viter, bm, BM_VERTS_OF_MESH) {
@@ -828,7 +828,7 @@ static void solidify_add_thickness(BMesh *bm, const float dist)
     }
   }
 
-  MEM_freeN(vert_angles);
+  MEM_delete(vert_angles);
 }
 
 void bmo_solidify_face_region_exec(BMesh *bm, BMOperator *op)

@@ -775,7 +775,7 @@ class MeshVertexGroupsAttributeProvider final : public DynamicAttributesProvider
       return false;
     }
     BLI_remlink(&mesh->vertex_group_names, group);
-    MEM_freeN(group);
+    MEM_delete(group);
     if (mesh->deform_verts().is_empty()) {
       return true;
     }

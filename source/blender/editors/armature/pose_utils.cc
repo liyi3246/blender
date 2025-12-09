@@ -316,7 +316,7 @@ void poseAnim_mapping_free(ListBase *pfLinks)
     BLI_freelistN(&pfl->fcurves);
 
     /* free pchan RNA Path */
-    MEM_freeN(pfl->pchan_path);
+    MEM_delete(pfl->pchan_path);
 
     /* free link itself */
     BLI_freelinkN(pfLinks, pfl);

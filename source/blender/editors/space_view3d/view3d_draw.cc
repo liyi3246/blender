@@ -1936,7 +1936,7 @@ void ED_view3d_draw_offscreen(Depsgraph *depsgraph,
   if (restore_rv3d_mats) {
     ED_view3d_mats_rv3d_restore(static_cast<RegionView3D *>(region->regiondata), orig.rv3d_mats);
   }
-  MEM_freeN(orig.rv3d_mats);
+  MEM_delete(orig.rv3d_mats);
   rv3d->persp = orig.rv3d_persp;
 
   blender::ui::theme::theme_restore(&orig.theme_state);
@@ -2672,9 +2672,9 @@ void ED_view3d_depth_override(Depsgraph *depsgraph,
 void ED_view3d_depths_free(ViewDepths *depths)
 {
   if (depths->depths) {
-    MEM_freeN(depths->depths);
+    MEM_delete(depths->depths);
   }
-  MEM_freeN(depths);
+  MEM_delete(depths);
 }
 
 bool ED_view3d_has_depth_buffer_updated(const Depsgraph *depsgraph, const View3D *v3d)
@@ -2823,7 +2823,7 @@ void ED_view3d_mats_rv3d_restore(RegionView3D *rv3d, RV3DMatrixStore *rv3dmat_pt
 
 void ED_view3D_mats_rv3d_free(RV3DMatrixStore *rv3d_mat)
 {
-  MEM_freeN(rv3d_mat);
+  MEM_delete(rv3d_mat);
 }
 
 /** \} */
@@ -2999,7 +2999,7 @@ bool ViewportColorSampleSession::sample(const int mval[2], float r_col[3])
 ViewportColorSampleSession::~ViewportColorSampleSession()
 {
   if (data != nullptr) {
-    MEM_freeN(data);
+    MEM_delete(data);
   }
   if (tex != nullptr) {
     GPU_texture_free(tex);

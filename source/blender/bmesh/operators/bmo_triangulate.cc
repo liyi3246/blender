@@ -161,7 +161,7 @@ void bmo_triangle_fill_exec(BMesh *bm, BMOperator *op)
       normalize_v3(normal);
     }
 
-    MEM_freeN(nors);
+    MEM_delete(nors);
   }
   else {
     calc_winding = false;

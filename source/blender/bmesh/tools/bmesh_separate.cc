@@ -102,5 +102,5 @@ void BM_mesh_separate_faces(BMesh *bm, BMFaceFilterFunc filter_fn, void *user_da
     } while ((l_iter = l_iter->next) != l_first);
   }
 
-  MEM_freeN(faces_array_all);
+  MEM_delete(faces_array_all);
 }

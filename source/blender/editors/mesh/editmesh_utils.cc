@@ -63,7 +63,7 @@ void EDBM_redo_state_restore(BMBackup *backup, BMEditMesh *em, bool recalc_loopt
   BM_mesh_data_free(em->bm);
   BMesh *tmpbm = BM_mesh_copy(backup->bmcopy);
   *em->bm = *tmpbm;
-  MEM_freeN(tmpbm);
+  MEM_delete(tmpbm);
   tmpbm = nullptr;
 
   if (recalc_looptris) {
@@ -75,7 +75,7 @@ void EDBM_redo_state_restore_and_free(BMBackup *backup, BMEditMesh *em, bool rec
 {
   BM_mesh_data_free(em->bm);
   *em->bm = *backup->bmcopy;
-  MEM_freeN(backup->bmcopy);
+  MEM_delete(backup->bmcopy);
   backup->bmcopy = nullptr;
   if (recalc_looptris) {
     BKE_editmesh_looptris_calc(em);
@@ -86,7 +86,7 @@ void EDBM_redo_state_free(BMBackup *backup)
 {
   if (backup->bmcopy) {
     BM_mesh_data_free(backup->bmcopy);
-    MEM_freeN(backup->bmcopy);
+    MEM_delete(backup->bmcopy);
   }
 }
 
@@ -762,8 +762,8 @@ static int bm_uv_edge_select_build_islands(UvElementMap *element_map,
   }
   BLI_assert(islandbufsize == total_uvs);
 
-  MEM_SAFE_FREE(stack_uv);
-  MEM_SAFE_FREE(element_map->head_table);
+  MEM_SAFE_DELETE(stack_uv);
+  MEM_SAFE_DELETE(element_map->head_table);
 
   return nislands;
 }
@@ -846,7 +846,7 @@ static void bm_uv_build_islands(UvElementMap *element_map,
     }
   }
 
-  MEM_SAFE_FREE(island_number);
+  MEM_SAFE_DELETE(island_number);
 
   /* remap */
   for (int i = 0; i < bm->totvert; i++) {
@@ -875,12 +875,12 @@ static void bm_uv_build_islands(UvElementMap *element_map,
     }
   }
 
-  MEM_SAFE_FREE(element_map->storage);
+  MEM_SAFE_DELETE(element_map->storage);
   element_map->storage = islandbuf;
   islandbuf = nullptr;
   element_map->total_islands = nislands;
-  MEM_SAFE_FREE(stack);
-  MEM_SAFE_FREE(map);
+  MEM_SAFE_DELETE(stack);
+  MEM_SAFE_DELETE(map);
 }
 
 /** Return true if `loop` has UV co-ordinates which match `luv_a` and `luv_b`. */
@@ -1174,7 +1174,7 @@ UvElementMap *BM_uv_element_map_create(BMesh *bm,
   if (!use_seams) {
     BLI_assert(seam_visited_set.is_empty());
   }
-  MEM_SAFE_FREE(winding);
+  MEM_SAFE_DELETE(winding);
 
   /* at this point, every UvElement in vert points to a UvElement sharing the same vertex.
    * Now we should sort uv's in islands. */
@@ -1197,26 +1197,26 @@ void BM_uv_vert_map_free(UvVertMap *vmap)
 {
   if (vmap) {
     if (vmap->vert) {
-      MEM_freeN(vmap->vert);
+      MEM_delete(vmap->vert);
     }
     if (vmap->buf) {
-      MEM_freeN(vmap->buf);
+      MEM_delete(vmap->buf);
     }
-    MEM_freeN(vmap);
+    MEM_delete(vmap);
   }
 }
 
 void BM_uv_element_map_free(UvElementMap *element_map)
 {
   if (element_map) {
-    MEM_SAFE_FREE(element_map->storage);
-    MEM_SAFE_FREE(element_map->vertex);
-    MEM_SAFE_FREE(element_map->head_table);
-    MEM_SAFE_FREE(element_map->unique_index_table);
-    MEM_SAFE_FREE(element_map->island_indices);
-    MEM_SAFE_FREE(element_map->island_total_uvs);
-    MEM_SAFE_FREE(element_map->island_total_unique_uvs);
-    MEM_SAFE_FREE(element_map);
+    MEM_SAFE_DELETE(element_map->storage);
+    MEM_SAFE_DELETE(element_map->vertex);
+    MEM_SAFE_DELETE(element_map->head_table);
+    MEM_SAFE_DELETE(element_map->unique_index_table);
+    MEM_SAFE_DELETE(element_map->island_indices);
+    MEM_SAFE_DELETE(element_map->island_total_uvs);
+    MEM_SAFE_DELETE(element_map->island_total_unique_uvs);
+    MEM_SAFE_DELETE(element_map);
   }
 }
 

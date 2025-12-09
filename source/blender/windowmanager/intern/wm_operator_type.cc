@@ -216,7 +216,7 @@ static void operatortype_ghash_free_cb(wmOperatorType *ot)
 
   if (ot->rna_ext.srna) {
     /* A Python operator, allocates its own string. */
-    MEM_freeN(ot->idname);
+    MEM_delete(ot->idname);
   }
 
   MEM_delete(ot);
@@ -319,7 +319,7 @@ static wmOperatorStatus wm_macro_end(wmOperator *op, wmOperatorStatus retval)
   /* If modal is ending, free custom data. */
   if (retval & (OPERATOR_FINISHED | OPERATOR_CANCELLED)) {
     if (md) {
-      MEM_freeN(md);
+      MEM_delete(md);
       op->customdata = nullptr;
     }
   }

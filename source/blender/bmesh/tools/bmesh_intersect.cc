@@ -1113,7 +1113,7 @@ bool BM_mesh_intersect(BMesh *bm,
       printf(")),\n");
 #  endif
     }
-    MEM_freeN(overlap);
+    MEM_delete(overlap);
   }
 
   if (boolean_mode == BMESH_ISECT_BOOLEAN_NONE) {
@@ -1439,7 +1439,7 @@ bool BM_mesh_intersect(BMesh *bm,
       }
     }
 
-    MEM_freeN(splice_ls);
+    MEM_delete(splice_ls);
   }
 #endif /* USE_DISSOLVE */
 
@@ -1582,8 +1582,8 @@ bool BM_mesh_intersect(BMesh *bm,
       has_edit_boolean |= (do_flip || do_remove);
     }
 
-    MEM_freeN(groups_array);
-    MEM_freeN(group_index);
+    MEM_delete(groups_array);
+    MEM_delete(group_index);
 
 #ifdef USE_DISSOLVE
     /* We have dissolve code above, this is alternative logic,
@@ -1638,7 +1638,7 @@ bool BM_mesh_intersect(BMesh *bm,
   }
 
   if (boolean_mode != BMESH_ISECT_BOOLEAN_NONE) {
-    MEM_freeN(looptri_coords);
+    MEM_delete(looptri_coords);
 
     /* no booleans, just free immediate */
     BLI_bvhtree_free(tree_a);

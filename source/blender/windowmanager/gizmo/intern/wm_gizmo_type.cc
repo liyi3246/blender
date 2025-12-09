@@ -109,11 +109,11 @@ void WM_gizmotype_free_ptr(wmGizmoType *gzt)
 {
   /* Python gizmo, allocates its own string. */
   if (gzt->rna_ext.srna) {
-    MEM_freeN(gzt->idname);
+    MEM_delete(gzt->idname);
   }
 
   BLI_freelistN(&gzt->target_property_defs);
-  MEM_freeN(gzt);
+  MEM_delete(gzt);
 }
 
 /**

@@ -59,7 +59,7 @@ static void free_preview_job(void *data)
 
   BLI_mutex_free(pj->mutex);
   BLI_freelistN(&pj->previews);
-  MEM_freeN(pj);
+  MEM_delete(pj);
 }
 
 static void free_read_sound_waveform_task(TaskPool *__restrict task_pool, void *data)
@@ -69,7 +69,7 @@ static void free_read_sound_waveform_task(TaskPool *__restrict task_pool, void *
   ReadSoundWaveformTask *task = static_cast<ReadSoundWaveformTask *>(data);
 
   /* The job audio has already been removed from the list, now we just need to free it. */
-  MEM_freeN(task->preview_job_audio);
+  MEM_delete(task->preview_job_audio);
 
   BLI_mutex_lock(task->wm_job->mutex);
   task->wm_job->processed++;
@@ -77,7 +77,7 @@ static void free_read_sound_waveform_task(TaskPool *__restrict task_pool, void *
 
   BLI_condition_notify_one(&task->wm_job->preview_suspend_cond);
 
-  MEM_freeN(task);
+  MEM_delete(task);
 }
 
 static void execute_read_sound_waveform_task(TaskPool *__restrict task_pool, void *task_data)

@@ -309,7 +309,7 @@ static void py_rna_gizmo_handler_free_cb(const wmGizmo * /*gz*/, wmGizmoProperty
   }
   PyGILState_Release(gilstate);
 
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 PyDoc_STRVAR(

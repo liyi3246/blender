@@ -709,16 +709,16 @@ static void bb_allocateData(FluidObjectBB *bb, bool use_velocity, bool use_influ
 static void bb_freeData(FluidObjectBB *bb)
 {
   if (bb->numobjs) {
-    MEM_freeN(bb->numobjs);
+    MEM_delete(bb->numobjs);
   }
   if (bb->influence) {
-    MEM_freeN(bb->influence);
+    MEM_delete(bb->influence);
   }
   if (bb->velocity) {
-    MEM_freeN(bb->velocity);
+    MEM_delete(bb->velocity);
   }
   if (bb->distances) {
-    MEM_freeN(bb->distances);
+    MEM_delete(bb->distances);
   }
 }
 
@@ -1026,7 +1026,7 @@ static void obstacles_from_mesh(Object *coll_ob,
 
       if (fes->numverts != numverts || !fes->verts_old) {
         if (fes->verts_old) {
-          MEM_freeN(fes->verts_old);
+          MEM_delete(fes->verts_old);
         }
 
         fes->verts_old = MEM_calloc_arrayN<float>(3 * size_t(numverts), "manta_obs_verts_old");
@@ -1097,7 +1097,7 @@ static void obstacles_from_mesh(Object *coll_ob,
     }
 
     if (vert_vel) {
-      MEM_freeN(vert_vel);
+      MEM_delete(vert_vel);
     }
     BKE_id_free(nullptr, mesh);
   }
@@ -1461,7 +1461,7 @@ static void update_obstacles(Depsgraph *depsgraph,
 
   BKE_collision_objects_free(effecobjs);
   if (bb_maps) {
-    MEM_freeN(bb_maps);
+    MEM_delete(bb_maps);
   }
 }
 
@@ -1681,10 +1681,10 @@ static void emit_from_particles(Object *flow_ob,
 
     /* free data */
     if (particle_pos) {
-      MEM_freeN(particle_pos);
+      MEM_delete(particle_pos);
     }
     if (particle_vel) {
-      MEM_freeN(particle_vel);
+      MEM_delete(particle_vel);
     }
 
     psys_sim_data_free(&sim);
@@ -2091,7 +2091,7 @@ static void emit_from_mesh(
 
       if (ffs->numverts != numverts || !ffs->verts_old) {
         if (ffs->verts_old) {
-          MEM_freeN(ffs->verts_old);
+          MEM_delete(ffs->verts_old);
         }
         ffs->verts_old = MEM_calloc_arrayN<float>(3 * size_t(numverts), "manta_flow_verts_old");
         ffs->numverts = numverts;
@@ -2170,7 +2170,7 @@ static void emit_from_mesh(
     }
 
     if (vert_vel) {
-      MEM_freeN(vert_vel);
+      MEM_delete(vert_vel);
     }
     BKE_id_free(nullptr, mesh);
   }
@@ -3056,7 +3056,7 @@ static void update_flowsfluids(Depsgraph *depsgraph,
 
   BKE_collision_objects_free(flowobjs);
   if (bb_maps) {
-    MEM_freeN(bb_maps);
+    MEM_delete(bb_maps);
   }
 }
 
@@ -3697,13 +3697,13 @@ static void fluid_modifier_processDomain(FluidModifierData *fmd,
       depsgraph, ob, fds->fluid_group, &numobj, eModifierType_Fluid);
   update_flowsflags(fds, objs, numobj);
   if (objs) {
-    MEM_freeN(objs);
+    MEM_delete(objs);
   }
   objs = BKE_collision_objects_create(
       depsgraph, ob, fds->effector_group, &numobj, eModifierType_Fluid);
   update_obstacleflags(fds, objs, numobj);
   if (objs) {
-    MEM_freeN(objs);
+    MEM_delete(objs);
   }
 
   /* Fluid domain init must not fail in order to continue modifier evaluation. */
@@ -4667,7 +4667,7 @@ static void fluid_modifier_freeDomain(FluidModifierData *fmd)
       BLI_rw_mutex_free(static_cast<ThreadRWMutex *>(fmd->domain->fluid_mutex));
     }
 
-    MEM_SAFE_FREE(fmd->domain->effector_weights);
+    MEM_SAFE_DELETE(fmd->domain->effector_weights);
 
     if (!(fmd->modifier.flag & eModifierFlag_SharedCaches)) {
       BKE_ptcache_free_list(&(fmd->domain->ptcaches[0]));
@@ -4675,10 +4675,10 @@ static void fluid_modifier_freeDomain(FluidModifierData *fmd)
     }
 
     if (fmd->domain->coba) {
-      MEM_freeN(fmd->domain->coba);
+      MEM_delete(fmd->domain->coba);
     }
 
-    MEM_freeN(fmd->domain);
+    MEM_delete(fmd->domain);
     fmd->domain = nullptr;
   }
 }
@@ -4691,11 +4691,11 @@ static void fluid_modifier_freeFlow(FluidModifierData *fmd)
     }
     fmd->flow->mesh = nullptr;
 
-    MEM_SAFE_FREE(fmd->flow->verts_old);
+    MEM_SAFE_DELETE(fmd->flow->verts_old);
     fmd->flow->numverts = 0;
     fmd->flow->flags &= ~FLUID_FLOW_NEEDS_UPDATE;
 
-    MEM_freeN(fmd->flow);
+    MEM_delete(fmd->flow);
     fmd->flow = nullptr;
   }
 }
@@ -4708,11 +4708,11 @@ static void fluid_modifier_freeEffector(FluidModifierData *fmd)
     }
     fmd->effector->mesh = nullptr;
 
-    MEM_SAFE_FREE(fmd->effector->verts_old);
+    MEM_SAFE_DELETE(fmd->effector->verts_old);
     fmd->effector->numverts = 0;
     fmd->effector->flags &= ~FLUID_EFFECTOR_NEEDS_UPDATE;
 
-    MEM_freeN(fmd->effector);
+    MEM_delete(fmd->effector);
     fmd->effector = nullptr;
   }
 }
@@ -4745,12 +4745,12 @@ static void fluid_modifier_reset_ex(FluidModifierData *fmd, bool need_lock)
     fmd->domain->active_fields = 0;
   }
   else if (fmd->flow) {
-    MEM_SAFE_FREE(fmd->flow->verts_old);
+    MEM_SAFE_DELETE(fmd->flow->verts_old);
     fmd->flow->numverts = 0;
     fmd->flow->flags &= ~FLUID_FLOW_NEEDS_UPDATE;
   }
   else if (fmd->effector) {
-    MEM_SAFE_FREE(fmd->effector->verts_old);
+    MEM_SAFE_DELETE(fmd->effector->verts_old);
     fmd->effector->numverts = 0;
     fmd->effector->flags &= ~FLUID_EFFECTOR_NEEDS_UPDATE;
   }
@@ -4844,7 +4844,7 @@ void BKE_fluid_modifier_copy(const FluidModifierData *fmd, FluidModifierData *tf
     tfds->force_group = fds->force_group;
     tfds->effector_group = fds->effector_group;
     if (tfds->effector_weights) {
-      MEM_freeN(tfds->effector_weights);
+      MEM_delete(tfds->effector_weights);
     }
     tfds->effector_weights = static_cast<EffectorWeights *>(MEM_dupallocN(fds->effector_weights));
 

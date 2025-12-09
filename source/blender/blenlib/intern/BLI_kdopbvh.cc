@@ -921,11 +921,11 @@ fail:
 void BLI_bvhtree_free(BVHTree *tree)
 {
   if (tree) {
-    MEM_SAFE_FREE(tree->nodes);
-    MEM_SAFE_FREE(tree->nodearray);
-    MEM_SAFE_FREE(tree->nodebv);
-    MEM_SAFE_FREE(tree->nodechild);
-    MEM_freeN(tree);
+    MEM_SAFE_DELETE(tree->nodes);
+    MEM_SAFE_DELETE(tree->nodearray);
+    MEM_SAFE_DELETE(tree->nodebv);
+    MEM_SAFE_DELETE(tree->nodechild);
+    MEM_delete(tree);
   }
 }
 

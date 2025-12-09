@@ -1502,7 +1502,7 @@ void BKE_collection_exporter_remove(Collection *collection, CollectionExport *da
   BLI_remlink(exporters, data);
   BKE_collection_exporter_free_data(data);
 
-  MEM_freeN(data);
+  MEM_delete(data);
 
   const int count = BLI_listbase_count(exporters);
   const int new_index = count == 0 ? 0 : std::min(collection->active_exporter_index, count - 1);
@@ -2389,9 +2389,9 @@ void BKE_scene_collections_iterator_end(BLI_Iterator *iter)
 
   if (data) {
     if (data->array) {
-      MEM_freeN(data->array);
+      MEM_delete(data->array);
     }
-    MEM_freeN(data);
+    MEM_delete(data);
   }
   iter->valid = false;
 }
@@ -2552,7 +2552,7 @@ void BKE_scene_objects_iterator_end(BLI_Iterator *iter)
     if (data->visited != nullptr) {
       MEM_delete(data->visited);
     }
-    MEM_freeN(data);
+    MEM_delete(data);
   }
 }
 

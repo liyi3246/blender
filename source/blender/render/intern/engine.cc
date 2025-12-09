@@ -86,7 +86,7 @@ void RE_engines_exit()
         type->rna_ext.free(type->rna_ext.data);
       }
 
-      MEM_freeN(type);
+      MEM_delete(type);
     }
   }
 }
@@ -170,7 +170,7 @@ void RE_engine_free(RenderEngine *engine)
   BLI_mutex_end(&engine->blender_gpu_context_mutex);
   BLI_mutex_end(&engine->update_render_passes_mutex);
 
-  MEM_freeN(engine);
+  MEM_delete(engine);
 }
 
 /* Bake Render Results */
@@ -545,7 +545,7 @@ void RE_engine_set_error_message(RenderEngine *engine, const char *msg)
     RenderResult *rr = RE_AcquireResultRead(re);
     if (rr) {
       if (rr->error != nullptr) {
-        MEM_freeN(rr->error);
+        MEM_delete(rr->error);
       }
       rr->error = BLI_strdup(msg);
     }

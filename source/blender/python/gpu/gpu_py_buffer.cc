@@ -265,7 +265,7 @@ static int pygpu_buffer_dimensions_set(BPyGPUBuffer *self, PyObject *value, void
   }
 
   if (shape_len != self->shape_len) {
-    MEM_freeN(self->shape);
+    MEM_delete(self->shape);
     self->shape = MEM_malloc_arrayN<Py_ssize_t>(size_t(shape_len), __func__);
   }
 
@@ -299,7 +299,7 @@ static void pygpu_buffer__tp_dealloc(BPyGPUBuffer *self)
     MEM_freeN(self->buf.as_void);
   }
 
-  MEM_freeN(self->shape);
+  MEM_delete(self->shape);
 
   PyObject_GC_Del(self);
 }
@@ -661,7 +661,7 @@ static int pygpu_buffer__bf_getbuffer(BPyGPUBuffer *self, Py_buffer *view, int f
 
 static void pygpu_buffer__bf_releasebuffer(PyObject * /*exporter*/, Py_buffer *view)
 {
-  MEM_SAFE_FREE(view->strides);
+  MEM_SAFE_DELETE(view->strides);
 }
 
 static PyBufferProcs pygpu_buffer__tp_as_buffer = {

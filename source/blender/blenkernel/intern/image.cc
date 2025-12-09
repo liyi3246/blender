@@ -203,7 +203,7 @@ static void image_free_data(ID *id)
   BLI_freelistN(&image->renderslots);
 
   BKE_image_free_views(image);
-  MEM_SAFE_FREE(image->stereo3d_format);
+  MEM_SAFE_DELETE(image->stereo3d_format);
 
   BKE_icon_id_delete(&image->id);
   BKE_previewimg_free(&image->preview);
@@ -291,7 +291,7 @@ static void image_foreach_path(ID *id, BPathForeachPathData *bpath_data)
     char *udim_pattern = BKE_image_get_tile_strformat(temp_path, &tile_format);
     BKE_image_set_filepath_from_tile_number(
         temp_path, udim_pattern, tile_format, ((ImageTile *)ima->tiles.first)->tile_number);
-    MEM_SAFE_FREE(udim_pattern);
+    MEM_SAFE_DELETE(udim_pattern);
 
     result = BKE_bpath_foreach_path_fixed_process(bpath_data, temp_path, sizeof(temp_path));
     if (result) {
@@ -388,7 +388,7 @@ static void image_blend_read_data(BlendDataReader *reader, ID *id)
       BKE_packedfile_blend_read(reader, &imapf->packedfile, imapf->filepath);
       if (!imapf->packedfile) {
         BLI_remlink(&ima->packedfiles, imapf);
-        MEM_freeN(imapf);
+        MEM_delete(imapf);
       }
     }
     ima->packedfile = nullptr;
@@ -565,7 +565,7 @@ static void image_free_packedfiles(Image *ima)
       BKE_packedfile_free(imapf->packedfile);
     }
     BLI_remlink(&ima->packedfiles, imapf);
-    MEM_freeN(imapf);
+    MEM_delete(imapf);
   }
 }
 
@@ -588,7 +588,7 @@ static void image_free_anims(Image *ima)
       ia->anim = nullptr;
     }
     BLI_remlink(&ima->anims, ia);
-    MEM_freeN(ia);
+    MEM_delete(ia);
   }
 }
 
@@ -2463,10 +2463,10 @@ void BKE_stamp_data_free(StampData *stamp_data)
     return;
   }
   LISTBASE_FOREACH (StampDataCustomField *, custom_field, &stamp_data->custom_fields) {
-    MEM_freeN(custom_field->value);
+    MEM_delete(custom_field->value);
   }
   BLI_freelistN(&stamp_data->custom_fields);
-  MEM_freeN(stamp_data);
+  MEM_delete(stamp_data);
 }
 
 /* wrap for callback only */
@@ -3060,7 +3060,7 @@ static bool image_remove_tile(Image *ima, ImageTile *tile)
 
   image_free_tile(ima, tile);
   BLI_remlink(&ima->tiles, tile);
-  MEM_freeN(tile);
+  MEM_delete(tile);
 
   return true;
 }
@@ -3133,7 +3133,7 @@ void BKE_image_signal(Main *bmain, Image *ima, ImageUser *iuser, int signal)
           char *udim_pattern = BKE_image_get_tile_strformat(ima->filepath, &tile_format);
           BKE_image_set_filepath_from_tile_number(
               ima->filepath, udim_pattern, tile_format, base_tile->tile_number);
-          MEM_freeN(udim_pattern);
+          MEM_delete(udim_pattern);
 
           if (was_relative) {
             const char *relbase = ID_BLEND_PATH(bmain, &ima->id);
@@ -3372,7 +3372,7 @@ bool BKE_image_get_tile_info(char *filepath, ListBase *tiles, int *r_tile_start,
     max_udim = max_ii(max_udim, id);
   }
   BLI_filelist_free(dirs, dirs_num);
-  MEM_SAFE_FREE(udim_pattern);
+  MEM_SAFE_DELETE(udim_pattern);
 
   if (all_valid_udim && min_udim <= IMA_UDIM_MAX) {
     BLI_path_join(filepath, FILE_MAX, dirname, filename);
@@ -3596,7 +3596,7 @@ bool BKE_image_tile_filepath_exists(const char *filepath)
     break;
   }
   BLI_filelist_free(dirs, dirs_num);
-  MEM_SAFE_FREE(udim_pattern);
+  MEM_SAFE_DELETE(udim_pattern);
 
   return found;
 }
@@ -5201,7 +5201,7 @@ void BKE_image_user_file_path_ex(const Main *bmain,
       eUDIM_TILE_FORMAT tile_format;
       char *udim_pattern = BKE_image_get_tile_strformat(filepath, &tile_format);
       BKE_image_set_filepath_from_tile_number(filepath, udim_pattern, tile_format, index);
-      MEM_SAFE_FREE(udim_pattern);
+      MEM_SAFE_DELETE(udim_pattern);
     }
   }
 
@@ -5553,7 +5553,7 @@ static void image_update_views_format(Image *ima, ImageUser *iuser)
         ImageView *iv_del = iv;
         iv = iv->prev;
         BLI_remlink(&ima->views, iv_del);
-        MEM_freeN(iv_del);
+        MEM_delete(iv_del);
       }
       else {
         iv = iv->prev;
@@ -5651,7 +5651,7 @@ bool BKE_image_remove_renderslot(Image *ima, ImageUser *iuser, int slot)
   if (remove_slot->render) {
     RE_FreeRenderResult(remove_slot->render);
   }
-  MEM_freeN(remove_slot);
+  MEM_delete(remove_slot);
 
   return true;
 }

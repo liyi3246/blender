@@ -202,7 +202,7 @@ bool BKE_bpath_foreach_path_allocated_process(BPathForeachPathData *bpath_data, 
   }
 
   if (bpath_data->callback_function(bpath_data, path_dst, sizeof(path_dst), path_src)) {
-    MEM_freeN(*path);
+    MEM_delete(*path);
     (*path) = BLI_strdup(path_dst);
     bpath_data->is_path_modified = true;
     return true;
@@ -723,7 +723,7 @@ void BKE_bpath_list_free(void *path_list_handle)
   BLI_assert(BLI_listbase_is_empty(path_list));
 
   BLI_freelistN(path_list);
-  MEM_freeN(path_list);
+  MEM_delete(path_list);
 }
 
 /** \} */

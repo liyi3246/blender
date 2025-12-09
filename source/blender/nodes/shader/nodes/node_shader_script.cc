@@ -60,10 +60,10 @@ static void node_free_script(bNode *node)
 
   if (nss) {
     if (nss->bytecode) {
-      MEM_freeN(nss->bytecode);
+      MEM_delete(nss->bytecode);
     }
 
-    MEM_freeN(nss);
+    MEM_delete(nss);
   }
 }
 

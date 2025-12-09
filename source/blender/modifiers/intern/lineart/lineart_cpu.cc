@@ -379,7 +379,7 @@ static void lineart_bounding_area_line_add(LineartBoundingArea *ba, LineartEdge 
     LineartEdge **new_array = MEM_malloc_arrayN<LineartEdge *>(ba->max_line_count * 2, __func__);
     memcpy(new_array, ba->linked_lines, sizeof(LineartEdge *) * ba->max_line_count);
     ba->max_line_count *= 2;
-    MEM_freeN(ba->linked_lines);
+    MEM_delete(ba->linked_lines);
     ba->linked_lines = new_array;
   }
   ba->linked_lines[ba->line_count] = e;
@@ -484,7 +484,7 @@ void lineart_main_occlusion_begin(LineartData *ld)
   BLI_task_pool_work_and_wait(tp);
   BLI_task_pool_free(tp);
 
-  MEM_freeN(rti);
+  MEM_delete(rti);
 }
 
 /**
@@ -1742,7 +1742,7 @@ void lineart_add_edge_to_array(LineartPendingEdges *pe, LineartEdge *e)
                                                                "LineartPendingEdges array");
     if (LIKELY(pe->array)) {
       memcpy(new_array, pe->array, sizeof(LineartEdge *) * pe->max);
-      MEM_freeN(pe->array);
+      MEM_delete(pe->array);
     }
     pe->max *= 2;
     pe->array = new_array;
@@ -1780,7 +1780,7 @@ static void lineart_finalize_object_edge_array(LineartPendingEdges *pe, LineartO
   memcpy(&pe->array[pe->next],
          obi->pending_edges.array,
          sizeof(LineartEdge *) * obi->pending_edges.next);
-  MEM_freeN(obi->pending_edges.array);
+  MEM_delete(obi->pending_edges.array);
   pe->next += obi->pending_edges.next;
 }
 
@@ -1957,7 +1957,7 @@ static LineartEdgeNeighbor *lineart_build_edge_neighbor(Mesh *mesh, int total_ed
     }
   }
 
-  MEM_freeN(adj_e);
+  MEM_delete(adj_e);
 
   return edge_nabr;
 }
@@ -2271,10 +2271,10 @@ static void lineart_geometry_object_load(LineartObjectInfo *ob_info,
       la_edge++;
       la_seg++;
     }
-    MEM_SAFE_FREE(loose_data.loose_array);
+    MEM_SAFE_DELETE(loose_data.loose_array);
   }
 
-  MEM_freeN(edge_feat_data.edge_nabr);
+  MEM_delete(edge_feat_data.edge_nabr);
 
   if (ob_info->free_use_mesh) {
     BKE_id_free(nullptr, mesh);
@@ -3305,7 +3305,7 @@ static void lineart_add_isec_thread(LineartIsecThread *th,
                                                                         "LineartIsecSingle");
     memcpy(new_array, th->array, sizeof(LineartIsecSingle) * th->max);
     th->max *= 2;
-    MEM_freeN(th->array);
+    MEM_delete(th->array);
     th->array = new_array;
   }
   LineartIsecSingle *isec_single = &th->array[th->current];
@@ -3390,9 +3390,9 @@ static void lineart_destroy_isec_thread(LineartIsecData *d)
 {
   for (int i = 0; i < d->thread_count; i++) {
     LineartIsecThread *it = &d->threads[i];
-    MEM_freeN(it->array);
+    MEM_delete(it->array);
   }
-  MEM_freeN(d->threads);
+  MEM_delete(d->threads);
 }
 
 static void lineart_triangle_intersect_in_bounding_area(LineartTriangle *tri,
@@ -3506,7 +3506,7 @@ void lineart_destroy_render_data_keep_init(LineartData *ld)
   BLI_listbase_clear(&ld->geom.triangle_buffer_pointers);
 
   if (ld->pending_edges.array) {
-    MEM_freeN(ld->pending_edges.array);
+    MEM_delete(ld->pending_edges.array);
   }
 
   for (int i = 0; i < ld->qtree.initial_tile_count; i++) {
@@ -3539,7 +3539,7 @@ void MOD_lineart_destroy_render_data_v3(GreasePencilLineartModifierData *lmd)
   lineart_destroy_render_data(ld);
 
   if (ld) {
-    MEM_freeN(ld);
+    MEM_delete(ld);
     lmd->la_data_ptr = nullptr;
   }
 
@@ -3560,7 +3560,7 @@ void MOD_lineart_clear_cache(LineartCache **lc)
     return;
   }
   lineart_mem_destroy(&((*lc)->chain_data_pool));
-  MEM_freeN(*lc);
+  MEM_delete(*lc);
   (*lc) = nullptr;
 }
 
@@ -4247,10 +4247,10 @@ static void lineart_free_bounding_area_memory(LineartBoundingArea *ba, bool recu
 {
   BLI_spin_end(&ba->lock);
   if (ba->linked_lines) {
-    MEM_freeN(ba->linked_lines);
+    MEM_delete(ba->linked_lines);
   }
   if (ba->linked_triangles) {
-    MEM_freeN(ba->linked_triangles);
+    MEM_delete(ba->linked_triangles);
   }
   if (recursive && ba->child) {
     for (int i = 0; i < 4; i++) {
@@ -4306,7 +4306,7 @@ static void lineart_clear_linked_edges_recursive(LineartData *ld, LineartBoundin
     }
   }
   if (root_ba->linked_lines) {
-    MEM_freeN(root_ba->linked_lines);
+    MEM_delete(root_ba->linked_lines);
   }
   root_ba->line_count = 0;
   root_ba->max_line_count = 128;
@@ -4381,7 +4381,7 @@ static void lineart_main_remove_unused_lines_recursive(LineartBoundingArea *ba,
     new_i++;
   }
 
-  MEM_freeN(ba->linked_lines);
+  MEM_delete(ba->linked_lines);
   ba->linked_lines = new_array;
   ba->max_line_count = ba->line_count = usable_count;
 }
@@ -5168,7 +5168,7 @@ bool MOD_lineart_compute_feature_lines_v3(Depsgraph *depsgraph,
 
   if (ld->conf.shadow_enclose_shapes && shadow_rb) {
     lineart_destroy_render_data_keep_init(shadow_rb);
-    MEM_freeN(shadow_rb);
+    MEM_delete(shadow_rb);
   }
 
   if (G.debug_value == 4000) {

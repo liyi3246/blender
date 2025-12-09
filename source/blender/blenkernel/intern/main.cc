@@ -102,7 +102,7 @@ void BKE_main_clear(Main &bmain)
   const int free_flag = (LIB_ID_FREE_NO_MAIN | LIB_ID_FREE_NO_UI_USER |
                          LIB_ID_FREE_NO_USER_REFCOUNT | LIB_ID_FREE_NO_DEG_TAG);
 
-  MEM_SAFE_FREE(bmain.blen_thumb);
+  MEM_SAFE_DELETE(bmain.blen_thumb);
 
   MainListsArray lbarray = BKE_main_lists_get(bmain);
   int a = lbarray.size();
@@ -584,11 +584,11 @@ void BKE_main_relations_free(Main *bmain)
 {
   if (bmain->relations != nullptr) {
     for (MainIDRelationsEntry *entry : bmain->relations->relations_from_pointers->values()) {
-      MEM_freeN(entry);
+      MEM_delete(entry);
     }
     MEM_delete(bmain->relations->relations_from_pointers);
     BLI_mempool_destroy(bmain->relations->entry_items_pool);
-    MEM_freeN(bmain->relations);
+    MEM_delete(bmain->relations);
     bmain->relations = nullptr;
   }
 }
@@ -754,7 +754,7 @@ void BKE_main_library_weak_reference_remove_item(
   BLI_assert(library_weak_reference_mapping->map.lookup(key) == old_id);
   library_weak_reference_mapping->map.remove(key);
 
-  MEM_SAFE_FREE(old_id->library_weak_reference);
+  MEM_SAFE_DELETE(old_id->library_weak_reference);
 }
 
 ID *BKE_main_library_weak_reference_find(Main *bmain,
@@ -805,7 +805,7 @@ BlendThumbnail *BKE_main_thumbnail_from_buffer(Main *bmain, const uint8_t *rect,
   BlendThumbnail *data = nullptr;
 
   if (bmain) {
-    MEM_SAFE_FREE(bmain->blen_thumb);
+    MEM_SAFE_DELETE(bmain->blen_thumb);
   }
 
   if (rect) {
@@ -827,7 +827,7 @@ BlendThumbnail *BKE_main_thumbnail_from_imbuf(Main *bmain, ImBuf *img)
   BlendThumbnail *data = nullptr;
 
   if (bmain) {
-    MEM_SAFE_FREE(bmain->blen_thumb);
+    MEM_SAFE_DELETE(bmain->blen_thumb);
   }
 
   if (img) {
@@ -864,7 +864,7 @@ ImBuf *BKE_main_thumbnail_to_imbuf(Main *bmain, BlendThumbnail *data)
 
 void BKE_main_thumbnail_create(Main *bmain)
 {
-  MEM_SAFE_FREE(bmain->blen_thumb);
+  MEM_SAFE_DELETE(bmain->blen_thumb);
 
   bmain->blen_thumb = static_cast<BlendThumbnail *>(
       MEM_callocN(BLEN_THUMB_MEMSIZE(BLEN_THUMB_SIZE, BLEN_THUMB_SIZE), __func__));

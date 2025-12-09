@@ -1428,7 +1428,7 @@ static wmOperatorStatus object_select_random_exec(bContext *C, wmOperator *op)
   for (int i = 0; i < count_select; i++) {
     base_select(elem_map[i], eObjectSelect_Mode(select));
   }
-  MEM_freeN(elem_map);
+  MEM_delete(elem_map);
 
   Scene *scene = CTX_data_scene(C);
   DEG_id_tag_update(&scene->id, ID_RECALC_SELECT);

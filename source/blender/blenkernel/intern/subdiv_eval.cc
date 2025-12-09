@@ -174,7 +174,7 @@ static void set_face_varying_data_from_uv(Subdiv *subdiv,
 
   evaluator->eval_output->setFaceVaryingData(layer_index, &buffer[0][0], 0, num_fvar_values);
 
-  MEM_freeN(buffer);
+  MEM_delete(buffer);
 }
 
 static void set_vert_data_from_orco(Subdiv *subdiv, const Mesh *mesh)

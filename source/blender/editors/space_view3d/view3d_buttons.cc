@@ -1851,7 +1851,7 @@ static void view3d_panel_vgroup(const bContext *C, Panel *panel)
         }
       }
     }
-    MEM_freeN(vgroup_validmap);
+    MEM_delete(vgroup_validmap);
 
     yco -= 2;
 

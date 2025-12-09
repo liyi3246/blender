@@ -465,7 +465,7 @@ void BKE_crazyspace_build_sculpt(Depsgraph *depsgraph,
       copy_m3_m3(deformmats[i].ptr(), tmat);
     }
 
-    MEM_freeN(quats);
+    MEM_delete(quats);
 
     if (mesh_eval != nullptr) {
       BKE_id_free(nullptr, mesh_eval);

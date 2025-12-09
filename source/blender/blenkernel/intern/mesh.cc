@@ -256,17 +256,17 @@ static void mesh_free_data(ID *id)
   CustomData_free(&mesh->corner_data);
   CustomData_free(&mesh->face_data);
   BLI_freelistN(&mesh->vertex_group_names);
-  MEM_SAFE_FREE(mesh->active_color_attribute);
-  MEM_SAFE_FREE(mesh->default_color_attribute);
-  MEM_SAFE_FREE(mesh->active_uv_map_attribute);
-  MEM_SAFE_FREE(mesh->default_uv_map_attribute);
+  MEM_SAFE_DELETE(mesh->active_color_attribute);
+  MEM_SAFE_DELETE(mesh->default_color_attribute);
+  MEM_SAFE_DELETE(mesh->active_uv_map_attribute);
+  MEM_SAFE_DELETE(mesh->default_uv_map_attribute);
   mesh->attribute_storage.wrap().~AttributeStorage();
   if (mesh->face_offset_indices) {
     blender::implicit_sharing::free_shared_data(&mesh->face_offset_indices,
                                                 &mesh->runtime->face_offsets_sharing_info);
   }
-  MEM_SAFE_FREE(mesh->mselect);
-  MEM_SAFE_FREE(mesh->mat);
+  MEM_SAFE_DELETE(mesh->mselect);
+  MEM_SAFE_DELETE(mesh->mat);
   delete mesh->runtime;
 }
 
@@ -610,16 +610,16 @@ void mesh_remove_invalid_attribute_strings(Mesh &mesh)
 {
   bke::AttributeAccessor attributes = mesh.attributes();
   if (!mesh::is_color_attribute(attributes.lookup_meta_data(mesh.active_color_attribute))) {
-    MEM_SAFE_FREE(mesh.active_color_attribute);
+    MEM_SAFE_DELETE(mesh.active_color_attribute);
   }
   if (!mesh::is_color_attribute(attributes.lookup_meta_data(mesh.default_color_attribute))) {
-    MEM_SAFE_FREE(mesh.default_color_attribute);
+    MEM_SAFE_DELETE(mesh.default_color_attribute);
   }
   if (!mesh::is_uv_map(attributes.lookup_meta_data(mesh.active_uv_map_name()))) {
-    MEM_SAFE_FREE(mesh.active_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh.active_uv_map_attribute);
   }
   if (!mesh::is_uv_map(attributes.lookup_meta_data(mesh.default_uv_map_name()))) {
-    MEM_SAFE_FREE(mesh.default_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh.default_uv_map_attribute);
   }
 }
 
@@ -1014,7 +1014,7 @@ static void mesh_clear_geometry(Mesh &mesh)
     blender::implicit_sharing::free_shared_data(&mesh.face_offset_indices,
                                                 &mesh.runtime->face_offsets_sharing_info);
   }
-  MEM_SAFE_FREE(mesh.mselect);
+  MEM_SAFE_DELETE(mesh.mselect);
 
   mesh.verts_num = 0;
   mesh.edges_num = 0;
@@ -1028,10 +1028,10 @@ static void mesh_clear_geometry(Mesh &mesh)
 static void clear_attribute_names(Mesh &mesh)
 {
   BLI_freelistN(&mesh.vertex_group_names);
-  MEM_SAFE_FREE(mesh.active_color_attribute);
-  MEM_SAFE_FREE(mesh.default_color_attribute);
-  MEM_SAFE_FREE(mesh.active_uv_map_attribute);
-  MEM_SAFE_FREE(mesh.default_uv_map_attribute);
+  MEM_SAFE_DELETE(mesh.active_color_attribute);
+  MEM_SAFE_DELETE(mesh.default_color_attribute);
+  MEM_SAFE_DELETE(mesh.active_uv_map_attribute);
+  MEM_SAFE_DELETE(mesh.default_uv_map_attribute);
 }
 
 void BKE_mesh_clear_geometry(Mesh *mesh)
@@ -1230,7 +1230,7 @@ blender::StringRefNull Mesh::default_uv_map_name() const
 
 void Mesh::uv_maps_active_set(const StringRef name)
 {
-  MEM_SAFE_FREE(this->active_uv_map_attribute);
+  MEM_SAFE_DELETE(this->active_uv_map_attribute);
   if (!name.is_empty()) {
     this->active_uv_map_attribute = BLI_strdupn(name.data(), name.size());
   }
@@ -1245,7 +1245,7 @@ void Mesh::uv_maps_active_set(const StringRef name)
 
 void Mesh::uv_maps_default_set(const StringRef name)
 {
-  MEM_SAFE_FREE(this->default_uv_map_attribute);
+  MEM_SAFE_DELETE(this->default_uv_map_attribute);
   if (!name.is_empty()) {
     this->default_uv_map_attribute = BLI_strdupn(name.data(), name.size());
   }
@@ -1330,19 +1330,19 @@ Mesh *mesh_new_no_attributes(const int verts_num,
 static void copy_attribute_names(const Mesh &mesh_src, Mesh &mesh_dst)
 {
   if (mesh_src.active_color_attribute) {
-    MEM_SAFE_FREE(mesh_dst.active_color_attribute);
+    MEM_SAFE_DELETE(mesh_dst.active_color_attribute);
     mesh_dst.active_color_attribute = BLI_strdup(mesh_src.active_color_attribute);
   }
   if (mesh_src.default_color_attribute) {
-    MEM_SAFE_FREE(mesh_dst.default_color_attribute);
+    MEM_SAFE_DELETE(mesh_dst.default_color_attribute);
     mesh_dst.default_color_attribute = BLI_strdup(mesh_src.default_color_attribute);
   }
   if (mesh_src.active_uv_map_attribute) {
-    MEM_SAFE_FREE(mesh_dst.active_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh_dst.active_uv_map_attribute);
     mesh_dst.active_uv_map_attribute = BLI_strdup(mesh_src.active_uv_map_attribute);
   }
   if (mesh_src.default_uv_map_attribute) {
-    MEM_SAFE_FREE(mesh_dst.default_uv_map_attribute);
+    MEM_SAFE_DELETE(mesh_dst.default_uv_map_attribute);
     mesh_dst.default_uv_map_attribute = BLI_strdup(mesh_src.default_uv_map_attribute);
   }
 }
@@ -1383,7 +1383,7 @@ void BKE_mesh_copy_parameters_for_eval(Mesh *me_dst, const Mesh *me_src)
 
   /* Copy materials. */
   if (me_dst->mat != nullptr) {
-    MEM_freeN(me_dst->mat);
+    MEM_delete(me_dst->mat);
   }
   me_dst->mat = (Material **)MEM_dupallocN(me_src->mat);
   me_dst->totcol = me_src->totcol;
@@ -2006,7 +2006,7 @@ void BKE_mesh_tessface_clear(Mesh *mesh)
 
 void BKE_mesh_mselect_clear(Mesh *mesh)
 {
-  MEM_SAFE_FREE(mesh->mselect);
+  MEM_SAFE_DELETE(mesh->mselect);
   mesh->totselect = 0;
 }
 
@@ -2063,10 +2063,10 @@ void BKE_mesh_mselect_validate(Mesh *mesh)
     }
   }
 
-  MEM_freeN(mselect_src);
+  MEM_delete(mselect_src);
 
   if (i_dst == 0) {
-    MEM_freeN(mselect_dst);
+    MEM_delete(mselect_dst);
     mselect_dst = nullptr;
   }
   else if (i_dst != mesh->totselect) {

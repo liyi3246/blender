@@ -936,7 +936,7 @@ static void pchan_draw_data_init(bPoseChannel *pchan)
 {
   if (pchan->draw_data != nullptr) {
     if (pchan->draw_data->bbone_matrix_len != pchan->bone->segments) {
-      MEM_SAFE_FREE(pchan->draw_data);
+      MEM_SAFE_DELETE(pchan->draw_data);
     }
   }
 

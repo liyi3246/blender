@@ -159,6 +159,6 @@ void BM_mesh_copy_arrays(BMesh *bm_src,
   bm_dst->elem_index_dirty &= ~BM_FACE;
 
   /* Cleanup. */
-  MEM_freeN(verts_dst);
-  MEM_freeN(edges_dst);
+  MEM_delete(verts_dst);
+  MEM_delete(edges_dst);
 }

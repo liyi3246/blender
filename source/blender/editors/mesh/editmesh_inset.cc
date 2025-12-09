@@ -199,8 +199,8 @@ static void edbm_inset_exit(bContext *C, wmOperator *op)
   }
   ED_workspace_status_text(C, nullptr);
 
-  MEM_SAFE_FREE(opdata->ob_store);
-  MEM_freeN(opdata);
+  MEM_SAFE_DELETE(opdata->ob_store);
+  MEM_delete(opdata);
   op->customdata = nullptr;
 }
 

@@ -224,13 +224,13 @@ class BindVertsImplicitSharing : public blender::ImplicitSharingInfo {
     for (int i = 0; i < this->bind_verts_num; i++) {
       if (this->verts[i].binds) {
         for (int j = 0; j < this->verts[i].binds_num; j++) {
-          MEM_SAFE_FREE(this->verts[i].binds[j].vert_inds);
-          MEM_SAFE_FREE(this->verts[i].binds[j].vert_weights);
+          MEM_SAFE_DELETE(this->verts[i].binds[j].vert_inds);
+          MEM_SAFE_DELETE(this->verts[i].binds[j].vert_weights);
         }
-        MEM_freeN(this->verts[i].binds);
+        MEM_delete(this->verts[i].binds);
       }
     }
-    MEM_freeN(verts);
+    MEM_delete(verts);
     MEM_delete(this);
   }
 };
@@ -272,11 +272,11 @@ static void freeAdjacencyMap(SDefAdjacencyArray *const vert_edges,
                              SDefAdjacency *const adj_ref,
                              SDefEdgePolys *const edge_polys)
 {
-  MEM_freeN(edge_polys);
+  MEM_delete(edge_polys);
 
-  MEM_freeN(adj_ref);
+  MEM_delete(adj_ref);
 
-  MEM_freeN(vert_edges);
+  MEM_delete(vert_edges);
 }
 
 static int buildAdjacencyMap(const blender::OffsetIndices<int> polys,
@@ -451,14 +451,14 @@ static void freeBindData(SDefBindWeightData *const bwdata)
 
   if (bwdata->bind_polys) {
     for (int i = 0; i < bwdata->faces_num; bpoly++, i++) {
-      MEM_SAFE_FREE(bpoly->coords);
-      MEM_SAFE_FREE(bpoly->coords_v2);
+      MEM_SAFE_DELETE(bpoly->coords);
+      MEM_SAFE_DELETE(bpoly->coords_v2);
     }
 
-    MEM_freeN(bwdata->bind_polys);
+    MEM_delete(bwdata->bind_polys);
   }
 
-  MEM_freeN(bwdata);
+  MEM_delete(bwdata);
 }
 
 BLI_INLINE float computeAngularWeight(const float point_angle, const float edgemid_angle)
@@ -1199,15 +1199,15 @@ static bool surfacedeformBind(Object *ob,
                                                               "SDefVertEdge");
   if (adj_array == nullptr) {
     BKE_modifier_set_error(ob, (ModifierData *)smd_eval, "Out of memory");
-    MEM_freeN(vert_edges);
+    MEM_delete(vert_edges);
     return false;
   }
 
   SDefEdgePolys *edge_polys = MEM_calloc_arrayN<SDefEdgePolys>(tedges_num, "SDefEdgeFaceMap");
   if (edge_polys == nullptr) {
     BKE_modifier_set_error(ob, (ModifierData *)smd_eval, "Out of memory");
-    MEM_freeN(vert_edges);
-    MEM_freeN(adj_array);
+    MEM_delete(vert_edges);
+    MEM_delete(adj_array);
     return false;
   }
 
@@ -1286,7 +1286,7 @@ static bool surfacedeformBind(Object *ob,
   settings.use_threading = (verts_num > 10000);
   BLI_task_parallel_range(0, verts_num, &data, bindVert, &settings);
 
-  MEM_freeN(data.targetCos);
+  MEM_delete(data.targetCos);
 
   if (sparse_bind) {
     compactSparseBinds(smd_orig);
@@ -1559,7 +1559,7 @@ static void surfacedeformModifier_do(ModifierData *md,
     settings.use_threading = (smd->bind_verts_num > 10000);
     BLI_task_parallel_range(0, smd->bind_verts_num, &data, deformVert, &settings);
 
-    MEM_freeN(data.targetCos);
+    MEM_delete(data.targetCos);
   }
 }
 

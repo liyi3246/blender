@@ -191,7 +191,7 @@ static void meshcache_do(MeshCacheModifierData *mcmd,
       /* write the corrected locations back into the result */
       memcpy(vertexCos, vertexCos_New, sizeof(*vertexCos) * verts_num);
 
-      MEM_freeN(vertexCos_New);
+      MEM_delete(vertexCos_New);
     }
   }
 
@@ -266,7 +266,7 @@ static void meshcache_do(MeshCacheModifierData *mcmd,
       }
     }
 
-    MEM_freeN(vertexCos_Store);
+    MEM_delete(vertexCos_Store);
   }
 }
 

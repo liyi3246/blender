@@ -412,7 +412,7 @@ static void wn_corner_angle(WeightedNormalModifierData *wnmd, WeightedNormalData
       c_angl->val = float(M_PI) - *angl;
       c_angl->index = corner;
     }
-    MEM_freeN(index_angle);
+    MEM_delete(index_angle);
   }
 
   qsort(corner_angle, corner_verts.size(), sizeof(*corner_angle), modepair_cmp_by_val_inverse);
@@ -444,7 +444,7 @@ static void wn_face_with_angle(WeightedNormalModifierData *wnmd, WeightedNormalD
       cmbnd->val = (float(M_PI) - *angl) * face_area;
       cmbnd->index = corner;
     }
-    MEM_freeN(index_angle);
+    MEM_delete(index_angle);
   }
 
   qsort(combined, corner_verts.size(), sizeof(*combined), modepair_cmp_by_val_inverse);
@@ -537,7 +537,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
       break;
   }
 
-  MEM_SAFE_FREE(wn_data.mode_pair);
+  MEM_SAFE_DELETE(wn_data.mode_pair);
 
   result->runtime->is_original_bmesh = false;
 

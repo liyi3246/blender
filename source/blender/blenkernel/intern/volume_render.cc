@@ -160,7 +160,7 @@ bool BKE_volume_grid_dense_floats(const Volume *volume,
 void BKE_volume_dense_float_grid_clear(DenseFloatVolumeGrid *dense_grid)
 {
   if (dense_grid->voxels != nullptr) {
-    MEM_freeN(dense_grid->voxels);
+    MEM_delete(dense_grid->voxels);
   }
 }
 

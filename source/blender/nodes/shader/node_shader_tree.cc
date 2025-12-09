@@ -135,7 +135,7 @@ static void localize(bNodeTree *localtree, bNodeTree * /*ntree*/)
         /* Free the group like in #ntree_shader_groups_flatten. */
         bNodeTree *group = reinterpret_cast<bNodeTree *>(node->id);
         blender::bke::node_tree_free_tree(*group);
-        MEM_freeN(group);
+        MEM_delete(group);
         node->id = nullptr;
       }
 
@@ -1077,13 +1077,13 @@ void ntreeShaderEndExecTree_internal(bNodeTreeExec *exec)
     for (int a = 0; a < BLENDER_MAX_THREADS; a++) {
       LISTBASE_FOREACH (bNodeThreadStack *, nts, &exec->threadstack[a]) {
         if (nts->stack) {
-          MEM_freeN(nts->stack);
+          MEM_delete(nts->stack);
         }
       }
       BLI_freelistN(&exec->threadstack[a]);
     }
 
-    MEM_freeN(exec->threadstack);
+    MEM_delete(exec->threadstack);
     exec->threadstack = nullptr;
   }
 

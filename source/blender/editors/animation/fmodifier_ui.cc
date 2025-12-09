@@ -615,7 +615,7 @@ static void fmod_envelope_addpoint_cb(bContext *C, void *fcm_dv, void * /*arg*/)
     }
 
     /* replace (+ free) old with new */
-    MEM_freeN(env->data);
+    MEM_delete(env->data);
     env->data = fedn;
 
     env->totvert++;
@@ -647,13 +647,13 @@ static void fmod_envelope_deletepoint_cb(bContext * /*C*/, void *fcm_dv, void *i
            sizeof(FCM_EnvelopeData) * ((env->totvert - index) - 1));
 
     /* free old array, and set the new */
-    MEM_freeN(env->data);
+    MEM_delete(env->data);
     env->data = fedn;
     env->totvert--;
   }
   else {
     /* just free array, since the only vert was deleted */
-    MEM_SAFE_FREE(env->data);
+    MEM_SAFE_DELETE(env->data);
     env->totvert = 0;
   }
 }

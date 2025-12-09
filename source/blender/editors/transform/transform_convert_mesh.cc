@@ -124,7 +124,7 @@ static void mesh_customdata_free(TransCustomDataMesh *tcmd)
     }
   }
 
-  MEM_freeN(tcmd);
+  MEM_delete(tcmd);
 }
 
 static void mesh_customdata_free_fn(TransInfo * /*t*/,
@@ -449,10 +449,10 @@ static void mesh_customdatacorrect_free(TransCustomDataLayer *tcld)
     BLI_memarena_free(tcld->arena);
   }
   if (tcld->merge_group.customdatalayer_map) {
-    MEM_freeN(tcld->merge_group.customdatalayer_map);
+    MEM_delete(tcld->merge_group.customdatalayer_map);
   }
 
-  MEM_freeN(tcld);
+  MEM_delete(tcld);
 }
 
 void transform_convert_mesh_customdatacorrect_init(TransInfo *t)
@@ -857,8 +857,8 @@ void transform_convert_mesh_islands_calc(BMEditMesh *em,
       }
     }
 
-    MEM_freeN(groups_array);
-    MEM_freeN(group_index);
+    MEM_delete(groups_array);
+    MEM_delete(group_index);
   }
 
   /* For proportional editing we need islands of 1 so connected vertices can use it with
@@ -912,13 +912,13 @@ void transform_convert_mesh_islands_calc(BMEditMesh *em,
 void transform_convert_mesh_islanddata_free(TransIslandData *island_data)
 {
   if (island_data->center) {
-    MEM_freeN(island_data->center);
+    MEM_delete(island_data->center);
   }
   if (island_data->axismtx) {
-    MEM_freeN(island_data->axismtx);
+    MEM_delete(island_data->axismtx);
   }
   if (island_data->island_vert_map) {
-    MEM_freeN(island_data->island_vert_map);
+    MEM_delete(island_data->island_vert_map);
   }
 }
 
@@ -1272,7 +1272,7 @@ void transform_convert_mesh_mirrordata_calc(BMEditMesh *em,
   }
 
   if (!mirror_elem_len) {
-    MEM_freeN(vert_map);
+    MEM_delete(vert_map);
     vert_map = nullptr;
   }
   else if (!is_single_mirror_axis) {
@@ -1299,9 +1299,9 @@ void transform_convert_mesh_mirrordata_calc(BMEditMesh *em,
     }
   }
 
-  MEM_SAFE_FREE(index[0]);
-  MEM_SAFE_FREE(index[1]);
-  MEM_SAFE_FREE(index[2]);
+  MEM_SAFE_DELETE(index[0]);
+  MEM_SAFE_DELETE(index[1]);
+  MEM_SAFE_DELETE(index[2]);
 
   r_mirror_data->vert_map = vert_map;
   r_mirror_data->mirror_elem_len = mirror_elem_len;
@@ -1310,7 +1310,7 @@ void transform_convert_mesh_mirrordata_calc(BMEditMesh *em,
 void transform_convert_mesh_mirrordata_free(TransMirrorData *mirror_data)
 {
   if (mirror_data->vert_map) {
-    MEM_freeN(mirror_data->vert_map);
+    MEM_delete(mirror_data->vert_map);
   }
 }
 
@@ -1402,7 +1402,7 @@ void transform_convert_mesh_crazyspace_transdata_set(const float mtx[3][3],
 void transform_convert_mesh_crazyspace_free(TransMeshDataCrazySpace *r_crazyspace_data)
 {
   if (r_crazyspace_data->quats) {
-    MEM_freeN(r_crazyspace_data->quats);
+    MEM_delete(r_crazyspace_data->quats);
   }
 }
 
@@ -1692,10 +1692,10 @@ static void createTransEditVerts(bContext * /*C*/, TransInfo *t)
     transform_convert_mesh_mirrordata_free(&mirror_data);
     transform_convert_mesh_crazyspace_free(&crazyspace_data);
     if (dists) {
-      MEM_freeN(dists);
+      MEM_delete(dists);
     }
     if (dists_index) {
-      MEM_freeN(dists_index);
+      MEM_delete(dists_index);
     }
 
     /* WORKAROUND: The transform operators rely on looptris being up-to-date.

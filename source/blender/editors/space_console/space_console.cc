@@ -329,7 +329,7 @@ static void console_blend_read_data(BlendDataReader *reader, SpaceLink *sl)
     }
     else {
       BLI_remlink(&sconsole->history, cl);
-      MEM_freeN(cl);
+      MEM_delete(cl);
     }
   }
 }

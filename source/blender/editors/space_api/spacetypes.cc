@@ -251,7 +251,7 @@ bool ED_region_draw_cb_exit(ARegionType *art, void *handle)
   LISTBASE_FOREACH (RegionDrawCB *, rdc, &art->drawcalls) {
     if (rdc == (RegionDrawCB *)handle) {
       BLI_remlink(&art->drawcalls, rdc);
-      MEM_freeN(rdc);
+      MEM_delete(rdc);
       return true;
     }
   }
@@ -285,7 +285,7 @@ void ED_region_draw_cb_remove_by_type(ARegionType *art, void *draw_fn, void (*fr
         free(rdc->customdata);
       }
       BLI_remlink(&art->drawcalls, rdc);
-      MEM_freeN(rdc);
+      MEM_delete(rdc);
     }
   }
 }

@@ -99,7 +99,7 @@ void BLI_dynstr_vappendf(DynStr *__restrict ds, const char *__restrict format, v
   str = BLI_vsprintfN_with_buffer(fixed_buf, sizeof(fixed_buf), &str_len, format, args);
   BLI_dynstr_append(ds, str);
   if (str != fixed_buf) {
-    MEM_freeN(str);
+    MEM_delete(str);
   }
 }
 
@@ -114,7 +114,7 @@ void BLI_dynstr_appendf(DynStr *__restrict ds, const char *__restrict format, ..
   if (LIKELY(str)) {
     BLI_dynstr_append(ds, str);
     if (str != fixed_buf) {
-      MEM_freeN(str);
+      MEM_delete(str);
     }
   }
 }
@@ -174,5 +174,5 @@ void BLI_dynstr_free(DynStr *ds)
     BLI_dynstr_clear(ds);
   }
 
-  MEM_freeN(ds);
+  MEM_delete(ds);
 }

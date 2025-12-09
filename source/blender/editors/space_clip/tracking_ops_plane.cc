@@ -205,7 +205,7 @@ static void cancel_mouse_slide_plane_marker(SlidePlaneMarkerData *data)
 
 static void free_slide_plane_marker_data(SlidePlaneMarkerData *data)
 {
-  MEM_freeN(data);
+  MEM_delete(data);
 }
 
 static void slide_plane_marker_update_homographies(SpaceClip *sc, SlidePlaneMarkerData *data)

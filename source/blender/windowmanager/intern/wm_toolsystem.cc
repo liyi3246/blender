@@ -714,7 +714,7 @@ void WM_toolsystem_init(const bContext *C)
 
   LISTBASE_FOREACH (WorkSpace *, workspace, &bmain->workspaces) {
     LISTBASE_FOREACH (bToolRef *, tref, &workspace->tools) {
-      MEM_SAFE_FREE(tref->runtime);
+      MEM_SAFE_DELETE(tref->runtime);
     }
   }
 

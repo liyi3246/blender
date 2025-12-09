@@ -1265,7 +1265,7 @@ bool lineart_main_try_generate_shadow_v3(Depsgraph *depsgraph,
   if (!ld->geom.vertex_buffer_pointers.first) {
     /* No geometry loaded, return early. */
     lineart_destroy_render_data_keep_init(ld);
-    MEM_freeN(ld);
+    MEM_delete(ld);
     return false;
   }
 
@@ -1298,7 +1298,7 @@ bool lineart_main_try_generate_shadow_v3(Depsgraph *depsgraph,
   }
   else {
     lineart_destroy_render_data_keep_init(ld);
-    MEM_freeN(ld);
+    MEM_delete(ld);
   }
 
   if (G.debug_value == 4000) {
@@ -1434,7 +1434,7 @@ void lineart_main_make_enclosed_shapes(LineartData *ld, LineartData *shadow_ld)
   ld->shadow_data_pool = &ld->render_data_pool;
 
   if (shadow_ld->pending_edges.array) {
-    MEM_freeN(shadow_ld->pending_edges.array);
+    MEM_delete(shadow_ld->pending_edges.array);
     shadow_ld->pending_edges.array = nullptr;
     shadow_ld->pending_edges.next = shadow_ld->pending_edges.max = 0;
   }

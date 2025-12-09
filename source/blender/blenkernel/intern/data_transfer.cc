@@ -896,7 +896,7 @@ static bool data_transfer_layersmapping_cdlayers(Vector<CustomDataTransferLayerM
                                                                num_src);
 
     if (use_layers_src) {
-      MEM_freeN(use_layers_src);
+      MEM_delete(use_layers_src);
     }
     return ret;
   }
@@ -1813,7 +1813,7 @@ bool BKE_object_data_transfer_ex(Depsgraph *depsgraph,
 
   for (int i = 0; i < DATAMAX; i++) {
     BKE_mesh_remap_free(&geom_map[i]);
-    MEM_SAFE_FREE(weights[i]);
+    MEM_SAFE_DELETE(weights[i]);
   }
 
   return changed;

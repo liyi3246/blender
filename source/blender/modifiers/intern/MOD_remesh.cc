@@ -195,7 +195,7 @@ static Mesh *modify_mesh(ModifierData *md, const ModifierEvalContext *ctx, Mesh 
                                                     rmd->depth));
     }
     result = output->mesh;
-    MEM_freeN(output);
+    MEM_delete(output);
   }
 
   bke::mesh_smooth_set(*result, rmd->flag & MOD_REMESH_SMOOTH_SHADING);

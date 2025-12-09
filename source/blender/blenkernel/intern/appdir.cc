@@ -890,11 +890,11 @@ static void where_am_i(char *program_filepath,
                    "Error",
                    MB_OK);
       }
-      MEM_freeN(fullname_16);
+      MEM_delete(fullname_16);
       return;
     }
 
-    MEM_freeN(fullname_16);
+    MEM_delete(fullname_16);
   }
 #  endif
 

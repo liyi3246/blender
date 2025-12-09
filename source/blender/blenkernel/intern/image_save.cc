@@ -694,7 +694,7 @@ bool BKE_image_save(
       }
       image_save_update_filepath(ima, opts->filepath, opts);
     }
-    MEM_freeN(udim_pattern);
+    MEM_delete(udim_pattern);
   }
 
   if (colorspace_changed) {
@@ -1067,7 +1067,7 @@ bool BKE_image_render_write_exr(ReportList *reports,
   }
 
   for (float *rect : tmp_output_rects) {
-    MEM_freeN(rect);
+    MEM_delete(rect);
   }
 
   IMB_exr_close(exrhandle);

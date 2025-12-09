@@ -987,7 +987,7 @@ Mask *BKE_mask_new(Main *bmain, const char *name)
 void BKE_mask_point_free(MaskSplinePoint *point)
 {
   if (point->uw) {
-    MEM_freeN(point->uw);
+    MEM_delete(point->uw);
   }
 }
 
@@ -1006,13 +1006,13 @@ void BKE_mask_spline_free(MaskSpline *spline)
     }
   }
 
-  MEM_freeN(spline->points);
+  MEM_delete(spline->points);
 
   if (spline->points_deform) {
-    MEM_freeN(spline->points_deform);
+    MEM_delete(spline->points_deform);
   }
 
-  MEM_freeN(spline);
+  MEM_delete(spline);
 }
 
 void BKE_mask_spline_free_list(ListBase *splines)
@@ -1075,10 +1075,10 @@ MaskLayerShape *BKE_mask_layer_shape_alloc(MaskLayer *masklay, const int frame)
 void BKE_mask_layer_shape_free(MaskLayerShape *masklay_shape)
 {
   if (masklay_shape->data) {
-    MEM_freeN(masklay_shape->data);
+    MEM_delete(masklay_shape->data);
   }
 
-  MEM_freeN(masklay_shape);
+  MEM_delete(masklay_shape);
 }
 
 void BKE_mask_layer_free_shapes(MaskLayer *masklay)
@@ -1105,7 +1105,7 @@ void BKE_mask_layer_free(MaskLayer *masklay)
   /* free animation data */
   BKE_mask_layer_free_shapes(masklay);
 
-  MEM_freeN(masklay);
+  MEM_delete(masklay);
 }
 
 void BKE_mask_layer_free_list(ListBase *masklayers)
@@ -1484,7 +1484,7 @@ void BKE_mask_spline_ensure_deform(MaskSpline *spline)
         BKE_mask_point_free(point);
       }
 
-      MEM_freeN(spline->points_deform);
+      MEM_delete(spline->points_deform);
     }
 
     spline->points_deform = MEM_calloc_arrayN<MaskSplinePoint>(spline->tot_point, __func__);
@@ -1881,7 +1881,7 @@ void BKE_mask_layer_shape_changed_add(MaskLayer *masklay,
           memset(&data_resized[index], 0, sizeof(MaskLayerShapeElem));
         }
 
-        MEM_freeN(masklay_shape->data);
+        MEM_delete(masklay_shape->data);
         masklay_shape->data = (float *)data_resized;
       }
       else {
@@ -1913,7 +1913,7 @@ void BKE_mask_layer_shape_changed_remove(MaskLayer *masklay, int index, int coun
         std::copy_n(
             data_source + (index + count), masklay_shape->tot_vert - index, data_resized + index);
       }
-      MEM_freeN(masklay_shape->data);
+      MEM_delete(masklay_shape->data);
       masklay_shape->data = (float *)data_resized;
     }
     else {

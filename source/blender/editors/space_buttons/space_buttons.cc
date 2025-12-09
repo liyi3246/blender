@@ -120,10 +120,10 @@ static void buttons_free(SpaceLink *sl)
       MEM_delete(user);
     }
     BLI_listbase_clear(&ct->users);
-    MEM_freeN(ct);
+    MEM_delete(ct);
   }
 
-  MEM_SAFE_FREE(sbuts->runtime->tab_search_results);
+  MEM_SAFE_DELETE(sbuts->runtime->tab_search_results);
   MEM_delete(sbuts->runtime);
 }
 
@@ -444,7 +444,7 @@ static void property_search_all_tabs(const bContext *C,
   }
 
   BKE_area_region_free(area_copy.type, region_copy);
-  MEM_freeN(region_copy);
+  MEM_delete(region_copy);
   buttons_free((SpaceLink *)&sbuts_copy);
 
   CTX_wm_area_set((bContext *)C, area_original);

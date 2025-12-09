@@ -230,7 +230,7 @@ Array<Array<float4>> BKE_editmesh_uv_tangents_calc(BMEditMesh *em,
     }
   });
 
-  MEM_SAFE_FREE(face_as_quad_map);
+  MEM_SAFE_DELETE(face_as_quad_map);
 
   return result;
 }
@@ -279,7 +279,7 @@ Array<float4> BKE_editmesh_orco_tangents_calc(BMEditMesh *em,
   mikk::Mikktspace<SGLSLEditMeshToTangent> mikk(mesh2tangent);
   mikk.genTangSpace();
 
-  MEM_SAFE_FREE(face_as_quad_map);
+  MEM_SAFE_DELETE(face_as_quad_map);
 
   return result;
 }

@@ -494,7 +494,7 @@ static wmDropBox *dropbox_active(bContext *C,
           if (disabled_hint) {
             drag->drop_state.disabled_info = disabled_hint;
             if (free_disabled_info) {
-              MEM_SAFE_FREE(disabled_hint);
+              MEM_SAFE_DELETE(disabled_hint);
             }
           }
         }

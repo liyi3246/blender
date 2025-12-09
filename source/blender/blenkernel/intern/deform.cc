@@ -134,7 +134,7 @@ void BKE_defvert_copy(MDeformVert *dvert_dst, const MDeformVert *dvert_src)
   }
   else {
     if (dvert_dst->dw) {
-      MEM_freeN(dvert_dst->dw);
+      MEM_delete(dvert_dst->dw);
     }
 
     if (dvert_src->totweight) {
@@ -841,7 +841,7 @@ MDeformWeight *BKE_defvert_ensure_index(MDeformVert *dvert, const int defgroup)
   dw_new = MEM_malloc_arrayN<MDeformWeight>(size_t(dvert->totweight + 1), __func__);
   if (dvert->dw) {
     memcpy(dw_new, dvert->dw, sizeof(MDeformWeight) * dvert->totweight);
-    MEM_freeN(dvert->dw);
+    MEM_delete(dvert->dw);
   }
   dvert->dw = dw_new;
   dw_new += dvert->totweight;
@@ -869,7 +869,7 @@ void BKE_defvert_add_index_notest(MDeformVert *dvert, const int defgroup, const 
   dw_new = MEM_calloc_arrayN<MDeformWeight>(size_t(dvert->totweight + 1), __func__);
   if (dvert->dw) {
     memcpy(dw_new, dvert->dw, sizeof(MDeformWeight) * dvert->totweight);
-    MEM_freeN(dvert->dw);
+    MEM_delete(dvert->dw);
   }
   dvert->dw = dw_new;
   dw_new += dvert->totweight;
@@ -906,14 +906,14 @@ void BKE_defvert_remove_group(MDeformVert *dvert, MDeformWeight *dw)
   }
   else {
     /* If there are no other deform weights left then just remove this one. */
-    MEM_freeN(dvert->dw);
+    MEM_delete(dvert->dw);
     dvert->dw = nullptr;
   }
 }
 
 void BKE_defvert_clear(MDeformVert *dvert)
 {
-  MEM_SAFE_FREE(dvert->dw);
+  MEM_SAFE_DELETE(dvert->dw);
 
   dvert->totweight = 0;
 }
@@ -1067,7 +1067,7 @@ void BKE_defvert_array_free_elems(MDeformVert *dvert, int totvert)
   /* Free any special data from the verts */
   for (int i = 0; i < totvert; i++) {
     if (dvert[i].dw) {
-      MEM_freeN(dvert[i].dw);
+      MEM_delete(dvert[i].dw);
     }
   }
 }
@@ -1084,7 +1084,7 @@ void BKE_defvert_array_free(MDeformVert *dvert, int totvert)
   /* Free any special data from the verts */
   BKE_defvert_array_free_elems(dvert, totvert);
 
-  MEM_freeN(dvert);
+  MEM_delete(dvert);
 }
 
 void BKE_defvert_extract_vgroup_to_vertweights(const MDeformVert *dvert,
@@ -1130,7 +1130,7 @@ void BKE_defvert_extract_vgroup_to_edgeweights(const MDeformVert *dvert,
     r_weights[i] = (tmp_weights[edge[0]] + tmp_weights[edge[1]]) * 0.5f;
   }
 
-  MEM_freeN(tmp_weights);
+  MEM_delete(tmp_weights);
 }
 
 void BKE_defvert_extract_vgroup_to_loopweights(const MDeformVert *dvert,
@@ -1155,7 +1155,7 @@ void BKE_defvert_extract_vgroup_to_loopweights(const MDeformVert *dvert,
     r_weights[i] = tmp_weights[corner_verts[i]];
   }
 
-  MEM_freeN(tmp_weights);
+  MEM_delete(tmp_weights);
 }
 
 void BKE_defvert_extract_vgroup_to_faceweights(const MDeformVert *dvert,
@@ -1189,7 +1189,7 @@ void BKE_defvert_extract_vgroup_to_faceweights(const MDeformVert *dvert,
     r_weights[i] = w / float(face.size());
   }
 
-  MEM_freeN(tmp_weights);
+  MEM_delete(tmp_weights);
 }
 
 /** \} */
@@ -1539,7 +1539,7 @@ bool data_transfer_layersmapping_vgroups(blender::Vector<CustomDataTransferLayer
                                                                 num_src);
     }
 
-    MEM_SAFE_FREE(use_layers_src);
+    MEM_SAFE_DELETE(use_layers_src);
     return ret;
   }
 
@@ -1630,7 +1630,7 @@ void BKE_defvert_blend_read(BlendDataReader *reader, int count, MDeformVert *mdv
       const size_t dw_len = sizeof(MDeformWeight) * mdverts->totweight;
       memcpy(dw_tmp, dw, dw_len);
       mdverts->dw = static_cast<MDeformWeight *>(dw_tmp);
-      MEM_freeN(dw);
+      MEM_delete(dw);
     }
     else {
       mdverts->dw = nullptr;

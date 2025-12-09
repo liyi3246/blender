@@ -77,7 +77,7 @@ static void create_flame_spectrum_texture(float *data)
 
   memcpy(data, spec_pixels, sizeof(float) * 4 * TFUNC_WIDTH);
 
-  MEM_freeN(spec_pixels);
+  MEM_delete(spec_pixels);
 
 #  undef FIRE_THRESH
 #  undef MAX_FIRE_ALPHA
@@ -112,7 +112,7 @@ static blender::gpu::Texture *create_transfer_function(int type, const ColorBand
                                                      GPU_TEXTURE_USAGE_SHADER_READ,
                                                      data);
 
-  MEM_freeN(data);
+  MEM_delete(data);
 
   return tex;
 }
@@ -221,7 +221,7 @@ static blender::gpu::Texture *create_volume_texture(const int dim[3],
     float *rescaled_data = rescale_3d(dim, final_dim, channels, static_cast<const float *>(data));
     if (rescaled_data) {
       GPU_texture_update_sub(tex, GPU_DATA_FLOAT, rescaled_data, 0, 0, 0, UNPACK3(final_dim));
-      MEM_freeN(rescaled_data);
+      MEM_delete(rescaled_data);
     }
     else {
       printf("Error: Could not allocate rescaled 3d texture!\n");
@@ -372,7 +372,7 @@ static blender::gpu::Texture *create_color_texture(FluidDomainSettings *fds, int
   blender::gpu::Texture *tex = create_volume_texture(
       dim, blender::gpu::TextureFormat::UNORM_8_8_8_8, GPU_DATA_FLOAT, data);
 
-  MEM_freeN(data);
+  MEM_delete(data);
 
   return tex;
 }

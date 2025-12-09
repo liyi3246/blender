@@ -148,7 +148,7 @@ void psys_reset(ParticleSystem *psys, int mode)
   }
 
   /* reset children */
-  MEM_SAFE_FREE(psys->child);
+  MEM_SAFE_DELETE(psys->child);
 
   psys->totchild = 0;
 
@@ -158,7 +158,7 @@ void psys_reset(ParticleSystem *psys, int mode)
   /* reset point cache */
   BKE_ptcache_invalidate(psys->pointcache);
 
-  MEM_SAFE_FREE(psys->fluid_springs);
+  MEM_SAFE_DELETE(psys->fluid_springs);
 
   psys->tot_fluidsprings = psys->alloc_fluidsprings = 0;
 }
@@ -214,7 +214,7 @@ static void realloc_particles(ParticleSimulationData *sim, int new_totpart)
         if (newboids == nullptr) {
           /* allocation error! */
           if (newpars) {
-            MEM_freeN(newpars);
+            MEM_delete(newpars);
           }
           return;
         }
@@ -233,11 +233,11 @@ static void realloc_particles(ParticleSimulationData *sim, int new_totpart)
       }
 
       if (psys->particles->keys) {
-        MEM_freeN(psys->particles->keys);
+        MEM_delete(psys->particles->keys);
       }
 
       if (psys->particles->boid) {
-        MEM_freeN(psys->particles->boid);
+        MEM_delete(psys->particles->boid);
       }
 
       for (p = 0, pa = newpars; p < totsaved; p++, pa++) {
@@ -249,11 +249,11 @@ static void realloc_particles(ParticleSimulationData *sim, int new_totpart)
 
       for (p = totsaved, pa = psys->particles + totsaved; p < psys->totpart; p++, pa++) {
         if (pa->hair) {
-          MEM_freeN(pa->hair);
+          MEM_delete(pa->hair);
         }
       }
 
-      MEM_freeN(psys->particles);
+      MEM_delete(psys->particles);
       psys_free_pdd(psys);
     }
 
@@ -269,7 +269,7 @@ static void realloc_particles(ParticleSimulationData *sim, int new_totpart)
   }
 
   if (psys->child) {
-    MEM_freeN(psys->child);
+    MEM_delete(psys->child);
     psys->child = nullptr;
     psys->totchild = 0;
   }
@@ -420,8 +420,8 @@ void psys_calc_dmcache(Object *ob, Mesh *mesh_final, Mesh *mesh_original, Partic
       }
     }
 
-    MEM_freeN(nodearray);
-    MEM_freeN(nodedmelem);
+    MEM_delete(nodearray);
+    MEM_delete(nodedmelem);
   }
   else {
     /* TODO_PARTICLE: make the following line unnecessary, each function
@@ -488,46 +488,46 @@ void psys_thread_context_free(ParticleThreadContext *ctx)
 {
   /* path caching */
   if (ctx->vg_length) {
-    MEM_freeN(ctx->vg_length);
+    MEM_delete(ctx->vg_length);
   }
   if (ctx->vg_clump) {
-    MEM_freeN(ctx->vg_clump);
+    MEM_delete(ctx->vg_clump);
   }
   if (ctx->vg_kink) {
-    MEM_freeN(ctx->vg_kink);
+    MEM_delete(ctx->vg_kink);
   }
   if (ctx->vg_rough1) {
-    MEM_freeN(ctx->vg_rough1);
+    MEM_delete(ctx->vg_rough1);
   }
   if (ctx->vg_rough2) {
-    MEM_freeN(ctx->vg_rough2);
+    MEM_delete(ctx->vg_rough2);
   }
   if (ctx->vg_roughe) {
-    MEM_freeN(ctx->vg_roughe);
+    MEM_delete(ctx->vg_roughe);
   }
   if (ctx->vg_twist) {
-    MEM_freeN(ctx->vg_twist);
+    MEM_delete(ctx->vg_twist);
   }
 
   psys_sim_data_free(&ctx->sim);
 
   /* distribution */
   if (ctx->jit) {
-    MEM_freeN(ctx->jit);
+    MEM_delete(ctx->jit);
   }
   if (ctx->jitoff) {
-    MEM_freeN(ctx->jitoff);
+    MEM_delete(ctx->jitoff);
   }
   if (ctx->weight) {
-    MEM_freeN(ctx->weight);
+    MEM_delete(ctx->weight);
   }
   if (ctx->index) {
-    MEM_freeN(ctx->index);
+    MEM_delete(ctx->index);
   }
   if (ctx->seams) {
-    MEM_freeN(ctx->seams);
+    MEM_delete(ctx->seams);
   }
-  // if (ctx->vertpart) MEM_freeN(ctx->vertpart);
+  // if (ctx->vertpart) MEM_delete(ctx->vertpart);
   blender::kdtree_3d_free(ctx->tree);
 
   if (ctx->clumpcurve != nullptr) {
@@ -620,10 +620,10 @@ static void free_unexisting_particles(ParticleSimulationData *sim)
 
   if (psys->totpart && psys->totunexist == psys->totpart) {
     if (psys->particles->boid) {
-      MEM_freeN(psys->particles->boid);
+      MEM_delete(psys->particles->boid);
     }
 
-    MEM_freeN(psys->particles);
+    MEM_delete(psys->particles);
     psys->particles = nullptr;
     psys->totpart = psys->totunexist = 0;
   }
@@ -643,9 +643,9 @@ static void free_unexisting_particles(ParticleSimulationData *sim)
     }
 
     if (psys->particles->boid) {
-      MEM_freeN(psys->particles->boid);
+      MEM_delete(psys->particles->boid);
     }
-    MEM_freeN(psys->particles);
+    MEM_delete(psys->particles);
     psys->particles = newpars;
     psys->totpart -= psys->totunexist;
 
@@ -3476,7 +3476,7 @@ static void do_hair_dynamics(ParticleSimulationData *sim)
 
   if (!psys->hair_in_mesh || !psys->clmd->hairdata || realloc_roots) {
     if (psys->clmd->hairdata) {
-      MEM_freeN(psys->clmd->hairdata);
+      MEM_delete(psys->clmd->hairdata);
       psys->clmd->hairdata = nullptr;
     }
   }
@@ -4168,7 +4168,7 @@ static void particles_fluid_step(ParticleSimulationData *sim,
 {
   ParticleSystem *psys = sim->psys;
   if (psys->particles) {
-    MEM_freeN(psys->particles);
+    MEM_delete(psys->particles);
     psys->particles = nullptr;
     psys->totpart = 0;
   }
@@ -4505,7 +4505,7 @@ static void system_step(ParticleSimulationData *sim, float cfra, const bool use_
     reset_all_particles(sim, 0.0, cfra, oldtotpart);
     free_unexisting_particles(sim);
 
-    MEM_SAFE_FREE(psys->fluid_springs);
+    MEM_SAFE_DELETE(psys->fluid_springs);
 
     psys->tot_fluidsprings = psys->alloc_fluidsprings = 0;
 
@@ -4679,7 +4679,7 @@ void psys_check_boid_data(ParticleSystem *psys)
     }
   }
   else if (pa->boid) {
-    MEM_freeN(pa->boid);
+    MEM_delete(pa->boid);
     LOOP_PARTICLES
     {
       pa->boid = nullptr;
@@ -4754,7 +4754,7 @@ static void particle_settings_free_local(ParticleSettings *particle_settings)
   BKE_libblock_free_datablock(&particle_settings->id, 0);
   BKE_libblock_free_data(&particle_settings->id, false);
   BLI_assert(!particle_settings->id.py_instance); /* Or call #BKE_libblock_free_data_py. */
-  MEM_freeN(particle_settings);
+  MEM_delete(particle_settings);
 }
 
 void particle_system_update(Depsgraph *depsgraph,

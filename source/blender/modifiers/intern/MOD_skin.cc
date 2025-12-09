@@ -822,7 +822,7 @@ static EMat *build_edge_mats(const MVertSkin *vs,
     build_emats_stack(stack, visited_e, emat, emap, edges, vs, vert_positions);
   }
 
-  MEM_freeN(visited_e);
+  MEM_delete(visited_e);
   BLI_stack_free(stack);
 
   return emat;
@@ -1014,7 +1014,7 @@ static Mesh *subdivide_base(const Mesh *orig)
     }
 
     if (vgroups) {
-      MEM_freeN(vgroups);
+      MEM_delete(vgroups);
     }
 
     /* Link up to final vertex */
@@ -1577,7 +1577,7 @@ static void skin_merge_close_frame_verts(SkinNode *skin_nodes,
     if (!skin_nodes[v].totframe) {
       hull_frames = collect_hull_frames(v, skin_nodes, emap, edges, &tothullframe);
       merge_frame_corners(hull_frames, tothullframe);
-      MEM_freeN(hull_frames);
+      MEM_delete(hull_frames);
     }
   }
 }
@@ -1807,7 +1807,7 @@ static bool skin_output_branch_hulls(SkinOutput *so,
         result = false;
       }
 
-      MEM_freeN(hull_frames);
+      MEM_delete(hull_frames);
     }
   }
 
@@ -1928,12 +1928,12 @@ static Mesh *base_skin(Mesh *origmesh, SkinModifierData *smd, eSkinErrorFlag *r_
 
   emat = build_edge_mats(nodes, vert_positions, verts_num, edges, vert_to_edge, &has_valid_root);
   skin_nodes = build_frames(vert_positions, verts_num, nodes, vert_to_edge, emat);
-  MEM_freeN(emat);
+  MEM_delete(emat);
   emat = nullptr;
 
   bm = build_skin(skin_nodes, verts_num, vert_to_edge, edges, dvert, smd, r_error);
 
-  MEM_freeN(skin_nodes);
+  MEM_delete(skin_nodes);
 
   if (!has_valid_root) {
     *r_error |= SKIN_ERROR_NO_VALID_ROOT;

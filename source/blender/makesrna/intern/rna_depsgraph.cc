@@ -346,7 +346,7 @@ static void rna_Depsgraph_objects_end(CollectionPropertyIterator *iter)
 {
   DEGObjectIterData *data = (DEGObjectIterData *)((BLI_Iterator *)iter->internal.custom)->data;
   DEG_iterator_objects_end(static_cast<BLI_Iterator *>(iter->internal.custom));
-  MEM_freeN(data->settings);
+  MEM_delete(data->settings);
   MEM_delete(data);
   MEM_freeN(iter->internal.custom);
 }
@@ -428,7 +428,7 @@ static void rna_Depsgraph_object_instances_end(CollectionPropertyIterator *iter)
     DEGObjectIterData *data = &di_it->deg_data[i];
     if (i == 0) {
       /* Is shared between both iterators. */
-      MEM_freeN(data->settings);
+      MEM_delete(data->settings);
     }
     DEG_iterator_objects_end(&di->iter);
 

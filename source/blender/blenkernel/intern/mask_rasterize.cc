@@ -222,11 +222,11 @@ void BKE_maskrasterize_handle_free(MaskRasterHandle *mr_handle)
   for (uint i = 0; i < layers_tot; i++, layer++) {
 
     if (layer->face_array) {
-      MEM_freeN(layer->face_array);
+      MEM_delete(layer->face_array);
     }
 
     if (layer->face_coords) {
-      MEM_freeN(layer->face_coords);
+      MEM_delete(layer->face_coords);
     }
 
     if (layer->buckets_face) {
@@ -235,16 +235,16 @@ void BKE_maskrasterize_handle_free(MaskRasterHandle *mr_handle)
       for (bucket_index = 0; bucket_index < bucket_tot; bucket_index++) {
         uint *face_index = layer->buckets_face[bucket_index];
         if (face_index) {
-          MEM_freeN(face_index);
+          MEM_delete(face_index);
         }
       }
 
-      MEM_freeN(layer->buckets_face);
+      MEM_delete(layer->buckets_face);
     }
   }
 
-  MEM_freeN(mr_handle->layers);
-  MEM_freeN(mr_handle);
+  MEM_delete(mr_handle->layers);
+  MEM_delete(mr_handle);
 }
 
 static void maskrasterize_spline_differentiate_point_outset(float (*diff_feather_points)[2],
@@ -553,8 +553,8 @@ static void layer_bucket_init(MaskRasterLayer *layer, const float pixel_size)
       layer->buckets_face = buckets_face;
     }
 
-    MEM_freeN(bucketstore);
-    MEM_freeN(bucketstore_tot);
+    MEM_delete(bucketstore);
+    MEM_delete(bucketstore_tot);
   }
 
   BLI_memarena_free(arena);
@@ -816,7 +816,7 @@ void BKE_maskrasterize_handle_init(MaskRasterHandle *mr_handle,
             }
 
             if (diff_feather_points_flip) {
-              MEM_freeN(diff_feather_points_flip);
+              MEM_delete(diff_feather_points_flip);
               diff_feather_points_flip = nullptr;
             }
 
@@ -890,11 +890,11 @@ void BKE_maskrasterize_handle_init(MaskRasterHandle *mr_handle,
       }
 
       if (diff_points) {
-        MEM_freeN(diff_points);
+        MEM_delete(diff_points);
       }
 
       if (diff_feather_points) {
-        MEM_freeN(diff_feather_points);
+        MEM_delete(diff_feather_points);
       }
     }
 
@@ -1047,7 +1047,7 @@ void BKE_maskrasterize_handle_init(MaskRasterHandle *mr_handle,
           tot_boundary_found++;
 #endif
         }
-        MEM_freeN(sf_edge_array);
+        MEM_delete(sf_edge_array);
       }
 
 #ifdef USE_SCANFILL_EDGE_WORKAROUND
@@ -1170,7 +1170,7 @@ void BKE_maskrasterize_handle_init(MaskRasterHandle *mr_handle,
         }
       }
 
-      MEM_freeN(open_spline_ranges);
+      MEM_delete(open_spline_ranges);
 
 #if 0
       fprintf(stderr,
@@ -1207,8 +1207,8 @@ void BKE_maskrasterize_handle_init(MaskRasterHandle *mr_handle,
           BLI_rctf_union(&mr_handle->bounds, &bounds);
         }
         else {
-          MEM_freeN(face_coords);
-          MEM_freeN(face_array);
+          MEM_delete(face_coords);
+          MEM_delete(face_array);
 
           layer_bucket_init_dummy(layer);
         }

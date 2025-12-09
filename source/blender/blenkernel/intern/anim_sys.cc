@@ -233,7 +233,7 @@ void BKE_keyingset_free_path(KeyingSet *ks, KS_Path *ksp)
 
   /* free RNA-path info */
   if (ksp->rna_path) {
-    MEM_freeN(ksp->rna_path);
+    MEM_delete(ksp->rna_path);
   }
 
   /* free path itself */
@@ -692,7 +692,7 @@ static void animsys_blend_in_fcurves(PointerRNA *ptr,
       animsys_blend_fcurves_quaternion(&anim_rna, quat_fcurves, anim_eval_context, blend_factor);
 
       /* Skip the next up-to-three channels, because those have already been handled here. */
-      MEM_SAFE_FREE(channel_to_skip);
+      MEM_SAFE_DELETE(channel_to_skip);
       channel_to_skip = BLI_strdup(fcu->rna_path);
       num_channels_to_skip = quat_fcurves.size() - 1;
       continue;
@@ -729,7 +729,7 @@ static void animsys_blend_in_fcurves(PointerRNA *ptr,
     BKE_animsys_write_to_rna_path(&anim_rna, value_to_write);
   }
 
-  MEM_SAFE_FREE(channel_to_skip);
+  MEM_SAFE_DELETE(channel_to_skip);
 }
 
 /* ***************************************** */
@@ -1176,7 +1176,7 @@ static void nlavalidmask_init(NlaValidMask *mask, int bits)
 static void nlavalidmask_free(NlaValidMask *mask)
 {
   if (mask->ptr != mask->buffer) {
-    MEM_freeN(mask->ptr);
+    MEM_delete(mask->ptr);
   }
 }
 
@@ -1206,7 +1206,7 @@ static void nlaevalchan_snapshot_free(NlaEvalChannelSnapshot *nec_snapshot)
 
   nlavalidmask_free(&nec_snapshot->blend_domain);
   nlavalidmask_free(&nec_snapshot->remap_domain);
-  MEM_freeN(nec_snapshot);
+  MEM_delete(nec_snapshot);
 }
 
 /* Copy all data in the snapshot. */
@@ -1306,7 +1306,7 @@ static void nlaeval_snapshot_free_data(NlaEvalSnapshot *snapshot)
       }
     }
 
-    MEM_freeN(snapshot->channels);
+    MEM_delete(snapshot->channels);
   }
 
   snapshot->base = nullptr;
@@ -1335,7 +1335,7 @@ static void nlaeval_init(NlaEvalData *nlaeval)
 static void nlaeval_free(NlaEvalData *nlaeval)
 {
   /* Delete base snapshot - its channels are part of NlaEvalChannel and shouldn't be freed. */
-  MEM_SAFE_FREE(nlaeval->base_snapshot.channels);
+  MEM_SAFE_DELETE(nlaeval->base_snapshot.channels);
 
   /* Delete result snapshot. */
   nlaeval_snapshot_free_data(&nlaeval->eval_snapshot);
@@ -1420,7 +1420,7 @@ static void nlaevalchan_get_default_values(NlaEvalChannel *nec, float *r_values)
         for (int i = 0; i < length; i++) {
           r_values[i] = float(tmp_bool[i]);
         }
-        MEM_freeN(tmp_bool);
+        MEM_delete(tmp_bool);
         break;
       case PROP_INT:
         tmp_int = MEM_malloc_arrayN<int>(size_t(length), __func__);
@@ -1428,7 +1428,7 @@ static void nlaevalchan_get_default_values(NlaEvalChannel *nec, float *r_values)
         for (int i = 0; i < length; i++) {
           r_values[i] = float(tmp_int[i]);
         }
-        MEM_freeN(tmp_int);
+        MEM_delete(tmp_int);
         break;
       case PROP_FLOAT:
         RNA_property_float_get_default_array(ptr, prop, r_values);
@@ -2955,7 +2955,7 @@ static void nlastrip_evaluate_meta(const int evaluation_mode,
                       flush_to_original);
 
     /* free temp eval-strip */
-    MEM_freeN(tmp_nes);
+    MEM_delete(tmp_nes);
   }
 
   /* unlink this strip's modifiers from the parent's modifiers again */
@@ -3857,7 +3857,7 @@ void BKE_animsys_nla_remap_keyframe_values(NlaKeyframingContext *context,
 void BKE_animsys_free_nla_keyframing_context_cache(ListBase *cache)
 {
   LISTBASE_FOREACH (NlaKeyframingContext *, ctx, cache) {
-    MEM_SAFE_FREE(ctx->eval_strip);
+    MEM_SAFE_DELETE(ctx->eval_strip);
     BLI_freelistN(&ctx->upper_estrips);
     nlaeval_free(&ctx->lower_eval_data);
   }

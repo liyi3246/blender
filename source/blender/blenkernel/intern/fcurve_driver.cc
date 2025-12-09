@@ -868,7 +868,7 @@ void driver_free_variable(ListBase *variables, DriverVar *dvar)
   DRIVER_TARGETS_LOOPER_BEGIN (dvar) {
     /* Free RNA path if applicable. */
     if (dtar->rna_path) {
-      MEM_freeN(dtar->rna_path);
+      MEM_delete(dtar->rna_path);
     }
   }
   DRIVER_TARGETS_LOOPER_END;
@@ -1066,7 +1066,7 @@ void fcurve_free_driver(FCurve *fcu)
 
   /* Free driver itself, then set F-Curve's point to this to nullptr
    * (as the curve may still be used). */
-  MEM_freeN(driver);
+  MEM_delete(driver);
   fcu->driver = nullptr;
 }
 

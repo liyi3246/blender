@@ -568,7 +568,7 @@ static bool validate_vertex_groups(const Mesh &mesh, const bool verbose, Mesh *m
   if (mesh_mut) {
     MutableSpan<MDeformVert> dverts = mesh_mut->deform_verts_for_write();
     for (auto &[vert, weights] : replacements) {
-      MEM_freeN(dverts[vert].dw);
+      MEM_delete(dverts[vert].dw);
       dverts[vert].totweight = weights.size();
       dverts[vert].dw = weights.release().data;
     }
@@ -661,7 +661,7 @@ static bool validate_selection_history(const Mesh &mesh, const bool verbose, Mes
     });
   }
   if (mesh_mut) {
-    MEM_SAFE_FREE(mesh_mut->mselect);
+    MEM_SAFE_DELETE(mesh_mut->mselect);
   }
 
   return false;

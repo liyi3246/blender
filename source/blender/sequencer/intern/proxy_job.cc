@@ -32,7 +32,7 @@ static void proxy_freejob(void *pjv)
 
   BLI_freelistN(&pj->queue);
 
-  MEM_freeN(pj);
+  MEM_delete(pj);
 }
 
 /* Only this runs inside thread. */

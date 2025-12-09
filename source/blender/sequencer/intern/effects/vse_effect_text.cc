@@ -281,9 +281,9 @@ static void free_text_effect(Strip *strip, const bool do_id_user)
   text_font_unload(data, do_id_user);
 
   if (data) {
-    MEM_SAFE_FREE(data->text_ptr);
+    MEM_SAFE_DELETE(data->text_ptr);
     MEM_delete(data->runtime);
-    MEM_freeN(data);
+    MEM_delete(data);
     strip->effectdata = nullptr;
   }
 }

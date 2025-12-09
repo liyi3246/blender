@@ -121,7 +121,7 @@ DenoisedAuxiliaryPass::DenoisedAuxiliaryPass(Context &context,
 
 DenoisedAuxiliaryPass::~DenoisedAuxiliaryPass()
 {
-  MEM_freeN(this->denoised_buffer);
+  MEM_delete(this->denoised_buffer);
 }
 
 /* --------------------------------------------------------------------

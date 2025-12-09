@@ -135,21 +135,21 @@ static LaplacianSystem *initLaplacianSystem(int verts_num,
 
 static void deleteLaplacianSystem(LaplacianSystem *sys)
 {
-  MEM_SAFE_FREE(sys->co);
-  MEM_SAFE_FREE(sys->no);
-  MEM_SAFE_FREE(sys->delta);
-  MEM_SAFE_FREE(sys->tris);
-  MEM_SAFE_FREE(sys->index_anchors);
-  MEM_SAFE_FREE(sys->unit_verts);
-  MEM_SAFE_FREE(sys->ringf_indices);
-  MEM_SAFE_FREE(sys->ringv_indices);
-  MEM_SAFE_FREE(sys->ringf_map);
-  MEM_SAFE_FREE(sys->ringv_map);
+  MEM_SAFE_DELETE(sys->co);
+  MEM_SAFE_DELETE(sys->no);
+  MEM_SAFE_DELETE(sys->delta);
+  MEM_SAFE_DELETE(sys->tris);
+  MEM_SAFE_DELETE(sys->index_anchors);
+  MEM_SAFE_DELETE(sys->unit_verts);
+  MEM_SAFE_DELETE(sys->ringf_indices);
+  MEM_SAFE_DELETE(sys->ringv_indices);
+  MEM_SAFE_DELETE(sys->ringf_map);
+  MEM_SAFE_DELETE(sys->ringv_map);
 
   if (sys->context) {
     EIG_linear_solver_delete(sys->context);
   }
-  MEM_SAFE_FREE(sys);
+  MEM_SAFE_DELETE(sys);
 }
 
 static void createFaceRingMap(const int mvert_tot,
@@ -574,7 +574,7 @@ static void initSystem(
     sys = (LaplacianSystem *)lmd->cache_system;
     memcpy(sys->index_anchors, index_anchors, sizeof(int) * anchors_num);
     memcpy(sys->co, vertexCos, sizeof(float[3]) * verts_num);
-    MEM_freeN(index_anchors);
+    MEM_delete(index_anchors);
     lmd->vertexco = MEM_malloc_arrayN<float>(3 * size_t(verts_num), __func__);
     lmd->vertexco_sharing_info = blender::implicit_sharing::info_for_mem_free(lmd->vertexco);
     memcpy(lmd->vertexco, vertexCos, sizeof(float[3]) * verts_num);
@@ -649,7 +649,7 @@ static void LaplacianDeformModifier_do(
       lmd->cache_system = nullptr;
     }
     lmd->verts_num = 0;
-    MEM_SAFE_FREE(lmd->vertexco);
+    MEM_SAFE_DELETE(lmd->vertexco);
     return;
   }
   if (lmd->cache_system) {
@@ -659,13 +659,13 @@ static void LaplacianDeformModifier_do(
       if (ELEM(sysdif, LAPDEFORM_SYSTEM_ONLY_CHANGE_ANCHORS, LAPDEFORM_SYSTEM_ONLY_CHANGE_GROUP)) {
         filevertexCos = MEM_malloc_arrayN<float[3]>(size_t(verts_num), __func__);
         memcpy(filevertexCos, lmd->vertexco, sizeof(float[3]) * verts_num);
-        MEM_SAFE_FREE(lmd->vertexco);
+        MEM_SAFE_DELETE(lmd->vertexco);
         lmd->verts_num = 0;
         deleteLaplacianSystem(sys);
         lmd->cache_system = nullptr;
         initSystem(lmd, ob, mesh, filevertexCos, verts_num);
         sys = static_cast<LaplacianSystem *>(lmd->cache_system); /* may have been reallocated */
-        MEM_SAFE_FREE(filevertexCos);
+        MEM_SAFE_DELETE(filevertexCos);
         if (sys) {
           laplacianDeformPreview(sys, vertexCos);
         }
@@ -707,7 +707,7 @@ static void LaplacianDeformModifier_do(
       lmd->verts_num = 0;
       initSystem(lmd, ob, mesh, filevertexCos, verts_num);
       sys = static_cast<LaplacianSystem *>(lmd->cache_system);
-      MEM_SAFE_FREE(filevertexCos);
+      MEM_SAFE_DELETE(filevertexCos);
       laplacianDeformPreview(sys, vertexCos);
     }
     else {

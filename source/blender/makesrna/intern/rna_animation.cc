@@ -695,7 +695,7 @@ static void rna_ksPath_RnaPath_set(PointerRNA *ptr, const char *value)
   KS_Path *ksp = (KS_Path *)ptr->data;
 
   if (ksp->rna_path) {
-    MEM_freeN(ksp->rna_path);
+    MEM_delete(ksp->rna_path);
   }
 
   if (value[0]) {

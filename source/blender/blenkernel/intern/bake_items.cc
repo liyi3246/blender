@@ -49,7 +49,7 @@ static std::unique_ptr<BakeMaterialsList> materials_to_weak_references(
     }
   }
 
-  MEM_SAFE_FREE(*materials);
+  MEM_SAFE_DELETE(*materials);
   *materials_num = 0;
 
   return materials_list;

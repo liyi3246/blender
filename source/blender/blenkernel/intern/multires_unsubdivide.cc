@@ -371,7 +371,7 @@ static int unsubdivide_init_elem_ids(BMesh *bm, int *elem_id)
       BLI_gsqueue_free(queue);
     }
   }
-  MEM_freeN(visited_verts);
+  MEM_delete(visited_verts);
   return current_id;
 }
 
@@ -473,7 +473,7 @@ static bool multires_unsubdivide_single_level(BMesh *bm)
     unsubdivide_build_base_mesh_from_tags(bm);
   }
 
-  MEM_freeN(elem_id);
+  MEM_delete(elem_id);
   return valid_tag_found;
 }
 
@@ -669,7 +669,7 @@ static void store_grid_data(MultiresUnsubdivideContext *context,
    * being extracted. */
   write_face_grid_in_unsubdivide_grid(grid, face_grid, face_grid_size, grid_x, grid_y);
 
-  MEM_freeN(face_grid);
+  MEM_delete(face_grid);
 }
 
 /**
@@ -1074,8 +1074,8 @@ static void multires_unsubdivide_extract_grids(MultiresUnsubdivideContext *conte
     }
   }
 
-  MEM_freeN(orig_to_base_vmap);
-  MEM_freeN(base_to_orig_vmap);
+  MEM_delete(orig_to_base_vmap);
+  MEM_delete(base_to_orig_vmap);
 
   BM_mesh_free(bm_base_mesh);
   multires_unsubdivide_free_original_datalayers(base_mesh);
@@ -1151,10 +1151,10 @@ void multires_unsubdivide_context_free(MultiresUnsubdivideContext *context)
   multires_unsubdivide_private_extract_data_free(context);
   for (int i = 0; i < context->num_grids; i++) {
     if (context->base_mesh_grids[i].grid_size > 0) {
-      MEM_SAFE_FREE(context->base_mesh_grids[i].grid_co);
+      MEM_SAFE_DELETE(context->base_mesh_grids[i].grid_co);
     }
   }
-  MEM_SAFE_FREE(context->base_mesh_grids);
+  MEM_SAFE_DELETE(context->base_mesh_grids);
 }
 
 /**
@@ -1181,7 +1181,7 @@ static void multires_create_grids_in_unsubdivided_base_mesh(MultiresUnsubdivideC
     float (*disps)[3] = MEM_calloc_arrayN<float[3]>(totdisp, __func__);
 
     if (mdisps[i].disps) {
-      MEM_freeN(mdisps[i].disps);
+      MEM_delete(mdisps[i].disps);
     }
 
     for (int j = 0; j < totdisp; j++) {
