@@ -30,6 +30,7 @@
 
 namespace blender::draw {
 class TextureFromPool;
+class PersistentTextureFromPool;
 class Manager;
 }  // namespace blender::draw
 
