@@ -56,7 +56,7 @@ struct DRWTextStore;
 struct GPUViewport;
 namespace blender::draw {
 class TextureFromPool;
-class PersistentTextureFromPool;
+class TextureFromPoolPersistent;
 class ObjectRef;
 class Manager;
 }  // namespace blender::draw
