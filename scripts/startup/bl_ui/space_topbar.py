@@ -562,9 +562,13 @@ class TOPBAR_MT_window(Menu):
 
         layout.separator()
 
-        layout.operator("wm.window_fullscreen_toggle", icon='FULLSCREEN_ENTER')
+        prefs = context.preferences
+        view = prefs.view
+        layout.prop(view, "ui_scale", text="Zoom", icon='ZOOM_IN')
 
         layout.separator()
+
+        layout.operator("wm.window_fullscreen_toggle", icon='FULLSCREEN_ENTER')
 
         layout.operator("screen.workspace_cycle", text="Next Workspace").direction = 'NEXT'
         layout.operator("screen.workspace_cycle", text="Previous Workspace").direction = 'PREV'
