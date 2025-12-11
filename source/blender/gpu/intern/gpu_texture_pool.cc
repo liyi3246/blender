@@ -37,10 +37,10 @@ TexturePoolImpl::~TexturePoolImpl()
 }
 
 Texture *TexturePoolImpl::acquire_texture(int width,
-                                      int height,
-                                      TextureFormat format,
-                                      eGPUTextureUsage usage,
-                                      eGPUTextureLifetime lifetime)
+                                          int height,
+                                          TextureFormat format,
+                                          eGPUTextureUsage usage,
+                                          eGPUTextureLifetime lifetime)
 {
   int64_t match_index = -1;
 

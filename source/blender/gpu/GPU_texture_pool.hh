@@ -29,11 +29,12 @@ struct TexturePool {
   static TexturePool &get();
 
   /* Acquire a texture from the pool with the given characteristics. */
-  virtual Texture *acquire_texture(int width,
-                                   int height,
-                                   TextureFormat format,
-                                   eGPUTextureUsage usage = GPU_TEXTURE_USAGE_GENERAL,
-                                   eGPUTextureLifetime lifetime = GPU_TEXTURE_LIFETIME_TRANSIENT) = 0;
+  virtual Texture *acquire_texture(
+      int width,
+      int height,
+      TextureFormat format,
+      eGPUTextureUsage usage = GPU_TEXTURE_USAGE_GENERAL,
+      eGPUTextureLifetime lifetime = GPU_TEXTURE_LIFETIME_TRANSIENT) = 0;
 
   /* Release the texture so that its memory can be reused at some other point. */
   virtual void release_texture(Texture *tmp_tex) = 0;

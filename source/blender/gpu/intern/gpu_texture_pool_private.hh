@@ -11,7 +11,7 @@
 #include "GPU_texture_pool.hh"
 
 namespace blender::gpu {
-  
+
 /**
  * Old texture pool implementation, to be used while a backend-specific
  * implementation is not yet available.
@@ -35,7 +35,7 @@ class TexturePoolImpl : public TexturePool {
   /* List of in use persistent textures. Forcibly invalidated on reset(force_free=true). */
   Vector<Texture *> acquired_persistent_;
 
-public:
+ public:
   ~TexturePoolImpl();
 
   /* Acquire a texture from the pool with the given characteristics. */
