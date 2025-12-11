@@ -16,7 +16,13 @@
 
 namespace blender::gpu {
 
-TexturePool::~TexturePool()
+TexturePool &TexturePool::get()
+{
+  BLI_assert(GPU_context_active_get() != nullptr);
+  return *unwrap(GPU_context_active_get())->texture_pool;
+}
+
+TexturePoolImpl::~TexturePoolImpl()
 {
   for (Texture *tex : acquired_transient_) {
     GPU_texture_free(tex);
@@ -29,7 +35,7 @@ TexturePool::~TexturePool()
   }
 }
 
-Texture *TexturePool::acquire_texture(int width,
+Texture *TexturePoolImpl::acquire_texture(int width,
                                       int height,
                                       TextureFormat format,
                                       eGPUTextureUsage usage,
@@ -82,7 +88,7 @@ Texture *TexturePool::acquire_texture(int width,
   return tex;
 }
 
-void TexturePool::release_texture(Texture *tex)
+void TexturePoolImpl::release_texture(Texture *tex)
 {
   int idx;
   idx = acquired_transient_.first_index_of_try(tex);
@@ -100,7 +106,7 @@ void TexturePool::release_texture(Texture *tex)
   BLI_assert_msg(false, "Unacquired texture release in TexturePool.release_texture().");
 }
 
-void TexturePool::make_texture_transient(Texture *tex)
+void TexturePoolImpl::make_texture_transient(Texture *tex)
 {
   int idx = acquired_persistent_.first_index_of_try(tex);
   BLI_assert_msg(idx != -1, "Incorrect texture passed to TexturePool.make_texture_transient().");
@@ -108,7 +114,7 @@ void TexturePool::make_texture_transient(Texture *tex)
   acquired_transient_.append(tex);
 }
 
-void TexturePool::make_texture_persistent(Texture *tex)
+void TexturePoolImpl::make_texture_persistent(Texture *tex)
 {
   int idx = acquired_transient_.first_index_of_try(tex);
   BLI_assert_msg(idx != -1, "Incorrect texture passed to TexturePool.make_texture_persistent().");
@@ -116,17 +122,17 @@ void TexturePool::make_texture_persistent(Texture *tex)
   acquired_persistent_.append(tex);
 }
 
-bool TexturePool::is_texture_transient(Texture *tex) const
+bool TexturePoolImpl::is_texture_transient(Texture *tex) const
 {
   return tex != nullptr && acquired_transient_.contains(tex);
 }
 
-bool TexturePool::is_texture_persistent(Texture *tex) const
+bool TexturePoolImpl::is_texture_persistent(Texture *tex) const
 {
   return tex != nullptr && acquired_persistent_.contains(tex);
 }
 
-void TexturePool::reset(bool force_free)
+void TexturePoolImpl::reset(bool force_free)
 {
   BLI_assert_msg(acquired_transient_.is_empty(),
                  "Missing texture release. Either TextureFromPool.release() or "
@@ -152,23 +158,6 @@ void TexturePool::reset(bool force_free)
       tex.unused_cycles++;
     }
   }
-}
-
-TexturePool &TexturePool::get()
-{
-  BLI_assert(GPU_context_active_get() != nullptr);
-  return *unwrap(GPU_context_active_get())->texture_pool;
-}
-
-TexturePool *GPU_texturepool_create()
-{
-  TexturePool *pool = GPUBackend::get()->texturepool_alloc();
-  return pool;
-}
-
-void GPU_texturepool_free(TexturePool *pool)
-{
-  delete pool;
 }
 
 }  // namespace blender::gpu
