@@ -22,6 +22,8 @@ enum eGPUTextureLifetime { GPU_TEXTURE_LIFETIME_TRANSIENT, GPU_TEXTURE_LIFETIME_
 namespace blender::gpu {
 
 struct TexturePool {
+  virtual ~TexturePool() = default;
+
   /* Return the texture pool from the active GPUContext.
    * Only valid if a context is active. */
   static TexturePool &get();
